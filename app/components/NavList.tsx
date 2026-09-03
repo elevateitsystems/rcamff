@@ -11,18 +11,22 @@ interface NavListProps {
 
 export function NavList({ isAuthenticated, onNavigate }: NavListProps) {
   const pathname = usePathname();
-  const navGroups = getNavGroups(isAuthenticated);
+  const isAdminPath = pathname.startsWith("/admin");
+  const navGroups = getNavGroups(isAuthenticated, isAdminPath ? "admin" : "student");
 
   return (
-    <nav className="flex flex-col gap-6">
+    <nav className="flex flex-col gap-5">
       {navGroups.map((group) => (
         <div key={group.title}>
-          <h3 className="px-3 text-xs font-bold uppercase tracking-wider text-white/40">
+          <h3 className="px-3 text-[11px] font-bold uppercase tracking-wider text-white/40">
             {group.title}
           </h3>
-          <ul className="mt-2 flex flex-col gap-0.5">
+          <ul className="mt-1.5 flex flex-col gap-0.5">
             {group.items.map((item) => {
-              const isActive = item.href === pathname;
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               const Icon = item.icon;
               return (
                 <li key={item.label}>
@@ -30,14 +34,21 @@ export function NavList({ isAuthenticated, onNavigate }: NavListProps) {
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-lg border-l-2 py-2 pl-3 pr-3 text-sm transition-colors duration-150 ${
+                    className={`flex items-center justify-between rounded-xl border-l-2 py-2 pl-3 pr-3 text-xs transition-colors duration-150 ${
                       isActive
-                        ? "border-brand-400 bg-white/6 font-medium text-brand-400"
-                        : "border-transparent text-white/55 hover:bg-white/5 hover:text-white"
+                        ? "border-teal-400 bg-teal-500/10 font-bold text-teal-300"
+                        : "border-transparent text-white/60 hover:bg-white/5 hover:text-white"
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {item.label}
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-teal-400" : "text-white/40"}`} />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge && (
+                      <span className="text-[9px] font-bold text-teal-400 bg-teal-500/15 px-1.5 py-0.5 rounded border border-teal-500/20">
+                        {item.badge}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );

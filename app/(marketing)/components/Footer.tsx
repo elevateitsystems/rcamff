@@ -1,4 +1,4 @@
-import { socialLinks } from "../lib/content";
+import { socialLinks } from "@/app/lib/content";
 
 export function Footer() {
   return (

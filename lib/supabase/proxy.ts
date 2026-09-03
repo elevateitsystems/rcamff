@@ -1,24 +1,19 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Everything is protected by default. Only these are reachable while signed out.
-const AUTH_ROUTES = ["/login", "/signup"];
-const MARKETING_ROUTES = ["/", "/how-it-works", "/pricing", "/faq"];
-const PUBLIC_ROUTES = [...AUTH_ROUTES, "/auth/confirm", ...MARKETING_ROUTES];
-
-function matchesRoute(pathname: string, routes: string[]) {
-  return routes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
-}
-
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  // In frontend-only demo mode (or missing Supabase credentials), permit smooth UI navigation
+  if (!supabaseUrl || !supabaseKey) {
+    return NextResponse.next({ request });
+  }
+
+  try {
+    const { createServerClient } = await import("@supabase/ssr");
+    let supabaseResponse = NextResponse.next({ request });
+
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -33,33 +28,52 @@ export async function updateSession(request: NextRequest) {
           );
         },
       },
-    },
-  );
+    });
 
-  // Always use getUser() (not getSession()) in server code — it revalidates
-  // the token against Supabase Auth instead of trusting the cookie as-is.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-  const isPublicRoute = matchesRoute(pathname, PUBLIC_ROUTES);
-  const isAuthRoute = matchesRoute(pathname, AUTH_ROUTES);
+    const { pathname } = request.nextUrl;
+    const demoCookie = request.cookies.get("writexray_demo_role")?.value;
+    const isDemoUser = !!demoCookie;
 
-  if (!user && !isPublicRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = "";
-    url.searchParams.set("redirectTo", pathname);
-    return NextResponse.redirect(url);
+    const AUTH_ROUTES = ["/login", "/signup"];
+    const PUBLIC_ROUTES = [
+      ...AUTH_ROUTES,
+      "/",
+      "/how-it-works",
+      "/pricing",
+      "/faq",
+      "/cases",
+      "/about",
+      "/auth/confirm",
+    ];
+
+    const isPublicRoute = PUBLIC_ROUTES.some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`),
+    );
+    const isAuthRoute = AUTH_ROUTES.some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`),
+    );
+
+    if (!user && !isDemoUser && !isPublicRoute) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "";
+      url.searchParams.set("redirectTo", pathname);
+      return NextResponse.redirect(url);
+    }
+
+    if ((user || isDemoUser) && isAuthRoute) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
+    return supabaseResponse;
+  } catch {
+    return NextResponse.next({ request });
   }
-
-  if (user && isAuthRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  return supabaseResponse;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import type { RecentReportData } from "../lib/content";
-import { ChevronRightIcon, type IconProps } from "./icons";
+import type { RecentReportData } from "@/app/lib/content";
+import { ChevronRightIcon, type IconProps } from "@/app/components/icons";
 import { ReportRow } from "./ReportRow";
 
 const headerGridCols =

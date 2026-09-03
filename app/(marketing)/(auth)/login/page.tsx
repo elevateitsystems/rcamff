@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "../components/AuthCard";
-import { LoginForm } from "./LoginForm";
+import { LoginForm } from "./components/LoginForm";
 
 export default function LoginPage() {
   return (

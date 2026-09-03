@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { RecentReportData } from "../lib/content";
-import { ChevronRightIcon } from "./icons";
+import type { RecentReportData } from "@/app/lib/content";
+import { ChevronRightIcon } from "@/app/components/icons";
 import { ReportScoreBadge } from "./ReportScoreBadge";
 
 const gridCols =

@@ -1,14 +1,18 @@
-import { Hero } from "@/app/components/Hero";
-import { FeatureGrid } from "@/app/components/FeatureGrid";
-import { RecentReportsSection } from "@/app/components/RecentReportsSection";
-import { FaqSection } from "@/app/components/FaqSection";
-import { SupportSection } from "@/app/components/SupportSection";
-import { Footer } from "@/app/components/Footer";
+import { Hero } from "./components/Hero";
+import { LearningCycleSection } from "./components/LearningCycleSection";
+import { InteractiveReportSnippetDemo } from "./components/InteractiveReportSnippetDemo";
+import { FeatureGrid } from "./components/FeatureGrid";
+import { RecentReportsSection } from "./components/RecentReportsSection";
+import { FaqSection } from "./faq/components/FaqSection";
+import { SupportSection } from "./components/SupportSection";
+import { Footer } from "./components/Footer";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14 lg:px-16 lg:py-20">
+    <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
       <Hero />
+      <LearningCycleSection />
+      <InteractiveReportSnippetDemo />
       <FeatureGrid />
       <RecentReportsSection />
       <FaqSection />

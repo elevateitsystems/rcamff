@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo } from "@/app/components/BrandLogo";
 
 interface AuthCardProps {
   title: string;

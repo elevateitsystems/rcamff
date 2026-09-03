@@ -1,6 +1,6 @@
-import { Button } from "./Button";
+import { Button } from "@/app/components/Button";
 import { SupportCard } from "./SupportCard";
-import { contactSupportHref, documintCommunityHref } from "../lib/navigation";
+import { contactSupportHref, documintCommunityHref } from "@/app/lib/navigation";
 
 export function SupportSection() {
   return (

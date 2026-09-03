@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { faqItems } from "../lib/content";
-import { PlusIcon } from "./icons";
+import { faqItems } from "@/app/lib/content";
+import { PlusIcon } from "@/app/components/icons";
 
 export function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);

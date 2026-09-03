@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { FeatureCardData } from "../lib/content";
-import { ChevronRightIcon } from "./icons";
+import type { FeatureCardData } from "@/app/lib/content";
+import { ChevronRightIcon } from "@/app/components/icons";
 
 export function FeatureCard({ title, description, href, icon: Icon }: FeatureCardData) {
   return (

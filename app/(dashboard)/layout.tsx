@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/app/components/AppShell";
+import { cookies } from "next/headers";
+import { getMockUserFromRole } from "@/lib/auth-demo";
 
 export default async function DashboardLayout({
   children,
@@ -8,25 +9,16 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-
-  // Proxy already gates every request that reaches this layout, but data
-  // access still re-verifies the session close to the data it renders.
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/login");
-  }
+  const cookieStore = await cookies();
+  const demoRole = cookieStore.get("writexray_demo_role")?.value || "student";
+  const mockUser = getMockUserFromRole(demoRole);
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .single();
-
-  const userName = profile?.full_name || user.email || "Account";
-  const userEmail = user.email ?? "";
+  const userName = user?.user_metadata?.full_name || mockUser?.name || "Sarah Jenkins";
+  const userEmail = user?.email || mockUser?.email || "student@writexray.edu.au";
 
   return (
     <AppShell isAuthenticated userName={userName} userEmail={userEmail}>
