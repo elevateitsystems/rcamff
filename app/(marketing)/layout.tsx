@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PublicHeader } from "@/app/components/PublicHeader";
 import { cookies } from "next/headers";
 import { getMockUserFromRole } from "@/lib/auth-demo";
+import { Footer } from "./components/Footer";
 
 export default async function MarketingLayout({
   children,
@@ -29,6 +30,7 @@ export default async function MarketingLayout({
         userEmail={userEmail}
       />
       <div className="flex-1">{children}</div>
+      <Footer />
     </div>
   );
 }

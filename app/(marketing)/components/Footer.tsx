@@ -1,39 +1,78 @@
-import { socialLinks } from "@/app/lib/content";
+import Link from "next/link";
+import { BrandLogo } from "@/app/components/BrandLogo";
+import { Mail, MapPin } from "lucide-react";
+
+const footerGroups = [
+  {
+    title: "Platform",
+    links: [
+      { label: "How It Works", href: "/how-it-works" },
+      { label: "Cases", href: "/cases" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "FAQ", href: "/faq" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About Us", href: "/about" },
+      { label: "Support", href: "/support" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Use", href: "/terms" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-border-subtle pt-8 pb-6 sm:mt-24">
-      <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between sm:gap-4">
-        <p className="order-3 text-sm text-white/40 sm:order-1">
-          © 2026 Documint
-        </p>
+    <footer className="border-t border-white/[0.08] bg-[#132333]">
+      <div className="mx-auto max-w-7xl px-5 pb-7 pt-12 sm:px-8 lg:px-12 lg:pt-16">
+        <div className="grid gap-10 border-b border-white/[0.08] pb-10 md:grid-cols-[1.5fr_1fr_1fr_1.25fr]">
+          <div className="max-w-sm">
+            <BrandLogo />
+            <p className="mt-4 text-sm leading-6 text-white/50">
+              Structured radiographic reporting practice that helps healthcare students turn knowledge into confident clinical performance.
+            </p>
+            <p className="mt-5 text-sm font-semibold text-brand-400">Practice. Get feedback. Get better.</p>
+          </div>
 
-        <div className="order-1 flex items-center gap-5 sm:order-2">
-          {socialLinks.map(({ label, href, icon: Icon }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="text-white/40 transition-colors duration-150 hover:text-white"
-            >
-              <Icon className="h-5 w-5" />
-            </a>
+          {footerGroups.map((group) => (
+            <nav key={group.title} aria-label={`${group.title} links`}>
+              <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/85">{group.title}</h2>
+              <ul className="mt-4 space-y-3">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="text-sm text-white/50 transition-colors hover:text-brand-300">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ))}
+
+          <div>
+            <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/85">Get in touch</h2>
+            <div className="mt-4 space-y-3 text-sm text-white/50">
+              <Link href="/support" className="flex items-center gap-2.5 transition-colors hover:text-brand-300">
+                <Mail className="h-4 w-4 text-brand-400" />
+                Contact support
+              </Link>
+              <p className="flex items-center gap-2.5">
+                <MapPin className="h-4 w-4 text-brand-400" />
+                Built for students worldwide
+              </p>
+            </div>
+            <Link href="/signup" className="mt-6 inline-flex rounded-xl bg-brand-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-brand-300">
+              Start for free
+            </Link>
+          </div>
         </div>
 
-        <p className="order-2 text-sm text-white/40 sm:order-3">
-          Designed by{" "}
-          <a
-            href="https://framer.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand-400 underline-offset-2 transition-colors duration-150 hover:text-brand-300 hover:underline"
-          >
-            Framestack
-          </a>
-        </p>
+        <div className="flex flex-col gap-2 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 WriteXrayReports. All rights reserved.</p>
+          <p>Educational support only — not for clinical diagnosis.</p>
+        </div>
       </div>
     </footer>
   );

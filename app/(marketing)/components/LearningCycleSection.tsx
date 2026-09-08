@@ -1,4 +1,4 @@
-import { ArrowRightIcon, BrainIcon, CheckIcon, FileTextIcon, GraduationCapIcon, RefreshCwIcon, RocketIcon, ShieldCheckIcon } from "@/app/components/icons";
+import { ArrowRightIcon, BrainIcon, FileTextIcon, GraduationCapIcon, RefreshCwIcon, RocketIcon } from "@/app/components/icons";
 
 const steps = [
   {

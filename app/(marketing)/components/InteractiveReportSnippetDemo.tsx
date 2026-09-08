@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BrainIcon, CheckIcon, EyeIcon, FileTextIcon, RocketIcon, ShieldCheckIcon } from "@/app/components/icons";
+import { BrainIcon, CheckIcon, FileTextIcon, RocketIcon } from "@/app/components/icons";
 import Link from "next/link";
 import Image from "next/image";
 

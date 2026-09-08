@@ -10,7 +10,6 @@ import {
   RocketIcon,
   ShieldCheckIcon,
   UserPlusIcon,
-  BrainIcon,
   BarChartIcon,
   GraduationCapIcon,
 } from "../components/icons";
@@ -42,7 +41,11 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
           { label: "Admin Overview", href: "/admin", icon: BarChartIcon },
           { label: "Case CMS", href: "/admin/cases", icon: FileTextIcon, badge: "Manage" },
           { label: "Add New Case", href: "/admin/cases/new", icon: RocketIcon },
-          { label: "Student Library", href: "/cases", icon: GraduationCapIcon },
+          { label: "Knowledge Base", href: "/admin/knowledge-base", icon: GraduationCapIcon },
+          { label: "Glossary", href: "/admin/glossary", icon: FileTextIcon },
+          { label: "Reporting Toolkit", href: "/admin/toolkit", icon: ShieldCheckIcon },
+          { label: "Testimonials", href: "/admin/testimonials", icon: GraduationCapIcon },
+          { label: "User Management", href: "/admin/users", icon: LockIcon },
         ],
       },
       {
@@ -58,17 +61,16 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
   const gettingStartedItems: NavItem[] = isAuthenticated
     ? [
         { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
-        { label: "Case Library", href: "/cases", icon: GraduationCapIcon, badge: "New" },
-        { label: "Write Report", href: "/workspace/chest-case-01", icon: RocketIcon },
+        { label: "Case Selection", href: "/cases", icon: GraduationCapIcon },
+        { label: "Start New Case", href: "/new-report", icon: RocketIcon },
         { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
+        { label: "Progress", href: "/progress", icon: BarChartIcon },
       ]
     : [
         { label: "Home", href: "/", icon: HouseIcon },
         { label: "How It Works", href: "/how-it-works", icon: RocketIcon },
-        { label: "Case Library", href: "/cases", icon: BrainIcon },
-        { label: "Pricing (AUD)", href: "/pricing", icon: DollarCircleIcon },
-        { label: "FAQ", href: "/faq", icon: QuestionCircleIcon },
-        { label: "About Platform", href: "/about", icon: ShieldCheckIcon },
+        { label: "Pricing", href: "/pricing", icon: DollarCircleIcon },
+        { label: "Support", href: "/support", icon: QuestionCircleIcon },
       ];
 
   const groups: NavGroup[] = [
@@ -79,8 +81,17 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
     groups.push({
       title: "Learning Resources",
       items: [
-        { label: "Exam Readiness", href: "/how-it-works", icon: ShieldCheckIcon },
-        { label: "Account & Plan", href: "/account", icon: LockIcon },
+        { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
+        { label: "Glossary", href: "/glossary", icon: FileTextIcon },
+        { label: "Knowledge Base", href: "/knowledge-base", icon: GraduationCapIcon },
+      ],
+    });
+    groups.push({
+      title: "Account",
+      items: [
+        { label: "Profile", href: "/profile", icon: LockIcon },
+        { label: "Settings", href: "/settings", icon: ShieldCheckIcon },
+        { label: "Subscription", href: "/account/subscription", icon: DollarCircleIcon },
       ],
     });
   } else {
@@ -96,7 +107,7 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
   return groups;
 }
 
-export const startReportingHref = "/workspace/chest-case-01";
+export const startReportingHref = "/cases";
 export const viewExampleReportHref = "/workspace/chest-case-01/feedback";
 export const viewAllReportsHref = "/my-reports";
 

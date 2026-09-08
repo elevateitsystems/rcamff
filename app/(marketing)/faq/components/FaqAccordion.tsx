@@ -1,37 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { faqItems } from "@/app/lib/content";
+import type { FaqItemData } from "@/app/lib/content";
 import { PlusIcon } from "@/app/components/icons";
 
-export function FaqAccordion() {
+export function FaqAccordion({ items = faqItems }: { items?: FaqItemData[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const accordionId = useId();
 
   return (
-    <div className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle">
-      {faqItems.map((item, index) => {
+    <div className="space-y-2">
+      {items.map((item, index) => {
         const isOpen = openIndex === index;
-        const panelId = `faq-panel-${index}`;
-        const buttonId = `faq-button-${index}`;
+        const panelId = `${accordionId}-panel-${index}`;
+        const buttonId = `${accordionId}-button-${index}`;
 
         return (
-          <div key={item.question}>
+          <div
+            key={item.question}
+            className={`overflow-hidden rounded-xl border transition-colors ${
+              isOpen
+                ? "border-brand-500/35 bg-white/[0.055]"
+                : "border-white/[0.08] bg-white/[0.035]"
+            }`}
+          >
             <button
               id={buttonId}
               type="button"
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => setOpenIndex(isOpen ? null : index)}
-              className="flex w-full items-center gap-4 px-5 py-5 text-left transition-colors duration-150 hover:bg-white/[0.03] sm:px-6"
+              className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition-colors duration-150 hover:bg-white/[0.045] sm:px-5"
             >
+              <span className="text-sm font-semibold leading-snug text-white/90">
+                {item.question}
+              </span>
               <PlusIcon
-                className={`h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 ease-out ${
+                className={`h-4 w-4 shrink-0 text-brand-400 transition-transform duration-200 ease-out ${
                   isOpen ? "rotate-45" : ""
                 }`}
               />
-              <span className="text-sm font-semibold text-white sm:text-base">
-                {item.question}
-              </span>
             </button>
             <div
               id={panelId}
@@ -41,7 +50,7 @@ export function FaqAccordion() {
               style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
             >
               <div className="overflow-hidden">
-                <p className="pb-5 pl-[52px] pr-5 text-sm leading-relaxed text-white/50 sm:pl-14 sm:pr-6">
+                <p className="px-4 pb-4 text-sm leading-6 text-white/58 sm:px-5">
                   {item.answer}
                 </p>
               </div>

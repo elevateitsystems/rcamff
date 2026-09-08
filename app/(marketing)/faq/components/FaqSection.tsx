@@ -1,4 +1,5 @@
 import { FaqAccordion } from "./FaqAccordion";
+import { faqItems } from "@/app/lib/content";
 
 export function FaqSection() {
   return (
@@ -8,7 +9,7 @@ export function FaqSection() {
       </h2>
 
       <div className="mt-6">
-        <FaqAccordion />
+        <FaqAccordion items={faqItems.slice(0, 6)} />
       </div>
     </section>
   );

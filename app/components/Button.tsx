@@ -19,7 +19,7 @@ interface ButtonProps {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand-500 text-[#04120f] hover:bg-brand-400 focus-visible:outline-brand-400",
+    "bg-brand-500 text-[#172738] hover:bg-brand-400 focus-visible:outline-brand-400",
   secondary:
     "bg-surface text-white border border-border-strong hover:bg-surface-hover focus-visible:outline-white/40",
 };

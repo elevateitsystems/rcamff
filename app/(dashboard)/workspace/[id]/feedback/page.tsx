@@ -5,15 +5,12 @@ import { demoCases, type CaseItem } from "@/lib/demo-data";
 import {
   BrainIcon,
   CheckIcon,
-  EyeIcon,
   FileTextIcon,
-  GraduationCapIcon,
   RefreshCwIcon,
   RocketIcon,
   ShieldCheckIcon,
 } from "@/app/components/icons";
 import Link from "next/link";
-import Image from "next/image";
 
 export default function CaseFeedbackPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -26,7 +23,7 @@ export default function CaseFeedbackPage({ params }: { params: Promise<{ id: str
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
       {/* Top Banner */}
-      <div className="rounded-3xl border border-teal-500/30 bg-gradient-to-r from-surface via-[#0c1a16] to-surface p-6 sm:p-8 shadow-2xl">
+      <div className="rounded-3xl border border-teal-500/30 bg-gradient-to-r from-surface via-[#172738] to-surface p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -217,6 +214,12 @@ export default function CaseFeedbackPage({ params }: { params: Promise<{ id: str
               Continue your study streak to maintain exam readiness and anatomical precision.
             </p>
             <div className="space-y-2">
+              <Link
+                href={`/workspace/${caseData.id}/gold-standard`}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-teal-400/50 bg-teal-500/10 py-2.5 text-xs font-bold text-teal-200 hover:bg-teal-500/20"
+              >
+                Review Gold Standard Report
+              </Link>
               <Link
                 href="/cases"
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 py-3 text-xs font-bold text-slate-950 hover:bg-teal-300 transition-colors shadow"

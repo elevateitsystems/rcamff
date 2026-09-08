@@ -14,7 +14,7 @@ export default function AdminDashboardPage() {
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
       {/* Educator Header Banner */}
-      <div className="rounded-3xl border border-teal-500/30 bg-gradient-to-r from-surface via-[#0d1e19] to-surface p-6 sm:p-8 shadow-2xl">
+      <div className="rounded-3xl border border-teal-500/30 bg-gradient-to-r from-surface via-[#172738] to-surface p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">

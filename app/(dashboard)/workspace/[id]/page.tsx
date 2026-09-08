@@ -4,14 +4,11 @@ import { useState, use } from "react";
 import { demoCases, type CaseItem } from "@/lib/demo-data";
 import {
   BrainIcon,
-  CheckIcon,
   EyeIcon,
   FileTextIcon,
-  MaximizeIcon,
   RefreshCwIcon,
   RocketIcon,
   ShieldCheckIcon,
-  SunIcon,
   ZoomInIcon,
   ZoomOutIcon,
 } from "@/app/components/icons";
@@ -19,15 +16,24 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-export default function WorkspacePage({ params }: { params: Promise<{ id: string }> }) {
+export default function WorkspacePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ mode?: string }>;
+}) {
   const resolvedParams = use(params);
+  const resolvedSearchParams = use(searchParams);
   const router = useRouter();
   const caseId = resolvedParams.id || "chest-case-01";
   const caseData: CaseItem = demoCases.find((c) => c.id === caseId) || demoCases[0];
 
   const [activeTab, setActiveTab] = useState<"viewer" | "history">("viewer");
   const [activeViewIndex, setActiveViewIndex] = useState<number>(0);
-  const [mode, setMode] = useState<"Coach" | "Examiner">("Coach");
+  const [mode, setMode] = useState<"Coach" | "Examiner">(
+    resolvedSearchParams.mode === "examiner" ? "Examiner" : "Coach",
+  );
 
   // Interactive DICOM Viewer Controls
   const [zoomLevel, setZoomLevel] = useState<number>(100);
@@ -38,12 +44,13 @@ export default function WorkspacePage({ params }: { params: Promise<{ id: string
   const [gridOverlay, setGridOverlay] = useState<boolean>(false);
 
   // Student Report Input Form State
-  const [techniqueInput, setTechniqueInput] = useState(
-    "Posteroanterior (PA) chest radiograph. Well-inspired, erect, non-rotated."
-  );
-  const [findingsInput, setFindingsInput] = useState(
-    "Focal area of increased opacity in the right mid-zone with subtle air bronchograms, obscuring the right heart border. Left lung field is clear. Cardiothoracic ratio is normal (<0.50). Trachea is central."
-  );
+  const [aabcsInputs, setAabcsInputs] = useState({
+    alignment: "Trachea is central. Cardiomediastinal contours are maintained.",
+    adequacy: "Posteroanterior chest radiograph. Well-inspired, erect, non-rotated and adequately exposed.",
+    bones: "No acute osseous abnormality is identified.",
+    cartilage: "Visible joint spaces and costal cartilage outlines are maintained.",
+    softTissues: "Focal right mid-zone opacity with subtle air bronchograms obscures the right heart border. Left lung and pleural spaces are clear.",
+  });
   const [impressionInput, setImpressionInput] = useState(
     "Right middle lobe consolidation, highly consistent with acute bacterial lobar pneumonia. No pleural effusion or pneumothorax."
   );
@@ -76,7 +83,10 @@ export default function WorkspacePage({ params }: { params: Promise<{ id: string
   };
 
   const handleInsertTerm = (term: string) => {
-    setFindingsInput((prev) => `${prev} ${term}`);
+    setAabcsInputs((previous) => ({
+      ...previous,
+      softTissues: `${previous.softTissues} ${term}`,
+    }));
   };
 
   const handleSubmitReport = () => {
@@ -388,37 +398,36 @@ export default function WorkspacePage({ params }: { params: Promise<{ id: string
               </div>
             )}
 
-            {/* Technique Section */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-teal-400 mb-1.5">
-                1. Technique & Radiographic Quality
-              </label>
-              <textarea
-                rows={2}
-                value={techniqueInput}
-                onChange={(e) => setTechniqueInput(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white placeholder-white/40 focus:border-teal-400 focus:outline-none transition-colors"
-                placeholder="Describe projections, rotation, exposure, inspiration..."
-              />
-            </div>
-
-            {/* Findings Section */}
+            {/* AABCS structured report */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-teal-400">
-                  2. Detailed Findings (Your Interpretation)
+                  1. Structured AABCS Findings
                 </label>
                 {mode === "Coach" && (
                   <span className="text-[10px] text-white/40">Quick-insert terminology below</span>
                 )}
               </div>
-              <textarea
-                rows={6}
-                value={findingsInput}
-                onChange={(e) => setFindingsInput(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white placeholder-white/40 focus:border-teal-400 focus:outline-none transition-colors leading-relaxed"
-                placeholder="Type anatomical findings, opacities, alignment, soft tissue, fractures..."
-              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                {([
+                  ["alignment", "A — Alignment"],
+                  ["adequacy", "A — Adequacy / Image Quality"],
+                  ["bones", "B — Bones"],
+                  ["cartilage", "C — Cartilage / Joints"],
+                  ["softTissues", "S — Soft Tissues / Other Findings"],
+                ] as const).map(([key, label]) => (
+                  <label key={key} className={key === "softTissues" ? "sm:col-span-2" : ""}>
+                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-white/55">{label}</span>
+                    <textarea
+                      rows={key === "softTissues" ? 3 : 2}
+                      value={aabcsInputs[key]}
+                      onChange={(event) => setAabcsInputs((previous) => ({ ...previous, [key]: event.target.value }))}
+                      className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs leading-relaxed text-white placeholder-white/40 transition-colors focus:border-teal-400 focus:outline-none"
+                      placeholder={`Enter ${label.slice(4).toLowerCase()} findings...`}
+                    />
+                  </label>
+                ))}
+              </div>
 
               {/* Terminology Assistant Chips */}
               {mode === "Coach" && (
@@ -443,7 +452,7 @@ export default function WorkspacePage({ params }: { params: Promise<{ id: string
             {/* Impression / Conclusion Section */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-teal-400 mb-1.5">
-                3. Impression & Clinical Conclusion
+                2. Clinical Impression
               </label>
               <textarea
                 rows={3}

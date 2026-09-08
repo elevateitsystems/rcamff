@@ -33,6 +33,9 @@ export async function createClient() {
         async verifyOtp() {
           return { data: { session: null, user: null }, error: null };
         },
+        async exchangeCodeForSession() {
+          return { data: { session: null, user: null }, error: null };
+        },
       },
       from() {
         return {

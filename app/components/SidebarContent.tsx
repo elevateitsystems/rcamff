@@ -10,8 +10,6 @@ import {
   LogoutIcon,
   MoreHorizontalIcon,
   SearchIcon,
-  ShieldCheckIcon,
-  UserPlusIcon,
 } from "./icons";
 import { startReportingHref } from "../lib/navigation";
 import { logout } from "@/lib/actions/auth";

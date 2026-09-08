@@ -10,7 +10,7 @@ export default function CasesLibraryPage() {
   const [selectedModality, setSelectedModality] = useState<string>("All");
   const [selectedRegion, setSelectedRegion] = useState<string>("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All");
-  const [selectedProfession, setSelectedProfession] = useState<string>("All");
+  const [selectedProfession, setSelectedProfession] = useState<CaseItem["targetProfessions"][number] | "All">("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeModalCase, setActiveModalCase] = useState<CaseItem | null>(null);
 
@@ -20,7 +20,7 @@ export default function CasesLibraryPage() {
     if (selectedDifficulty !== "All" && c.difficulty !== selectedDifficulty) return false;
     if (
       selectedProfession !== "All" &&
-      !c.targetProfessions.includes(selectedProfession as any)
+      !c.targetProfessions.includes(selectedProfession)
     )
       return false;
     if (searchQuery) {
@@ -45,7 +45,7 @@ export default function CasesLibraryPage() {
             Case Library & OSCE Practice
           </h1>
           <p className="mt-1 text-sm text-white/60">
-            Select a radiographic case to test your reporting skills, receive instant AI feedback, and compare with Gold Standards.
+            What should I practise? Choose a case, review its clinical context, then select Coach or Examiner Mode.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-teal-300 bg-surface px-3 py-2 rounded-xl border border-white/10">
@@ -112,7 +112,7 @@ export default function CasesLibraryPage() {
             </label>
             <select
               value={selectedProfession}
-              onChange={(e) => setSelectedProfession(e.target.value)}
+              onChange={(e) => setSelectedProfession(e.target.value as CaseItem["targetProfessions"][number] | "All")}
               className="w-full rounded-lg border border-white/10 bg-background py-1.5 px-2.5 text-xs text-white outline-none focus:border-teal-400"
             >
               <option value="All">All Professions</option>
@@ -198,7 +198,7 @@ export default function CasesLibraryPage() {
                 Preview
               </button>
               <Link
-                href={`/workspace/${c.id}`}
+                href={`/cases/${c.id}`}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-teal-400 transition-colors shadow"
               >
                 <FileTextIcon className="h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ export default function CasesLibraryPage() {
                 Close Preview
               </button>
               <Link
-                href={`/workspace/${activeModalCase.id}`}
+                href={`/cases/${activeModalCase.id}`}
                 className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-teal-400 text-xs font-bold text-slate-950 hover:bg-teal-300 shadow"
               >
                 <RocketIcon className="h-4 w-4" />
