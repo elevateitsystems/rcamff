@@ -107,22 +107,102 @@ export const faqItems: FaqItemData[] = [
   {
     question: "What is WriteXrayReports?",
     answer:
-      "WriteXrayReports is an AI-powered coaching platform that helps radiography students write clear, accurate reports and get instant feedback aligned with university marking standards.",
+      "WriteXrayReports is an AI-powered learning platform that helps radiography students practise report writing and receive structured feedback.",
   },
   {
-    question: "How does the AI feedback work?",
+    question: "Who is WriteXrayReports for?",
     answer:
-      "Submit a report and our AI reviews it against clinical reporting standards, checking anatomy accuracy, terminology, clinical correlation and structure, then gives you a competency score with specific pointers to improve.",
+      "It is built for radiography, medical imaging and other healthcare students who want more structured practice interpreting images and writing reports.",
   },
   {
-    question: "Is this aligned with university marking rubrics?",
+    question: "What is the difference between Examiner Mode and Coach Mode?",
     answer:
-      "Yes. Feedback criteria are mapped to common radiography reporting rubrics used across universities, so the scores and suggestions reflect what your assessors are actually looking for.",
+      "Coach Mode supports learning with guidance and feedback as you work. Examiner Mode removes prompts and recreates a more realistic assessment experience.",
+  },
+  {
+    question: "What types of cases are included?",
+    answer:
+      "The case library covers a growing range of radiographic examinations, normal appearances and pathologies, with varied clinical histories and levels of difficulty.",
+  },
+  {
+    question: "How is my report assessed?",
+    answer:
+      "Your report is assessed against structured criteria and the case's Gold Standard findings, including observation, terminology, accuracy and communication.",
+  },
+  {
+    question: "Is the AI feedback accurate?",
+    answer:
+      "The feedback is designed as an educational aid and is aligned with structured reporting criteria. It should support—not replace—teaching, supervision or clinical judgement.",
+  },
+  {
+    question: "How many reports can I complete?",
+    answer:
+      "Your report allowance depends on your plan. Free accounts include introductory reports, while paid plans provide a larger practice allowance.",
   },
   {
     question: "Can I use WriteXrayReports on my mobile device?",
     answer:
-      "Yes. The platform is fully responsive, so you can write reports, review feedback and study exemplar reports from your phone, tablet or desktop.",
+      "Yes. The platform is responsive and works on modern phones and tablets, though a larger screen offers the best experience for viewing radiographs.",
+  },
+  {
+    question: "Is my data secure?",
+    answer:
+      "We use secure authentication and established service providers to protect your account and reports. We do not sell your personal information.",
+  },
+  {
+    question: "Can I cancel my subscription at any time?",
+    answer:
+      "Yes. You can cancel a recurring subscription from your account settings. Access continues until the end of the current billing period.",
+  },
+  {
+    question: "Can I get a refund?",
+    answer:
+      "Refund requests are reviewed in line with our Terms of Use and applicable consumer law. Contact support and include the email linked to your account.",
+  },
+  {
+    question: "What is included in the Free plan?",
+    answer:
+      "The Free plan includes two complete reports—one elbow and one knee case—with assessment, personalised feedback, a rubric breakdown and Gold Standard comparison. No credit card is required.",
+  },
+  {
+    question: "What is included in the Semester Pass?",
+    answer:
+      "The Semester Pass includes 120 days of Premium access, with unlimited reports, Coach and Examiner modes, full feedback, progress tools and learning resources.",
+  },
+  {
+    question: "What is included in the Premium Monthly plan?",
+    answer:
+      "Premium Monthly provides unlimited reports, Coach and Examiner modes, full feedback, Gold Standard comparisons, progress tools and learning resources, billed monthly.",
+  },
+  {
+    question: "What is included in the Professional Annual plan?",
+    answer:
+      "Professional Annual includes a full year of unlimited Premium practice plus annual benefits such as early access to new case libraries and exclusive educational content as it becomes available.",
+  },
+  {
+    question: "How does the Semester Pass work?",
+    answer:
+      "You make one payment for 120 days of complete Premium access. It is designed to cover a semester, placement and exam-preparation period without monthly billing.",
+  },
+  {
+    question: "Will more cases be added in the future?",
+    answer:
+      "Yes. The library is designed to grow with new examinations, clinical presentations and levels of difficulty.",
+  },
+  {
+    question: "Can I download or export my reports?",
+    answer:
+      "Your completed work stays available in My Reports. Export options may vary by plan as the reporting workspace continues to develop.",
+  },
+  {
+    question: "Do you offer discounts for universities or groups?",
+    answer:
+      "We welcome enquiries from universities, educators and student groups. Contact support with your group size and requirements.",
+  },
+  {
+    question: "How can I contact support?",
+    answer:
+      "Visit the Support page to send a message. Include your account email and a short description so the team can help efficiently.",
   },
 ];
 

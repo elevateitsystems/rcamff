@@ -74,7 +74,7 @@ export async function signup(
   cookieStore.set("writexray_demo_role", role, { path: "/" });
 
   revalidatePath("/", "layout");
-  redirect("/dashboard");
+  redirect("/onboarding");
 }
 
 export async function logout() {

@@ -1,4 +1,4 @@
-import { BrainIcon, CheckIcon, EyeIcon, FileTextIcon, GraduationCapIcon, RefreshCwIcon, RocketIcon, ShieldCheckIcon } from "@/app/components/icons";
+import { CheckIcon, RocketIcon } from "@/app/components/icons";
 import Link from "next/link";
 import Image from "next/image";
 

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { demoCases, demoReportHistory, demoStudentProfile, type StudentReportSubmission } from "@/lib/demo-data";
 import { BarChartIcon, BrainIcon, CheckIcon, EyeIcon, FileTextIcon, GraduationCapIcon, RefreshCwIcon, RocketIcon, ShieldCheckIcon, XIcon } from "@/app/components/icons";
 import Link from "next/link";
-import Image from "next/image";
 
 export default function StudentDashboardPage() {
   const profile = demoStudentProfile;
@@ -13,7 +12,7 @@ export default function StudentDashboardPage() {
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-teal-500/30 bg-gradient-to-r from-surface via-[#0d1c18] to-surface p-6 sm:p-8 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-teal-500/30 bg-gradient-to-r from-surface via-[#172738] to-surface p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -51,6 +50,25 @@ export default function StudentDashboardPage() {
           </div>
         </div>
       </div>
+
+      <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="What should I do next?">
+        <Link href="/cases" className="rounded-2xl border border-teal-400 bg-teal-400 p-4 text-sm font-bold text-[#172738] hover:bg-teal-300">
+          Start New Case
+          <span className="mt-1 block text-[11px] font-medium opacity-75">Choose what to practise next.</span>
+        </Link>
+        <Link href="/workspace/chest-case-01" className="rounded-2xl border border-white/10 bg-surface p-4 text-sm font-bold text-white hover:bg-surface-hover">
+          Continue Previous Report
+          <span className="mt-1 block text-[11px] font-medium text-white/55">Return to your active workspace.</span>
+        </Link>
+        <Link href="/my-reports" className="rounded-2xl border border-white/10 bg-surface p-4 text-sm font-bold text-white hover:bg-surface-hover">
+          Review Feedback
+          <span className="mt-1 block text-[11px] font-medium text-white/55">Open reports you completed.</span>
+        </Link>
+        <Link href="/progress" className="rounded-2xl border border-white/10 bg-surface p-4 text-sm font-bold text-white hover:bg-surface-hover">
+          View Progress
+          <span className="mt-1 block text-[11px] font-medium text-white/55">See strengths and next priorities.</span>
+        </Link>
+      </section>
 
       {/* Metrics Row */}
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -194,7 +212,7 @@ export default function StudentDashboardPage() {
                     <p className="text-[10px] text-teal-400 font-medium">{c.pathology}</p>
                   </div>
                   <Link
-                    href={`/workspace/${c.id}`}
+                    href={`/cases/${c.id}`}
                     className="shrink-0 px-3 py-1.5 rounded-lg bg-teal-400 text-[11px] font-bold text-slate-950 hover:bg-teal-300 shadow"
                   >
                     Practice

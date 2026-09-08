@@ -17,19 +17,30 @@ import {
   GraduationCap,
   House,
   Lock,
+  LockKeyhole,
   LogIn,
   LogOut,
   Maximize,
   Menu,
   MessageCircle,
+  MessageSquareText,
+  MonitorUp,
   Plus,
   RefreshCw,
+  RotateCcw,
   Rocket,
+  Send,
   Search,
   ShieldCheck,
+  Sparkles,
+  Stethoscope,
   Sun,
+  Target,
   ThumbsUp,
+  Trophy,
   UserPlus,
+  UserRound,
+  Users,
   X,
   ZoomIn,
   ZoomOut,
@@ -54,10 +65,12 @@ export const RocketIcon = Rocket;
 export const DollarCircleIcon = CircleDollarSign;
 export const QuestionCircleIcon = CircleQuestionMark;
 export const LockIcon = Lock;
+export const LockKeyholeIcon = LockKeyhole;
 export const FileTextIcon = FileText;
 export const ShieldCheckIcon = ShieldCheck;
 export const LoginIcon = LogIn;
 export const UserPlusIcon = UserPlus;
+export const UserRoundIcon = UserRound;
 export const LogoutIcon = LogOut;
 export const BrainIcon = Brain;
 export const BarChartIcon = ChartNoAxesColumnIncreasing;
@@ -69,6 +82,15 @@ export const ZoomOutIcon = ZoomOut;
 export const MaximizeIcon = Maximize;
 export const SunIcon = Sun;
 export const RefreshCwIcon = RefreshCw;
+export const RotateCcwIcon = RotateCcw;
+export const MessageSquareTextIcon = MessageSquareText;
+export const MonitorUpIcon = MonitorUp;
+export const SendIcon = Send;
+export const SparklesIcon = Sparkles;
+export const StethoscopeIcon = Stethoscope;
+export const TargetIcon = Target;
+export const TrophyIcon = Trophy;
+export const UsersIcon = Users;
 
 export const XSocialIcon = MessageCircle;
 export const YoutubeSocialIcon = CirclePlay;

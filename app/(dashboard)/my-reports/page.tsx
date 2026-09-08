@@ -2,11 +2,18 @@
 
 import { useState } from "react";
 import { demoReportHistory, type StudentReportSubmission } from "@/lib/demo-data";
-import { CheckIcon, ClockIcon, EyeIcon, RefreshCwIcon, ShieldCheckIcon, XIcon } from "@/app/components/icons";
+import { CheckIcon, ClockIcon, EyeIcon, RefreshCwIcon, XIcon } from "@/app/components/icons";
 import Link from "next/link";
 
 export default function MyReportsPage() {
   const [selectedReportModal, setSelectedReportModal] = useState<StudentReportSubmission | null>(null);
+  const [query, setQuery] = useState("");
+  const [modeFilter, setModeFilter] = useState<"All" | StudentReportSubmission["mode"]>("All");
+  const filteredReports = demoReportHistory.filter((report) => {
+    const matchesMode = modeFilter === "All" || report.mode === modeFilter;
+    const matchesQuery = report.caseTitle.toLowerCase().includes(query.toLowerCase());
+    return matchesMode && matchesQuery;
+  });
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
@@ -19,13 +26,20 @@ export default function MyReportsPage() {
             My Submitted Reports
           </h1>
           <p className="mt-1 text-sm text-white/60">
-            Review your past submitted reports, AI coach feedback, missed findings, and Gold Standard comparisons.
+            What have I completed previously? Review saved reports, feedback, missed findings and Gold Standard comparisons.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-teal-300 bg-surface px-3 py-2 rounded-xl border border-white/10">
           <ClockIcon className="h-4 w-4 text-teal-400" />
-          <span>{demoReportHistory.length} Reports Saved</span>
+          <span>{filteredReports.length} Reports Found</span>
         </div>
+      </div>
+
+      <div className="mb-5 grid gap-3 rounded-2xl border border-white/10 bg-surface/80 p-4 sm:grid-cols-[1fr_auto]">
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search previous reports…" className="rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none placeholder:text-white/35 focus:border-teal-400" />
+        <select value={modeFilter} onChange={(event) => setModeFilter(event.target.value as "All" | StudentReportSubmission["mode"])} className="rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400">
+          <option value="All">All reporting modes</option><option value="Coach">Coach Mode</option><option value="Examiner">Examiner Mode</option>
+        </select>
       </div>
 
       <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-xl">
@@ -41,7 +55,7 @@ export default function MyReportsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {demoReportHistory.map((rep) => (
+              {filteredReports.map((rep) => (
                 <tr key={rep.id} className="hover:bg-white/5 transition-colors">
                   <td className="py-4 px-4 font-bold text-white">
                     {rep.caseTitle}

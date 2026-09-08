@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { demoStudentProfile } from "@/lib/demo-data";
-import { CheckIcon, LockIcon, RocketIcon, ShieldCheckIcon } from "@/app/components/icons";
+import { demoStudentProfile, type StudentProfile } from "@/lib/demo-data";
+import { CheckIcon, LockIcon, ShieldCheckIcon } from "@/app/components/icons";
 
 export default function AccountSettingsPage() {
   const [profile, setProfile] = useState(demoStudentProfile);
@@ -75,7 +75,7 @@ export default function AccountSettingsPage() {
               </label>
               <select
                 value={profile.profession}
-                onChange={(e) => setProfile({ ...profile, profession: e.target.value as any })}
+                onChange={(e) => setProfile({ ...profile, profession: e.target.value as StudentProfile["profession"] })}
                 className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-teal-400"
               >
                 <option value="Radiography">Radiography / Medical Imaging</option>
@@ -108,7 +108,7 @@ export default function AccountSettingsPage() {
                 Active Subscription Status
               </h2>
               <p className="text-xs text-teal-300/80 mt-0.5">
-                OSCE Semester Pass &bull; Unlimited Examiner Mode & DICOM Tools
+                Semester Pass &bull; Unlimited Coach and Examiner Modes
               </p>
             </div>
             <span className="text-xs font-extrabold text-slate-950 bg-teal-400 px-3 py-1 rounded-full shadow">
@@ -117,7 +117,7 @@ export default function AccountSettingsPage() {
           </div>
 
           <div className="pt-2 text-xs text-white/70 flex items-center justify-between border-t border-teal-500/20">
-            <span>Billing Cycle: $69 AUD / Semester</span>
+            <span>Billing Cycle: $49 / 120 days</span>
             <span>Renews: 15 Nov 2026</span>
           </div>
         </div>

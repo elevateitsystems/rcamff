@@ -1,5 +1,5 @@
 import { demoCases } from "@/lib/demo-data";
-import { EyeIcon, FileTextIcon, RocketIcon, ShieldCheckIcon } from "@/app/components/icons";
+import { EyeIcon, RocketIcon } from "@/app/components/icons";
 import Link from "next/link";
 
 export default function AdminCasesManagerPage() {

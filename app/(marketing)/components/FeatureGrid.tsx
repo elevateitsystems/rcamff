@@ -41,7 +41,7 @@ const features = [
 
 export function FeatureGrid() {
   return (
-    <section className="py-16 border-t border-white/10">
+    <section id="features" className="scroll-mt-24 py-16 border-t border-white/10">
       <div className="text-center max-w-3xl mx-auto mb-12">
         <span className="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
           Engineered For Clinical Excellence

@@ -1,5 +1,5 @@
 import { demoCases } from "@/lib/demo-data";
-import { ArrowRightIcon, EyeIcon, FileTextIcon, RocketIcon } from "@/app/components/icons";
+import { ArrowRightIcon, EyeIcon, FileTextIcon } from "@/app/components/icons";
 import Link from "next/link";
 import Image from "next/image";
 

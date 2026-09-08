@@ -6,6 +6,7 @@ import { FormMessage } from "../../components/FormMessage";
 import { PasswordField } from "../../components/PasswordField";
 import { RocketIcon, UserPlusIcon } from "@/app/components/icons";
 import { signup, type AuthActionState } from "@/lib/actions/auth";
+import { GoogleAuthButton } from "../../components/GoogleAuthButton";
 
 const initialState: AuthActionState = {};
 
@@ -21,8 +22,9 @@ export function SignupForm() {
   };
 
   return (
-    <div className="space-y-6">
-      <form action={formAction} className="flex flex-col gap-4">
+    <div>
+      <GoogleAuthButton next="/onboarding" variant="auth-panel" />
+      <form action={formAction} className="flex flex-col gap-5">
         {state?.error && <FormMessage type="error">{state.error}</FormMessage>}
         {state?.message && (
           <FormMessage type="success">{state.message}</FormMessage>
@@ -31,7 +33,7 @@ export function SignupForm() {
         <div>
           <label
             htmlFor="fullName"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/80"
+            className="mb-2 block text-xs font-bold text-white/80"
           >
             Full Name
           </label>
@@ -44,16 +46,16 @@ export function SignupForm() {
             autoComplete="name"
             placeholder="e.g. Sarah Jenkins"
             required
-            className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white placeholder-white/40 outline-none transition-colors focus:border-teal-400"
+            className="h-12 w-full rounded-xl border border-white/15 bg-[#101d2a] px-4 text-sm text-white placeholder-white/30 outline-none transition-colors hover:border-white/25 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/10"
           />
         </div>
 
         <div>
           <label
             htmlFor="email"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/80"
+            className="mb-2 block text-xs font-bold text-white/80"
           >
-            Email Address
+            Email
           </label>
           <input
             id="email"
@@ -64,18 +66,19 @@ export function SignupForm() {
             autoComplete="email"
             placeholder="e.g. s.jenkins@student.usyd.edu.au"
             required
-            className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white placeholder-white/40 outline-none transition-colors focus:border-teal-400"
+            className="h-12 w-full rounded-xl border border-white/15 bg-[#101d2a] px-4 text-sm text-white placeholder-white/30 outline-none transition-colors hover:border-white/25 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/10"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/80">
+            <label htmlFor="signup-role" className="mb-2 block text-xs font-bold text-white/80">
               Target Profession
             </label>
             <select
               name="role"
-              className="w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+              id="signup-role"
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#101d2a] px-3 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-brand-400"
             >
               <option value="student">Radiography / Medical Imaging</option>
               <option value="chiro">Chiropractic Student</option>
@@ -85,12 +88,13 @@ export function SignupForm() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/80">
+            <label htmlFor="signup-institution" className="mb-2 block text-xs font-bold text-white/80">
               Australian Institution
             </label>
             <select
               name="institution"
-              className="w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+              id="signup-institution"
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#101d2a] px-3 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-brand-400"
             >
               <option value="USYD">University of Sydney (USYD)</option>
               <option value="Monash">Monash University</option>
@@ -105,31 +109,35 @@ export function SignupForm() {
         </div>
 
         <PasswordField
+          id="signup-password"
           name="password"
           label="Password"
           autoComplete="new-password"
           placeholder="At least 8 characters"
           minLength={8}
+          variant="auth-panel"
         />
 
         <PasswordField
+          id="signup-confirm-password"
           name="confirmPassword"
           label="Confirm Password"
           autoComplete="new-password"
           placeholder="Re-enter your password"
           minLength={8}
+          variant="auth-panel"
         />
 
         <AuthSubmitButton
           pendingLabel="Creating account…"
           icon={<UserPlusIcon className="h-4 w-4" />}
-          className="mt-2 text-slate-950 font-bold bg-teal-400 hover:bg-teal-300"
+          className="h-12 text-sm font-extrabold text-slate-950 bg-teal-400 hover:bg-teal-300"
         >
           Create Student Account
         </AuthSubmitButton>
       </form>
 
-      <div className="pt-2 text-center border-t border-white/10">
+      <div className="mt-5 border-t border-white/10 pt-4 text-center">
         <button
           type="button"
           onClick={fillDemoStudent}

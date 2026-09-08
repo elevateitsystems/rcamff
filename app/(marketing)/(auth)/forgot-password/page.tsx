@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
         <>
           Remembered your password?{" "}
           <Link
-            href="/login"
+            href="/reset-password"
             className="font-semibold text-teal-400 hover:text-teal-300"
           >
             Back to Sign in
@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
             href="/login"
             className="mt-3 inline-flex items-center justify-center rounded-xl bg-teal-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-teal-300"
           >
-            Return to Login
+            Set a New Password
           </Link>
         </div>
       ) : (
