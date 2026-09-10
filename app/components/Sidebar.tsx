@@ -14,6 +14,7 @@ export function Sidebar({ isAuthenticated, userName, userEmail }: SidebarProps) 
           isAuthenticated={isAuthenticated}
           userName={userName}
           userEmail={userEmail}
+          showProfile
         />
       </div>
     </aside>

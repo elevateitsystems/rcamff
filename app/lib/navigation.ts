@@ -62,7 +62,7 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
     ? [
         { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
         { label: "Case Selection", href: "/cases", icon: GraduationCapIcon },
-        { label: "Start New Case", href: "/new-report", icon: RocketIcon },
+        { label: "New Report", href: "/new-report", icon: RocketIcon },
         { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
         { label: "Progress", href: "/progress", icon: BarChartIcon },
       ]
@@ -107,7 +107,7 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
   return groups;
 }
 
-export const startReportingHref = "/cases";
+export const startReportingHref = "/new-report";
 export const viewExampleReportHref = "/workspace/chest-case-01/feedback";
 export const viewAllReportsHref = "/my-reports";
 

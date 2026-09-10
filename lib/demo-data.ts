@@ -384,6 +384,14 @@ export interface StudentReportSubmission {
   dateSubmitted: string;
   score: number;
   mode: "Coach" | "Examiner";
+  status: "Completed" | "In Progress" | "Draft";
+  mark: "High Distinction" | "Distinction" | "Credit" | null;
+  timeSubmitted: string;
+  region: string;
+  viewsLabel: string;
+  views: string[];
+  favourite: boolean;
+  feedbackReceived: boolean;
   submittedText: {
     clinicalDetails: string;
     technique: string;
@@ -409,6 +417,14 @@ export const demoReportHistory: StudentReportSubmission[] = [
     dateSubmitted: "02 Sep 2026",
     score: 86,
     mode: "Coach",
+    status: "Completed",
+    mark: "High Distinction",
+    timeSubmitted: "11:15 am",
+    region: "Chest",
+    viewsLabel: "PA & Lateral (2 Views)",
+    views: ["PA View", "Lateral View"],
+    favourite: true,
+    feedbackReceived: true,
     submittedText: {
       clinicalDetails: "58-year-old male presenting with shortness of breath, fever and right sided pleuritic chest pain.",
       technique: "PA and lateral chest radiograph. Adequate inspiration.",
@@ -449,6 +465,14 @@ export const demoReportHistory: StudentReportSubmission[] = [
     dateSubmitted: "29 Aug 2026",
     score: 74,
     mode: "Examiner",
+    status: "Completed",
+    mark: "Distinction",
+    timeSubmitted: "4:28 pm",
+    region: "Wrist",
+    viewsLabel: "AP & Lateral (2 Views)",
+    views: ["AP View", "Lateral View"],
+    favourite: false,
+    feedbackReceived: true,
     submittedText: {
       clinicalDetails: "64-year-old female post FOOSH fall with severe right wrist pain.",
       technique: "AP and Lateral right wrist X-rays.",
@@ -484,3 +508,4 @@ export const demoReportHistory: StudentReportSubmission[] = [
     },
   },
 ];
+
