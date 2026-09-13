@@ -38,7 +38,7 @@ export default function CasesLibraryPage() {
       {/* Header */}
       <div className="mb-4 flex flex-col justify-between gap-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl sm:p-5 md:flex-row md:items-end">
         <div>
-          <span className="rounded border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+          <span className="rounded border border-brand-400/25 bg-brand-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-400">
             Radiographic Examination Library
           </span>
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -48,8 +48,8 @@ export default function CasesLibraryPage() {
             What should I practise? Choose a case, review its clinical context, then select Coach or Examiner Mode.
           </p>
         </div>
-        <div className="flex w-fit items-center gap-2 rounded-md border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 text-[10px] font-bold text-cyan-300">
-          <ShieldCheckIcon className="h-4 w-4 text-cyan-400" />
+        <div className="flex w-fit items-center gap-2 rounded-md border border-brand-400/25 bg-brand-400/10 px-3 py-2 text-[10px] font-bold text-brand-300">
+          <ShieldCheckIcon className="h-4 w-4 text-brand-400" />
           <span>{filteredCases.length} Cases Available</span>
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function CasesLibraryPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by pathology (e.g. fracture, pneumonia), title, or clinical history..."
-            className="w-full rounded-md border border-white/10 bg-background/70 py-2.5 pl-10 pr-4 text-xs text-white placeholder-white/35 outline-none transition focus:border-cyan-400/50"
+            className="w-full rounded-md border border-white/10 bg-background/70 py-2.5 pl-10 pr-4 text-xs text-white placeholder-white/35 outline-none transition focus:border-brand-400/50"
           />
         </div>
 
@@ -78,7 +78,7 @@ export default function CasesLibraryPage() {
             <select
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
-              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-cyan-400"
+              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
               <option value="All">All Regions</option>
               <option value="Chest">Chest</option>
@@ -96,7 +96,7 @@ export default function CasesLibraryPage() {
             <select
               value={selectedDifficulty}
               onChange={(e) => setSelectedDifficulty(e.target.value)}
-              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-cyan-400"
+              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
               <option value="All">All Difficulties</option>
               <option value="Beginner">Beginner</option>
@@ -113,7 +113,7 @@ export default function CasesLibraryPage() {
             <select
               value={selectedProfession}
               onChange={(e) => setSelectedProfession(e.target.value as CaseItem["targetProfessions"][number] | "All")}
-              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-cyan-400"
+              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
               <option value="All">All Professions</option>
               <option value="Radiography">Radiography</option>
@@ -131,7 +131,7 @@ export default function CasesLibraryPage() {
             <select
               value={selectedModality}
               onChange={(e) => setSelectedModality(e.target.value)}
-              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-cyan-400"
+              className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
               <option value="All">All Modalities</option>
               <option value="X-Ray">X-Ray (Plain Film)</option>
@@ -147,7 +147,7 @@ export default function CasesLibraryPage() {
         {filteredCases.map((c) => (
           <div
             key={c.id}
-            className="group flex flex-col justify-between overflow-hidden rounded-lg border border-white/[0.09] bg-[#0d1316] shadow-xl transition hover:border-cyan-400/40"
+            className="group flex flex-col justify-between overflow-hidden rounded-lg border border-white/[0.09] bg-[#0d1316] shadow-xl transition hover:border-brand-400/40"
           >
             <div>
               <div className="relative aspect-[16/10] overflow-hidden bg-black">
@@ -158,7 +158,7 @@ export default function CasesLibraryPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
                 />
                 <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-slate-950 bg-teal-400 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold text-slate-950 bg-brand-400 px-2 py-0.5 rounded">
                     {c.modality}
                   </span>
                   <span className="text-[10px] font-bold text-white bg-slate-950/80 px-2 py-0.5 rounded border border-white/10">
@@ -172,11 +172,11 @@ export default function CasesLibraryPage() {
 
               <div className="p-4">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <h3 className="line-clamp-1 text-sm font-bold text-white transition-colors group-hover:text-cyan-300">
+                  <h3 className="line-clamp-1 text-sm font-bold text-white transition-colors group-hover:text-brand-300">
                     {c.title}
                   </h3>
                 </div>
-                <p className="text-[10px] font-medium text-cyan-400">{c.subtitle}</p>
+                <p className="text-[10px] font-medium text-brand-400">{c.subtitle}</p>
                 <p className="mt-3 line-clamp-2 text-[11px] leading-5 text-white/55">
                   {c.patient.clinicalHistory}
                 </p>
@@ -194,12 +194,12 @@ export default function CasesLibraryPage() {
                 className="inline-flex items-center justify-center gap-1 rounded-md border border-white/10 bg-background/70 px-3 py-2 text-[10px] font-semibold text-white transition-colors hover:border-white/20"
                 title="Preview Case Details"
               >
-                <EyeIcon className="h-3.5 w-3.5 text-teal-300" />
+                <EyeIcon className="h-3.5 w-3.5 text-brand-300" />
                 Preview
               </button>
               <Link
                 href={`/cases/${c.id}`}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-cyan-500 px-3 py-2 text-[10px] font-bold text-slate-950 shadow transition-colors hover:bg-cyan-400"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-brand-500 px-3 py-2 text-[10px] font-bold text-slate-950 shadow transition-colors hover:bg-brand-400"
               >
                 <FileTextIcon className="h-3.5 w-3.5" />
                 Write Report
@@ -221,7 +221,7 @@ export default function CasesLibraryPage() {
             </button>
 
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[10px] font-bold text-slate-950 bg-teal-400 px-2 py-0.5 rounded">
+              <span className="text-[10px] font-bold text-slate-950 bg-brand-400 px-2 py-0.5 rounded">
                 {activeModalCase.modality}
               </span>
               <span className="text-[10px] font-bold text-white bg-slate-950/80 px-2 py-0.5 rounded border border-white/10">
@@ -233,7 +233,7 @@ export default function CasesLibraryPage() {
             </div>
 
             <h2 className="text-xl font-bold text-white">{activeModalCase.title}</h2>
-            <p className="text-xs text-teal-300 font-semibold mt-0.5">{activeModalCase.subtitle}</p>
+            <p className="text-xs text-brand-300 font-semibold mt-0.5">{activeModalCase.subtitle}</p>
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-black border border-white/10">
@@ -260,7 +260,7 @@ export default function CasesLibraryPage() {
                 </div>
                 <div>
                   <p className="font-bold text-white text-[11px] mb-1">Gold Standard Author:</p>
-                  <p className="text-teal-300 text-[11px]">
+                  <p className="text-brand-300 text-[11px]">
                     {activeModalCase.goldStandard.author}
                   </p>
                 </div>
@@ -276,7 +276,7 @@ export default function CasesLibraryPage() {
               </button>
               <Link
                 href={`/cases/${activeModalCase.id}`}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-teal-400 text-xs font-bold text-slate-950 hover:bg-teal-300 shadow"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-brand-400 text-xs font-bold text-slate-950 hover:bg-brand-300 shadow"
               >
                 <RocketIcon className="h-4 w-4" />
                 Start Report Practice

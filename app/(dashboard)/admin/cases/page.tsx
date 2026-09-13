@@ -7,7 +7,7 @@ export default function AdminCasesManagerPage() {
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-400 bg-brand-500/10 px-3 py-1 rounded-full border border-brand-500/20">
             Educator CMS &bull; Case Management
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -19,7 +19,7 @@ export default function AdminCasesManagerPage() {
         </div>
         <Link
           href="/admin/cases/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-teal-300 transition-colors shadow"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-brand-300 transition-colors shadow"
         >
           <RocketIcon className="h-4 w-4" />
           Create New Case
@@ -43,12 +43,12 @@ export default function AdminCasesManagerPage() {
                 <tr key={c.id} className="hover:bg-white/5 transition-colors">
                   <td className="py-4 px-4 font-bold text-white">
                     {c.title}
-                    <span className="block text-[11px] font-normal text-teal-400">
+                    <span className="block text-[11px] font-normal text-brand-400">
                       {c.subtitle}
                     </span>
                   </td>
                   <td className="py-4 px-4">
-                    <span className="text-[10px] font-bold text-slate-950 bg-teal-400 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-slate-950 bg-brand-400 px-2 py-0.5 rounded">
                       {c.modality}
                     </span>
                   </td>
@@ -76,7 +76,7 @@ export default function AdminCasesManagerPage() {
                     </Link>
                     <Link
                       href="/admin/cases/new"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-500/10 text-teal-300 font-semibold border border-teal-500/20 hover:bg-teal-500/20"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-500/10 text-brand-300 font-semibold border border-brand-500/20 hover:bg-brand-500/20"
                     >
                       Edit Case
                     </Link>

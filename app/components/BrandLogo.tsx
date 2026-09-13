@@ -20,7 +20,7 @@ export function BrandLogo({ className = "" }: { className?: string }) {
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate text-base font-bold tracking-tight text-white">
-          Write<span className="text-teal-400">Xray</span>Reports
+          Write<span className="text-brand-400">Xray</span>Reports
         </span>
         <span className="text-[8px] font-semibold uppercase tracking-[0.15em] text-white/70">
           Radiographic Reporting Education

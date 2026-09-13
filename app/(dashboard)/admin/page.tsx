@@ -52,13 +52,13 @@ function PanelTitle({
     <div className="flex items-start justify-between gap-4">
       <div>
         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-          {Icon && <Icon className="h-4 w-4 text-cyan-400" />}
+          {Icon && <Icon className="h-4 w-4 text-brand-400" />}
           {title}
         </h2>
         {subtitle && <p className="mt-1 text-[10px] text-white/45">{subtitle}</p>}
       </div>
       {href && action && (
-        <Link href={href} className="shrink-0 text-[10px] font-bold text-cyan-400 transition hover:text-cyan-300">
+        <Link href={href} className="shrink-0 text-[10px] font-bold text-brand-400 transition hover:text-brand-300">
           {action} <span aria-hidden="true">→</span>
         </Link>
       )}
@@ -68,11 +68,11 @@ function PanelTitle({
 
 function ScoreRing() {
   return (
-    <div className="relative grid h-24 w-24 place-items-center rounded-full bg-[conic-gradient(#18d6cf_0_82%,#18262c_82%_100%)] p-[6px] shadow-[0_0_24px_rgba(24,214,207,0.12)]">
+    <div className="relative grid h-24 w-24 place-items-center rounded-full bg-[conic-gradient(var(--color-brand-400)_0_82%,#18262c_82%_100%)] p-[6px] shadow-[0_0_24px_rgba(20,184,166,0.12)]">
       <div className="grid h-full w-full place-items-center rounded-full bg-[#0b1114] text-center">
         <div>
           <p className="text-2xl font-black leading-none text-white">HD</p>
-          <p className="mt-1 text-[10px] font-bold text-cyan-400">82%</p>
+          <p className="mt-1 text-[10px] font-bold text-brand-400">82%</p>
         </div>
       </div>
     </div>
@@ -88,17 +88,17 @@ function ProgressChart() {
       {[18, 43, 68, 93].map((y) => (
         <line key={y} x1="34" y1={y} x2="350" y2={y} stroke="rgba(255,255,255,.08)" strokeWidth="1" />
       ))}
-      <path d="M38 88 L89 66 L140 75 L191 53 L242 58 L293 32 L344 36" fill="none" stroke="#19d7d2" strokeWidth="2" />
+      <path d="M38 88 L89 66 L140 75 L191 53 L242 58 L293 32 L344 36" fill="none" stroke="var(--color-brand-400)" strokeWidth="2" />
       <path d="M38 88 L89 66 L140 75 L191 53 L242 58 L293 32 L344 36 L344 96 L38 96 Z" fill="url(#progress-fill)" />
       <defs>
         <linearGradient id="progress-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#19d7d2" stopOpacity=".16" />
-          <stop offset="1" stopColor="#19d7d2" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--color-brand-400)" stopOpacity=".16" />
+          <stop offset="1" stopColor="var(--color-brand-400)" stopOpacity="0" />
         </linearGradient>
       </defs>
       {[38, 89, 140, 191, 242, 293, 344].map((x, index) => (
         <g key={x}>
-          <circle cx={x} cy={points[index]} r="3" fill="#0b1114" stroke="#19d7d2" strokeWidth="2" />
+          <circle cx={x} cy={points[index]} r="3" fill="#0b1114" stroke="var(--color-brand-400)" strokeWidth="2" />
           <text x={x} y="112" fill="rgba(255,255,255,.38)" fontSize="8" textAnchor="middle">{labels[index]}</text>
         </g>
       ))}
@@ -133,10 +133,10 @@ export function ReferenceDashboard({
             <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">Welcome back, {firstName}.</p>
             <p className="mt-2 text-xs text-white/65">Ready to continue building your reporting confidence?</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={startReportHref} className="inline-flex items-center gap-2 rounded-md bg-cyan-500 px-4 py-2.5 text-xs font-extrabold text-[#061012] shadow-[0_8px_28px_rgba(6,182,212,.2)] transition hover:bg-cyan-400">
+              <Link href={startReportHref} className="inline-flex items-center gap-2 rounded-md bg-brand-500 px-4 py-2.5 text-xs font-extrabold text-[#061012] shadow-[0_8px_28px_rgba(20,184,166,.2)] transition hover:bg-brand-400">
                 <FileTextIcon className="h-4 w-4" /> Start New Report
               </Link>
-              <Link href="/my-reports" className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/35 px-4 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:border-cyan-400/60 hover:bg-black/50">
+              <Link href="/my-reports" className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/35 px-4 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:border-brand-400/60 hover:bg-black/50">
                 <EyeIcon className="h-4 w-4" /> Continue Previous Report
               </Link>
             </div>
@@ -156,7 +156,7 @@ export function ReferenceDashboard({
               <div className="flex min-w-0 flex-col">
                 <h3 className="text-sm font-bold">Elbow AP View</h3>
                 <p className="mt-2 text-[10px] leading-5 text-white/55">Continue improving joint alignment assessment and subtle fracture recognition.</p>
-                <Link href="/new-report" className="mt-auto inline-flex w-fit items-center gap-2 rounded border border-cyan-400/50 px-3 py-2 text-[10px] font-bold text-cyan-400 transition hover:bg-cyan-400/10">
+                <Link href="/new-report" className="mt-auto inline-flex w-fit items-center gap-2 rounded border border-brand-400/50 px-3 py-2 text-[10px] font-bold text-brand-400 transition hover:bg-brand-400/10">
                   Continue Learning <ArrowRightIcon className="h-3 w-3" />
                 </Link>
               </div>
@@ -192,13 +192,13 @@ export function ReferenceDashboard({
               return (
                 <article key={skill.label} className="rounded-md border border-white/[0.09] bg-[#090d0f] p-3">
                   <div className="flex items-center gap-2">
-                    <span className="grid h-7 w-7 place-items-center rounded-full border border-cyan-400/25 bg-cyan-400/10 text-cyan-400"><SkillIcon className="h-3.5 w-3.5" /></span>
+                    <span className="grid h-7 w-7 place-items-center rounded-full border border-brand-400/25 bg-brand-400/10 text-brand-400"><SkillIcon className="h-3.5 w-3.5" /></span>
                     <h3 className="text-[10px] font-semibold text-white/80">{skill.label}</h3>
                   </div>
                   <p className="mt-3 text-2xl font-extrabold leading-none">{skill.score}%</p>
                   <p className={`mt-1 text-[8px] ${isAmber ? "text-amber-400" : "text-emerald-400"}`}>{skill.note}</p>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08]"><div className={`h-full rounded-full ${skill.color}`} style={{ width: `${skill.score}%` }} /></div>
-                  <Link href="/cases" className={`mt-3 flex items-center justify-center rounded border py-2 text-[9px] font-bold transition ${isAmber ? "border-amber-400/50 text-amber-400 hover:bg-amber-400/10" : "border-cyan-400/50 text-cyan-400 hover:bg-cyan-400/10"}`}>
+                  <Link href="/cases" className={`mt-3 flex items-center justify-center rounded border py-2 text-[9px] font-bold transition ${isAmber ? "border-amber-400/50 text-amber-400 hover:bg-amber-400/10" : "border-brand-400/50 text-brand-400 hover:bg-brand-400/10"}`}>
                     {skill.action} <ArrowRightIcon className="ml-2 h-3 w-3" />
                   </Link>
                 </article>
@@ -211,7 +211,7 @@ export function ReferenceDashboard({
           <PanelTitle title="Quick Start" subtitle="Choose a region and start a new report." href="/new-report" action="New Report" />
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {demoCases.slice(0, 4).map((caseItem, index) => (
-              <Link key={caseItem.id} href={`/cases/${caseItem.id}`} className="group overflow-hidden rounded-md border border-white/[0.08] bg-[#090d0f] transition hover:border-cyan-400/40">
+              <Link key={caseItem.id} href={`/cases/${caseItem.id}`} className="group overflow-hidden rounded-md border border-white/[0.08] bg-[#090d0f] transition hover:border-brand-400/40">
                 <div className="relative h-28 overflow-hidden bg-black">
                   <Image src={quickStartImages[index]} alt="" fill sizes="(max-width: 640px) 50vw, 180px" className="object-cover grayscale transition duration-300 group-hover:scale-105" />
                 </div>
@@ -221,8 +221,8 @@ export function ReferenceDashboard({
                 </div>
               </Link>
             ))}
-            <Link href="/cases" className="group flex min-h-36 flex-col items-center justify-center rounded-md border border-white/[0.08] bg-[#090d0f] text-center transition hover:border-cyan-400/40">
-              <span className="grid h-11 w-11 place-items-center rounded-full border border-white/35 text-white/60 transition group-hover:border-cyan-400 group-hover:text-cyan-400"><PlusIcon className="h-5 w-5" /></span>
+            <Link href="/cases" className="group flex min-h-36 flex-col items-center justify-center rounded-md border border-white/[0.08] bg-[#090d0f] text-center transition hover:border-brand-400/40">
+              <span className="grid h-11 w-11 place-items-center rounded-full border border-white/35 text-white/60 transition group-hover:border-brand-400 group-hover:text-brand-400"><PlusIcon className="h-5 w-5" /></span>
               <p className="mt-3 text-[10px] font-bold">All Examinations</p>
               <p className="mt-1 text-[8px] text-white/40">Browse all cases</p>
             </Link>
@@ -241,11 +241,11 @@ export function ReferenceDashboard({
                   <tr key={report.id} className="text-[11px] transition hover:bg-white/[0.025]">
                     <td className="px-5 py-3"><div className="flex items-center gap-3"><div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-black"><Image src={report.image} alt="" fill sizes="48px" className="object-cover grayscale" /></div><div><p className="font-bold">{report.id}</p><p className="mt-0.5 text-[9px] text-white/40">{report.title}</p></div></div></td>
                     <td className="px-3 py-3 text-white/65">{report.region}</td>
-                    <td className="px-3 py-3"><span className={`rounded border px-2 py-1 text-[9px] font-semibold ${report.mode === "Examiner" ? "border-cyan-400/40 text-cyan-400" : "border-violet-400/40 text-violet-400"}`}>{report.mode}</span></td>
-                    <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5"><span className="grid h-7 w-7 place-items-center rounded-full border border-cyan-400/40 text-[9px] text-cyan-400">{report.score}</span>{report.score}%</span></td>
+                    <td className="px-3 py-3"><span className={`rounded border px-2 py-1 text-[9px] font-semibold ${report.mode === "Examiner" ? "border-brand-400/40 text-brand-400" : "border-violet-400/40 text-violet-400"}`}>{report.mode}</span></td>
+                    <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5"><span className="grid h-7 w-7 place-items-center rounded-full border border-brand-400/40 text-[9px] text-brand-400">{report.score}</span>{report.score}%</span></td>
                     <td className="px-3 py-3 font-bold">{report.grade}</td>
                     <td className="px-3 py-3 text-white/55">{report.date}</td>
-                    <td className="px-5 py-3 text-right"><Link href="/my-reports" aria-label={`Open report ${report.id}`} className="text-cyan-400 hover:text-cyan-300"><ArrowRightIcon className="h-4 w-4" /></Link></td>
+                    <td className="px-5 py-3 text-right"><Link href="/my-reports" aria-label={`Open report ${report.id}`} className="text-brand-400 hover:text-brand-300"><ArrowRightIcon className="h-4 w-4" /></Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -262,7 +262,7 @@ export function ReferenceDashboard({
             [CheckIcon, "University Aligned", "Feedback aligned with university marking rubrics."],
           ].map(([Icon, title, copy]) => (
             <div key={title as string} className="flex items-center gap-4">
-              <Icon className="h-8 w-8 shrink-0 text-cyan-400" strokeWidth={1.7} />
+              <Icon className="h-8 w-8 shrink-0 text-brand-400" strokeWidth={1.7} />
               <div><p className="text-xs font-bold">{title as string}</p><p className="mt-1 text-[10px] leading-4 text-white/45">{copy as string}</p></div>
             </div>
           ))}

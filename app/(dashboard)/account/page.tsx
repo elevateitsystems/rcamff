@@ -18,7 +18,7 @@ export default function AccountSettingsPage() {
     <main className="mx-auto max-w-4xl px-5 py-8 sm:px-8 lg:px-12">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-400 bg-brand-500/10 px-3 py-1 rounded-full border border-brand-500/20">
             Account Management
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white">
@@ -39,8 +39,8 @@ export default function AccountSettingsPage() {
       <form onSubmit={handleSave} className="space-y-6">
         {/* Profile Card */}
         <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-xl space-y-4">
-          <h2 className="text-base font-bold text-white uppercase tracking-wider text-teal-400 flex items-center gap-2">
-            <LockIcon className="h-4 w-4 text-teal-400" />
+          <h2 className="text-base font-bold text-white uppercase tracking-wider text-brand-400 flex items-center gap-2">
+            <LockIcon className="h-4 w-4 text-brand-400" />
             Academic Details
           </h2>
 
@@ -53,7 +53,7 @@ export default function AccountSettingsPage() {
                 type="text"
                 value={profile.name}
                 onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+                className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-brand-400"
               />
             </div>
 
@@ -65,7 +65,7 @@ export default function AccountSettingsPage() {
                 type="email"
                 value={profile.email}
                 onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+                className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-brand-400"
               />
             </div>
 
@@ -76,7 +76,7 @@ export default function AccountSettingsPage() {
               <select
                 value={profile.profession}
                 onChange={(e) => setProfile({ ...profile, profession: e.target.value as StudentProfile["profession"] })}
-                className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-teal-400"
+                className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-brand-400"
               >
                 <option value="Radiography">Radiography / Medical Imaging</option>
                 <option value="Chiropractic">Chiropractic</option>
@@ -93,39 +93,39 @@ export default function AccountSettingsPage() {
                 type="text"
                 value={profile.institution}
                 onChange={(e) => setProfile({ ...profile, institution: e.target.value })}
-                className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+                className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-brand-400"
               />
             </div>
           </div>
         </div>
 
         {/* Active Subscription Status */}
-        <div className="rounded-3xl border border-teal-500/30 bg-teal-500/10 p-6 shadow-xl space-y-3">
+        <div className="rounded-3xl border border-brand-500/30 bg-brand-500/10 p-6 shadow-xl space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <ShieldCheckIcon className="h-5 w-5 text-teal-300" />
+                <ShieldCheckIcon className="h-5 w-5 text-brand-300" />
                 Active Subscription Status
               </h2>
-              <p className="text-xs text-teal-300/80 mt-0.5">
-                Semester Pass &bull; Unlimited Coach and Examiner Modes
+              <p className="text-xs text-brand-300/80 mt-0.5">
+                Semester Pass &bull; Unlimited Coach Mode &bull; 3 Examiner Attempts
               </p>
             </div>
-            <span className="text-xs font-extrabold text-slate-950 bg-teal-400 px-3 py-1 rounded-full shadow">
+            <span className="text-xs font-extrabold text-slate-950 bg-brand-400 px-3 py-1 rounded-full shadow">
               ACTIVE
             </span>
           </div>
 
-          <div className="pt-2 text-xs text-white/70 flex items-center justify-between border-t border-teal-500/20">
-            <span>Billing Cycle: $49 / 120 days</span>
-            <span>Renews: 15 Nov 2026</span>
+          <div className="pt-2 text-xs text-white/70 flex items-center justify-between border-t border-brand-500/20">
+            <span>One-time payment: $99 / 120 days</span>
+            <span>Access ends: 15 Nov 2026</span>
           </div>
         </div>
 
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal-400 text-xs font-bold text-slate-950 hover:bg-teal-300 transition-colors shadow-lg"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-400 text-xs font-bold text-slate-950 hover:bg-brand-300 transition-colors shadow-lg"
           >
             <CheckIcon className="h-4 w-4" />
             Save Profile Changes

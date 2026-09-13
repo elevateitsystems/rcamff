@@ -1,6 +1,6 @@
 const scoreStyles = (score: number) => {
   if (score >= 80) return "border-emerald-400/40 bg-emerald-500/10 text-emerald-400";
-  if (score >= 60) return "border-indigo-400/40 bg-indigo-500/10 text-indigo-400";
+  if (score >= 60) return "border-brand-400/40 bg-brand-500/10 text-brand-400";
   return "border-red-400/40 bg-red-500/10 text-red-400";
 };
 

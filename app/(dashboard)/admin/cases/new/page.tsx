@@ -39,7 +39,7 @@ export default function NewCaseBuilderPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/20">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-400 bg-brand-500/10 px-3 py-1 rounded-full border border-brand-500/20">
             Educator CMS &bull; Authoring Tool
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -51,7 +51,7 @@ export default function NewCaseBuilderPage() {
         </div>
         <Link
           href="/admin/cases"
-          className="text-xs font-bold text-teal-300 hover:underline"
+          className="text-xs font-bold text-brand-300 hover:underline"
         >
           &larr; Back to Case CMS
         </Link>
@@ -66,7 +66,7 @@ export default function NewCaseBuilderPage() {
       <form onSubmit={handlePublish} className="space-y-8">
         {/* Basic Case Information */}
         <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-xl space-y-4">
-          <h2 className="text-base font-bold text-white uppercase tracking-wider text-teal-400">
+          <h2 className="text-base font-bold text-white uppercase tracking-wider text-brand-400">
             1. General Case Details & Image Preview
           </h2>
 
@@ -81,7 +81,7 @@ export default function NewCaseBuilderPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+                  className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-brand-400"
                 />
               </div>
 
@@ -93,7 +93,7 @@ export default function NewCaseBuilderPage() {
                   type="text"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+                  className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-brand-400"
                 />
               </div>
 
@@ -105,7 +105,7 @@ export default function NewCaseBuilderPage() {
                   <select
                     value={modality}
                     onChange={(e) => setModality(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-teal-400"
+                    className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-brand-400"
                   >
                     <option value="X-Ray">X-Ray (Plain Film)</option>
                     <option value="CT">CT Scan</option>
@@ -120,7 +120,7 @@ export default function NewCaseBuilderPage() {
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-teal-400"
+                    className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-brand-400"
                   >
                     <option value="Spine">Spine</option>
                     <option value="Chest">Chest</option>
@@ -137,7 +137,7 @@ export default function NewCaseBuilderPage() {
                   <select
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-teal-400"
+                    className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-xs text-white outline-none focus:border-brand-400"
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -148,7 +148,7 @@ export default function NewCaseBuilderPage() {
             </div>
 
             {/* Image Preview */}
-            <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-teal-500/40 bg-black p-4 text-center relative aspect-square overflow-hidden">
+            <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-brand-500/40 bg-black p-4 text-center relative aspect-square overflow-hidden">
               <Image
                 src="/assets/xray_black.png"
                 alt="Case Preview"
@@ -156,11 +156,11 @@ export default function NewCaseBuilderPage() {
                 className="object-cover opacity-80"
               />
               <div className="absolute inset-0 bg-slate-950/70 flex flex-col items-center justify-center p-3">
-                <span className="text-xs font-bold text-teal-300">Sample DICOM Image Attached</span>
+                <span className="text-xs font-bold text-brand-300">Sample DICOM Image Attached</span>
                 <span className="text-[10px] text-white/50 mt-1">xray_lumbar_spine.dcm</span>
                 <button
                   type="button"
-                  className="mt-3 px-3 py-1 rounded bg-teal-500/20 text-teal-300 text-[10px] font-bold border border-teal-500/30"
+                  className="mt-3 px-3 py-1 rounded bg-brand-500/20 text-brand-300 text-[10px] font-bold border border-brand-500/30"
                 >
                   Change Image
                 </button>
@@ -171,59 +171,59 @@ export default function NewCaseBuilderPage() {
 
         {/* Patient Clinical History Builder */}
         <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-xl space-y-4">
-          <h2 className="text-base font-bold text-white uppercase tracking-wider text-teal-400">
+          <h2 className="text-base font-bold text-white uppercase tracking-wider text-brand-400">
             2. Patient Demographics & Clinical History
           </h2>
           <textarea
             rows={3}
             value={clinicalHistory}
             onChange={(e) => setClinicalHistory(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white outline-none focus:border-teal-400 leading-relaxed"
+            className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white outline-none focus:border-brand-400 leading-relaxed"
             placeholder="Type clinical history narrative..."
           />
         </div>
 
         {/* Expert Gold Standard Report Editor */}
-        <div className="rounded-3xl border border-teal-500/30 bg-teal-500/5 p-6 shadow-xl space-y-4">
-          <h2 className="text-base font-bold text-white uppercase tracking-wider text-teal-300">
+        <div className="rounded-3xl border border-brand-500/30 bg-brand-500/5 p-6 shadow-xl space-y-4">
+          <h2 className="text-base font-bold text-white uppercase tracking-wider text-brand-300">
             3. Expert Gold Standard Report (Exemplar)
           </h2>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-teal-400 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-brand-400 mb-1">
               Gold Standard Findings
             </label>
             <textarea
               rows={4}
               value={goldFindings}
               onChange={(e) => setGoldFindings(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white outline-none focus:border-teal-400 leading-relaxed"
+              className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white outline-none focus:border-brand-400 leading-relaxed"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-teal-400 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-brand-400 mb-1">
               Gold Standard Impression / Conclusion
             </label>
             <textarea
               rows={2}
               value={goldImpression}
               onChange={(e) => setGoldImpression(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white outline-none focus:border-teal-400 leading-relaxed"
+              className="w-full rounded-xl border border-white/10 bg-background p-3 text-xs text-white outline-none focus:border-brand-400 leading-relaxed"
             />
           </div>
         </div>
 
         {/* Accepted Terminology Tagger */}
         <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-xl space-y-4">
-          <h2 className="text-base font-bold text-white uppercase tracking-wider text-teal-400">
+          <h2 className="text-base font-bold text-white uppercase tracking-wider text-brand-400">
             4. Accepted Radiographic Terminology Dictionary
           </h2>
           <input
             type="text"
             value={acceptedTerms}
             onChange={(e) => setAcceptedTerms(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-teal-400"
+            className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white outline-none focus:border-brand-400"
             placeholder="Comma-separated accepted terms..."
           />
         </div>
@@ -238,7 +238,7 @@ export default function NewCaseBuilderPage() {
           </Link>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal-400 text-xs font-bold text-slate-950 hover:bg-teal-300 transition-colors shadow-lg"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-400 text-xs font-bold text-slate-950 hover:bg-brand-300 transition-colors shadow-lg"
           >
             <RocketIcon className="h-4 w-4" />
             Publish Case to Student Library

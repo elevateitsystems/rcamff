@@ -64,12 +64,17 @@ function CircularScore({ score }: { score: number }) {
   const radius = 15.9155;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
-  const stroke = score >= 80 ? "#34d399" : score >= 60 ? "#818cf8" : "#f87171";
+  const stroke =
+    score >= 80
+      ? "#34d399"
+      : score >= 60
+        ? "var(--color-brand-400)"
+        : "#f87171";
   const text =
     score >= 80
       ? "text-emerald-400"
       : score >= 60
-        ? "text-indigo-400"
+        ? "text-brand-400"
         : "text-red-400";
 
   return (
@@ -124,13 +129,13 @@ function SortableHeader({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className="group inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-500 hover:text-slate-300"
+        className="group inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-500 transition hover:text-brand-300"
       >
         {label}
         <span
           className={
             active
-              ? "text-purple-400 opacity-100"
+              ? "text-brand-400 opacity-100"
               : "opacity-40 group-hover:opacity-70"
           }
         >
@@ -194,7 +199,7 @@ export default function MyReportsPage() {
               View, manage and continue your reporting practice.
             </p>
           </div>
-          <Link href="/new-report" className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-500 xl:mr-[380px]">
+          <Link href="/new-report" className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-background transition hover:bg-brand-400 xl:mr-[380px]">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
@@ -213,8 +218,8 @@ export default function MyReportsPage() {
                   onClick={() => setActiveTab(tab)}
                   className={`shrink-0 border-b-2 px-4 pb-3 text-sm font-medium ${
                     activeTab === tab
-                      ? "border-purple-500 text-white"
-                      : "border-transparent text-slate-400 hover:text-slate-200"
+                      ? "border-brand-400 text-brand-300"
+                      : "border-transparent text-slate-400 hover:text-brand-300"
                   }`}
                 >
                   {tab}
@@ -224,7 +229,7 @@ export default function MyReportsPage() {
 
             {/* Search + filters */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+              <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 transition focus-within:border-brand-400/50">
                 <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
                 </svg>
@@ -237,7 +242,7 @@ export default function MyReportsPage() {
               {["All Modes", "All Regions", "All Time"].map((f) => (
                 <button
                   key={f}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-300 hover:bg-white/5"
+                  className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300"
                 >
                   {f}
                   <svg className="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -245,7 +250,7 @@ export default function MyReportsPage() {
                   </svg>
                 </button>
               ))}
-              <button className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-300 hover:bg-white/5">
+              <button className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
@@ -289,7 +294,7 @@ export default function MyReportsPage() {
                 ].map((f) => (
                   <button
                     key={f.label}
-                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/5"
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300"
                   >
                     {f.icon}
                     {f.label}
@@ -322,13 +327,13 @@ export default function MyReportsPage() {
                           key={rep.id}
                           onClick={() => setSelectedReportId(rep.id)}
                           className={`cursor-pointer transition-colors ${
-                            selected ? "bg-purple-500/10" : "hover:bg-white/[0.03]"
+                            selected ? "bg-brand-500/10" : "hover:bg-white/[0.03]"
                           }`}
                         >
                           <td className="px-3 py-3">
                             <div
                               className={`relative h-12 w-12 overflow-hidden rounded-lg border bg-slate-900/80 ${
-                                selected ? "border-purple-500/40" : "border-white/10"
+                                selected ? "border-brand-400/40" : "border-white/10"
                               }`}
                             >
                               <Image src={getReportImage(rep.caseId)} alt="" fill sizes="48px" className="object-cover grayscale" />
@@ -364,7 +369,7 @@ export default function MyReportsPage() {
                                 rep.status === "Completed"
                                   ? "bg-emerald-500/15 text-emerald-400"
                                   : rep.status === "In Progress"
-                                    ? "bg-indigo-500/15 text-indigo-400"
+                                    ? "bg-brand-500/15 text-brand-400"
                                     : "bg-slate-500/15 text-slate-400"
                               }`}
                             >
@@ -388,7 +393,7 @@ export default function MyReportsPage() {
                                   rep.mark === "High Distinction"
                                     ? "bg-emerald-500/15 text-emerald-400"
                                     : rep.mark === "Distinction"
-                                      ? "bg-indigo-500/15 text-indigo-400"
+                                      ? "bg-brand-500/15 text-brand-400"
                                       : "bg-slate-500/15 text-slate-400"
                                 }`}
                               >
@@ -405,7 +410,7 @@ export default function MyReportsPage() {
                           <td className="px-2 py-3">
                             <button
                               onClick={(e) => e.stopPropagation()}
-                              className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-slate-300"
+                              className="rounded p-1 text-slate-500 transition hover:bg-brand-400/10 hover:text-brand-300"
                             >
                               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
@@ -425,23 +430,23 @@ export default function MyReportsPage() {
                   Showing 1 to {reports.length} of 28 reports
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/5">
+                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded bg-purple-600 text-sm font-medium text-white">1</button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 hover:bg-white/5">2</button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 hover:bg-white/5">3</button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 hover:bg-white/5">4</button>
+                  <button className="flex h-8 w-8 items-center justify-center rounded bg-brand-500 text-sm font-medium text-background">1</button>
+                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">2</button>
+                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">3</button>
+                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">4</button>
                   <span className="px-1 text-slate-500">…</span>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/5">
+                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
                 </div>
-                <button className="flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5">
+                <button className="flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
                   7 per page
                   <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -453,7 +458,7 @@ export default function MyReportsPage() {
 
           {/* RIGHT PANEL */}
           {selectedReport && (
-            <div className="h-fit rounded-xl border border-white/10 bg-[#0f1528] p-5">
+            <div className="h-fit rounded-xl border border-white/10 bg-surface/55 p-5">
               <div className="mb-4 flex items-start justify-between">
                 <div>
                   <h2 className="text-base font-bold text-white">{selectedReport.caseTitle}</h2>
@@ -467,7 +472,7 @@ export default function MyReportsPage() {
                         selectedReport.status === "Completed"
                           ? "text-emerald-400"
                           : selectedReport.status === "In Progress"
-                            ? "text-indigo-400"
+                            ? "text-brand-400"
                             : "text-slate-400"
                       }
                     >
@@ -480,7 +485,7 @@ export default function MyReportsPage() {
                     {selectedReport.dateSubmitted} at {selectedReport.timeSubmitted}
                   </p>
                 </div>
-                <button onClick={() => setSelectedReportId(null)} className="text-slate-500 hover:text-white">
+                <button onClick={() => setSelectedReportId(null)} className="text-slate-500 transition hover:text-brand-300">
                   <XIcon className="h-5 w-5" />
                 </button>
               </div>
@@ -492,7 +497,7 @@ export default function MyReportsPage() {
                     onClick={() => setPreviewTab(tab)}
                     className={`pb-2.5 text-xs font-medium ${
                       previewTab === tab
-                        ? "border-b-2 border-purple-500 text-white"
+                        ? "border-b-2 border-brand-400 text-brand-300"
                         : "text-slate-400"
                     }`}
                   >
@@ -536,17 +541,17 @@ export default function MyReportsPage() {
                 </div>
               </div>
 
-              <button className="mb-2 w-full rounded-lg bg-purple-600 py-3 text-sm font-bold text-white hover:bg-purple-500">
+              <button className="mb-2 w-full rounded-lg bg-brand-500 py-3 text-sm font-bold text-background transition hover:bg-brand-400">
                 Open Full Report
               </button>
-              <button className="mb-3 w-full rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.07]">
+              <button className="mb-3 w-full rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
                 View AI Feedback
               </button>
               <div className="mb-2 grid grid-cols-2 gap-2">
-                <button className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.07]">
+                <button className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
                   <RefreshCwIcon className="h-3.5 w-3.5" /> Practice Again
                 </button>
-                <button className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.07]">
+                <button className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
                   <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>

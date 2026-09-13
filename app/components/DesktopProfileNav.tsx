@@ -17,16 +17,16 @@ export function DesktopProfileNav({ userName, userEmail }: DesktopProfileNavProp
       <button
         type="button"
         aria-label="Notifications"
-        className="pointer-events-auto relative grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-[#090d0f]/90 text-white/80 shadow-xl backdrop-blur transition hover:border-cyan-400/40 hover:text-white"
+        className="pointer-events-auto relative grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-[#090d0f]/90 text-white/80 shadow-xl backdrop-blur transition hover:border-brand-400/40 hover:text-white"
       >
         <Bell className="h-5 w-5" strokeWidth={1.8} />
-        <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-cyan-500 px-1 text-[8px] font-black text-slate-950">
+        <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[8px] font-black text-slate-950">
           3
         </span>
       </button>
 
       <details className="pointer-events-auto group relative">
-        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-full border border-white/10 bg-[#090d0f]/90 py-1.5 pl-1.5 pr-3 text-white shadow-xl backdrop-blur transition hover:border-cyan-400/40 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-full border border-white/10 bg-[#090d0f]/90 py-1.5 pl-1.5 pr-3 text-white shadow-xl backdrop-blur transition hover:border-brand-400/40 [&::-webkit-details-marker]:hidden">
           <span className="relative h-9 w-9 overflow-hidden rounded-full border border-white/15 bg-surface">
             <Image
               src="/assets/tqKwb.jpg"
@@ -46,7 +46,7 @@ export function DesktopProfileNav({ userName, userEmail }: DesktopProfileNavProp
             {userEmail && <p className="mt-0.5 truncate text-[10px] text-white/45">{userEmail}</p>}
           </div>
           <Link href="/profile" className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-xs text-white/70 transition hover:bg-white/5 hover:text-white">
-            <UserRound className="h-4 w-4 text-cyan-400" /> Profile
+            <UserRound className="h-4 w-4 text-brand-400" /> Profile
           </Link>
           <form action={logout}>
             <button type="submit" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-white/70 transition hover:bg-red-500/10 hover:text-red-400">
