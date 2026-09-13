@@ -36,16 +36,16 @@ export function NavList({ isAuthenticated, onNavigate }: NavListProps) {
                     aria-current={isActive ? "page" : undefined}
                     className={`flex items-center justify-between rounded-xl border-l-2 py-2 pl-3 pr-3 text-xs transition-colors duration-150 ${
                       isActive
-                        ? "border-teal-400 bg-teal-500/10 font-bold text-teal-300"
+                        ? "border-brand-400 bg-brand-500/10 font-bold text-brand-300"
                         : "border-transparent text-white/60 hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-teal-400" : "text-white/40"}`} />
+                      <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-brand-400" : "text-white/40"}`} />
                       <span>{item.label}</span>
                     </div>
                     {item.badge && (
-                      <span className="text-[9px] font-bold text-teal-400 bg-teal-500/15 px-1.5 py-0.5 rounded border border-teal-500/20">
+                      <span className="text-[9px] font-bold text-brand-400 bg-brand-500/15 px-1.5 py-0.5 rounded border border-brand-500/20">
                         {item.badge}
                       </span>
                     )}

@@ -5,7 +5,7 @@ import { ChevronRightIcon } from "@/app/components/icons";
 import { ReportScoreBadge } from "./ReportScoreBadge";
 
 const gridCols =
-  "grid-cols-2 gap-y-3 sm:grid-cols-[minmax(0,2.1fr)_minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-4";
+  "grid-cols-2 gap-y-4 sm:grid-cols-[minmax(0,2.1fr)_minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-4";
 
 export function ReportRow({
   image,

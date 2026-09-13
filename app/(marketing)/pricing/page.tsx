@@ -58,15 +58,14 @@ const plans = [
     badge: null,
     name: "FREE",
     subtitle: "Try WriteXrayReports",
-    description: "Experience the reporting and feedback process before you subscribe.",
+    description: "Experience the reporting and feedback process before you commit.",
     price: "$0",
     period: "2 complete reports",
     note: null,
     features: [
       "1 Elbow reporting case",
       "1 Knee reporting case",
-      "AI Examiner assessment",
-      "Personalised feedback",
+      "AI-powered feedback",
       "Rubric breakdown",
       "Gold Standard comparison",
       "Progress saved to your account",
@@ -78,97 +77,72 @@ const plans = [
   },
   {
     id: "semester",
-    badge: "STUDENT FAVOURITE",
+    badge: "⭐ SEMESTER FAVOURITE",
     name: "SEMESTER PASS",
     subtitle: "Your semester reporting companion",
     description:
       "Build your reporting confidence throughout the semester, placement and exam preparation.",
-    price: "$59",
+    price: "$99",
     period: "/ 120 days",
     note: "One-time payment",
     features: [
-      "Unlimited reports",
-      "Coach + Examiner Mode",
-      "Series Mode",
+      "Unlimited Coach Mode",
+      "Full radiographic case library",
+      "Basic + Series cases",
+      "3 Examiner Attempts included",
       "Full AI feedback",
       "Gold Standard comparison",
       "Rubric breakdown",
-      "Progress dashboard",
-      "Learning Intelligence",
+      "Progress Dashboard",
+      "Learning Intelligence + Weakness Tracking",
+      "Reporting Toolkit",
       "Full Glossary",
-      "Unlimited report history",
-      "XP + Achievements",
-      "Community Leaderboard",
+      "Full Knowledge Base",
+      "Complete report history",
     ],
     cta: "Choose Semester Pass",
-    ctaNote: "120 days of complete Premium access",
+    ctaNote: "120 days to learn, practise and build confidence.",
     href: "/signup?plan=semester",
     style: "semester",
   },
   {
-    id: "monthly",
-    badge: null,
-    name: "PREMIUM MONTHLY",
-    subtitle: "Flexible Premium access",
-    description:
-      "Everything you need to practise, improve and prepare — without a long-term commitment.",
-    price: "$19",
-    period: "/ month",
-    note: null,
-    features: [
-      "Unlimited reports",
-      "Coach + Examiner Mode",
-      "Series Mode",
-      "Full AI feedback",
-      "Gold Standard comparison",
-      "Rubric breakdown",
-      "Progress dashboard",
-      "Learning Intelligence",
-      "Full Glossary",
-      "Unlimited report history",
-      "XP + Achievements",
-      "Community Leaderboard",
-    ],
-    cta: "Choose Monthly",
-    ctaNote: "Cancel anytime",
-    href: "/signup?plan=monthly",
-    style: "monthly",
-  },
-  {
     id: "annual",
-    badge: "BEST VALUE ★",
+    badge: "BEST LONG-TERM VALUE",
     name: "PROFESSIONAL ANNUAL",
-    subtitle: "Best value for serious students",
+    subtitle: "Keep building all year",
     description:
-      "Build your reporting skills throughout the year and arrive at exams and placement ready to report with confidence.",
+      "For students who want consistent reporting practice across their academic year.",
     price: "$149",
     period: "/ year",
     note: "or 4 × $37.25 with Afterpay",
     features: [
-      "Everything in Premium",
-      "Unlimited reports for 365 days",
-      "Coach + Examiner Mode",
-      "Series Mode",
-      "Full AI Mentor + feedback",
+      "Unlimited Coach Mode for 365 days",
+      "Full radiographic case library",
+      "Basic + Series cases",
+      "5 Examiner Attempts included",
+      "Full AI feedback",
       "Gold Standard comparison",
-      "Learning Intelligence",
-      "Full Progress Dashboard",
-      "Early access to new case libraries",
-      "Priority AI processing (future)",
-      "Exclusive educational content (future)",
-      "Annual subscriber badge",
+      "Rubric breakdown",
+      "Progress Dashboard",
+      "Learning Intelligence + Weakness Tracking",
+      "Reporting Toolkit",
+      "Full Glossary",
+      "Full Knowledge Base",
+      "Complete report history",
+      "Access to new standard cases and resources",
     ],
     cta: "Choose Annual",
-    ctaNote: "Equivalent to just $12.42/month",
+    ctaNote: "One year of reporting practice and progress.",
     href: "/signup?plan=annual",
     style: "annual",
   },
 ];
 
 const examEliteFeatures = [
+  "50 complete Examiner Attempts",
+  "Detailed clinical scenarios",
   "Timed reporting examinations",
-  "Realistic OSCE simulations",
-  "Viva-style examinations",
+  "AI-led OSCE / Viva questioning",
   "Voice dictation",
   "Verbal clinical reasoning practice",
   "Randomised examination cases",
@@ -180,8 +154,8 @@ const examEliteFeatures = [
   "Voice and communication analysis",
   "Exam Readiness Reports",
   "Track readiness across repeated attempts",
-  "Lifetime access",
-  "Pay-It-Forward Licence Transfer",
+  "Non-expiring attempts",
+  "Pay It Forward",
 ];
 
 const trustItems = [
@@ -191,18 +165,18 @@ const trustItems = [
     icon: <ShieldIcon className="h-5 w-5" />,
   },
   {
-    title: "Cancel Anytime",
-    description: "Cancel Monthly or Annual renewal whenever you choose.",
+    title: "Your Progress Stays With You",
+    description: "Your reporting and assessment history remains attached to your account.",
     icon: <RefreshIcon className="h-5 w-5" />,
   },
   {
     title: "Secure Payments",
-    description: "Payments processed securely through Stripe.",
+    description: "Payments processed securely through approved payment providers.",
     icon: <LockIcon className="h-5 w-5" />,
   },
   {
     title: "Built for Students",
-    description: "Designed around reporting exams, placement and clinical confidence.",
+    description: "Designed around university reporting exams, OSCEs, placement and clinical confidence.",
     icon: <GraduationIcon className="h-5 w-5" />,
   },
 ];
@@ -216,7 +190,7 @@ export default function PricingPage() {
           Become exam-ready in radiographic reporting.
         </h1>
         <p className="mt-4 text-base text-white/65 leading-relaxed">
-          Practise real cases. Get instant feedback. Build the confidence to report independently.
+          Practise real cases, receive immediate personalised feedback and build the confidence to report independently.
         </p>
         <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400">
           <CheckIcon className="h-4 w-4" />
@@ -225,11 +199,10 @@ export default function PricingPage() {
       </div>
 
       {/* ========== PLAN CARDS ========== */}
-      <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {plans.map((plan) => {
           const isFree = plan.style === "free";
           const isSemester = plan.style === "semester";
-          const isMonthly = plan.style === "monthly";
           const isAnnual = plan.style === "annual";
 
           return (
@@ -240,8 +213,6 @@ export default function PricingPage() {
                   ? "border-cyan-500/40 bg-[#0c1a1f]"
                   : isSemester
                   ? "border-teal-400/50 bg-[#0a1f1c]"
-                  : isMonthly
-                  ? "border-violet-500/40 bg-[#15101f]"
                   : "border-amber-400/50 bg-[#1a160c]"
               }`}
             >
@@ -264,8 +235,6 @@ export default function PricingPage() {
                       ? "text-cyan-400/80"
                       : isSemester
                       ? "text-teal-400/80"
-                      : isMonthly
-                      ? "text-violet-400/80"
                       : "text-amber-400/80"
                   }`}
                 >
@@ -310,8 +279,6 @@ export default function PricingPage() {
                       ? "bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/30"
                       : isSemester
                       ? "bg-teal-400 text-slate-950 hover:bg-teal-300 shadow-md shadow-teal-500/25"
-                      : isMonthly
-                      ? "bg-violet-500 text-white hover:bg-violet-400 shadow-md shadow-violet-500/25"
                       : "bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-md shadow-amber-500/25"
                   }`}
                 >
@@ -350,19 +317,19 @@ export default function PricingPage() {
             </div>
 
             <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-              Think you can report it?
+              Ready to take exam preparation seriously?
               <br />
-              <span className="text-violet-300">Now prove you can do it under pressure.</span>
+              <span className="text-violet-300">Train until you know you're ready.</span>
             </h2>
 
             <p className="mt-4 text-sm text-white/60 leading-relaxed max-w-md">
-              Exam Elite™ is the advanced examination simulation system for students preparing for reporting exams, OSCEs and Vivas.
+              Exam Elite™ gives you 50 complete Examiner Attempts for intensive reporting, OSCE and Viva preparation.
             </p>
 
             <p className="mt-3 text-sm font-medium text-white/80">
-              No coaching. No hints. No safety net.
+              No coaching. No hints.
               <br />
-              Just you, the case and the clock.
+              Just the clinical scenario, the radiographs, the clock — and your clinical reasoning.
             </p>
           </div>
 
@@ -391,7 +358,7 @@ export default function PricingPage() {
                   Get Exam Elite™
                 </Link>
                 <p className="mt-2 text-[11px] text-white/40">
-                  One payment. Prepare for every exam.
+                  50 attempts. No expiry. Prepare at your pace.
                 </p>
               </div>
             </div>
@@ -402,39 +369,39 @@ export default function PricingPage() {
       {/* ========== From knowing → performing ========== */}
       <section className="mt-16">
         <h3 className="text-center text-xl sm:text-2xl font-bold text-white">
-          From knowing it → to performing it.
+          From learning it → to performing it.
         </h3>
 
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Premium */}
+          {/* Coach Mode */}
           <div className="rounded-2xl border border-teal-500/20 bg-teal-950/20 p-6">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-teal-400">
                 <BrainIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-teal-400/80">Premium Membership</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-400/80">Coach Mode</p>
                 <p className="text-sm font-semibold text-white">Learn. Practise. Improve.</p>
               </div>
             </div>
             <p className="mt-3 text-sm text-white/60 leading-relaxed">
-              Build systematic reporting habits, strengthen clinical reasoning and learn from immediate personalised feedback.
+              Build systematic reporting habits, strengthen your clinical reasoning and learn from immediate personalised feedback.
             </p>
           </div>
 
-          {/* Exam Elite */}
+          {/* Examiner */}
           <div className="rounded-2xl border border-violet-500/20 bg-violet-950/20 p-6">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/20 text-violet-400">
                 <TargetIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-violet-400/80">Exam Elite™</p>
-                <p className="text-sm font-semibold text-white">Practise. Perform. Prove you’re ready.</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-violet-400/80">Examiner</p>
+                <p className="text-sm font-semibold text-white">Test yourself.</p>
               </div>
             </div>
             <p className="mt-3 text-sm text-white/60 leading-relaxed">
-              Train against the clock, practise verbal responses and discover how you perform when the prompts disappear.
+              Remove the prompts and see how you perform independently under examination conditions.
             </p>
           </div>
         </div>
@@ -450,7 +417,7 @@ export default function PricingPage() {
           </span>
           <span className="text-white/20">→</span>
           <span className="flex items-center gap-1.5 text-violet-300">
-            <TargetIcon className="h-4 w-4" /> Improve
+            <TargetIcon className="h-4 w-4" /> Test
           </span>
           <span className="text-white/20">→</span>
           <span className="flex items-center gap-1.5 text-violet-400">
@@ -462,7 +429,7 @@ export default function PricingPage() {
       {/* ========== Final CTA ========== */}
       <section className="mt-16 text-center">
         <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-          Stop wondering if you’re ready.
+          Stop wondering if you're ready.
           <br />
           <span className="text-teal-300">Start building the reporting confidence to know you are.</span>
         </h3>
