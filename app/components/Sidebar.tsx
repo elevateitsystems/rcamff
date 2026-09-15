@@ -17,6 +17,8 @@ export function Sidebar({ isAuthenticated, userName, userEmail }: SidebarProps) 
           showProfile
         />
       </div>
+
+      
     </aside>
   );
 }
