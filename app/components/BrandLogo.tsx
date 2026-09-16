@@ -10,7 +10,7 @@ export function BrandLogo({ className = "" }: { className?: string }) {
     >
       <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md transition-transform duration-200 group-hover:scale-105">
         <Image
-          src="/assets/write-xray-reports-logo.png"
+          src="/assets/WXR-White-Logo-Transparent.png"
           alt=""
           fill
           priority
