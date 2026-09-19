@@ -16,6 +16,7 @@ import {
 import { startReportingHref } from "../lib/navigation";
 import { logout } from "@/lib/actions/auth";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface SidebarContentProps {
   isAuthenticated: boolean;
@@ -34,6 +35,7 @@ export function SidebarContent({
   headerExtra,
   showProfile = true,
 }: SidebarContentProps) {
+  const router = useRouter();
   const isDemoAdmin = userEmail?.includes("admin") || userName?.includes("Marcus");
 
   return (
@@ -43,17 +45,20 @@ export function SidebarContent({
         {headerExtra}
       </div>
 
-      <label className="relative mt-6 block">
+      <form className="relative mt-6 block" onSubmit={(event) => {
+        event.preventDefault();
+        const query = new FormData(event.currentTarget).get("sidebar-search");
+        router.push(`/cases?search=${encodeURIComponent(String(query ?? "").trim())}`);
+        onNavigate?.();
+      }}>
         <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
         <input
           type="search"
+          name="sidebar-search"
           placeholder="Search cases, anatomy, pathologies..."
           className="w-full rounded-xl border border-white/10 bg-surface/80 py-2.5 pl-9 pr-14 text-xs text-white placeholder-white/40 outline-none transition-colors focus:border-brand-500/50 focus:bg-surface"
         />
-        <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-background px-1.5 py-0.5 text-[10px] font-semibold text-white/40">
-          &#8984;K
-        </kbd>
-      </label>
+      </form>
 
       <Button
         href={startReportingHref}
@@ -62,7 +67,7 @@ export function SidebarContent({
         icon={<FileTextIcon className="h-4 w-4" />}
         className="mt-3"
       >
-        Write Report Practice
+        Start Report
       </Button>
 
       <div className="mt-6 border-t border-white/10 pt-5">
@@ -140,18 +145,16 @@ export function SidebarContent({
         ) : null}
 
         <div className="flex items-center justify-between text-white/35 text-[11px] pt-1 border-t border-white/5">
-          <p className="leading-tight">
-            © 2026 WriteXrayReports
-            <br />
-            <span className="text-[10px] text-white/25">Australia Launch Edition</span>
-          </p>
-          <button
-            type="button"
+          <p className="leading-tight">© 2026 WriteXrayReports. All rights reserved.</p>
+          <Link
+            href="https://drive.google.com/drive/folders/1SBer-GjKdBmopjbrhI-ve3GAw7yWLeag?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label="More options"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/40 hover:bg-surface hover:text-white"
           >
             <MoreHorizontalIcon className="h-4 w-4" />
-          </button>
+          </Link>
         </div>
       </div>
     </div>

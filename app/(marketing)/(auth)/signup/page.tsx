@@ -37,8 +37,8 @@ export default function SignupPage() {
       <div className="pointer-events-none absolute bottom-0 right-0 h-96 w-96 rounded-full bg-cyan-400/[0.05] blur-3xl" />
 
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-white/10 bg-[#142536]/90 shadow-2xl shadow-black/25">
-        <div className="grid lg:grid-cols-[0.92fr_1.08fr]">
-          <section className="border-b border-white/[0.08] p-7 sm:p-10 lg:border-b-0 lg:border-r lg:p-12" aria-labelledby="signup-benefits-title">
+        <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
+          <section className="order-2 border-b border-white/[0.08] p-7 sm:p-10 lg:order-2 lg:border-b-0 lg:border-l lg:p-12" aria-labelledby="signup-benefits-title">
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-400">Start reporting smarter</p>
             <h1 id="signup-benefits-title" className="mt-3 max-w-sm text-2xl font-extrabold leading-tight text-white sm:text-3xl">
               Practice. Get feedback.<br />Build confidence.
@@ -72,7 +72,7 @@ export default function SignupPage() {
             </blockquote>
           </section>
 
-          <section className="flex items-center p-7 sm:p-10 lg:p-12" aria-labelledby="signup-title">
+          <section className="order-1 flex items-center p-7 sm:p-10 lg:order-1 lg:p-12" aria-labelledby="signup-title">
             <div className="mx-auto w-full max-w-md">
               <h2 id="signup-title" className="text-2xl font-extrabold text-white sm:text-3xl">Create your account</h2>
               <p className="mt-2 text-sm text-white/50">Start getting feedback on your radiographic reports.</p>
@@ -91,13 +91,6 @@ export default function SignupPage() {
           </section>
         </div>
       </div>
-
-      <p className="relative mx-auto mt-6 max-w-6xl text-center text-xs text-white/40">
-        By creating an account, you agree to our{" "}
-        <Link href="/terms" className="text-brand-400 hover:text-brand-300">Terms of Use</Link>
-        {" "}and{" "}
-        <Link href="/privacy" className="text-brand-400 hover:text-brand-300">Privacy Policy</Link>.
-      </p>
     </main>
   );
 }

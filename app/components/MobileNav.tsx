@@ -43,7 +43,7 @@ export function MobileNav({ isAuthenticated, userName, userEmail }: MobileNavPro
           className="absolute inset-0 bg-black/60"
         />
         <div
-          className={`absolute inset-y-0 left-0 flex w-[85%] max-w-[320px] flex-col overflow-y-auto border-r border-border-subtle bg-background px-6 py-6 shadow-2xl transition-transform duration-300 ease-out ${
+          className={`sidebar-scrollbar absolute inset-y-0 left-0 flex w-[85%] max-w-[320px] flex-col overflow-y-auto border-r border-border-subtle bg-background px-6 py-6 shadow-2xl transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
         >

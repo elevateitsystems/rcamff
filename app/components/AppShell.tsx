@@ -27,7 +27,9 @@ export function AppShell({
         userName={userName}
         userEmail={userEmail}
       />
-      <div className="pt-16 lg:pl-68 lg:pt-0">{children}</div>
+      <main className="min-w-0 overflow-x-clip pt-16 lg:pl-80 lg:pt-0">
+        {children}
+      </main>
     </>
   );
 }

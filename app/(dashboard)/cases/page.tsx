@@ -5,14 +5,19 @@ import { demoCases, type CaseItem } from "@/lib/demo-data";
 import { EyeIcon, FileTextIcon, RocketIcon, SearchIcon, ShieldCheckIcon, XIcon } from "@/app/components/icons";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function CasesLibraryPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [selectedModality, setSelectedModality] = useState<string>("All");
   const [selectedRegion, setSelectedRegion] = useState<string>("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All");
   const [selectedProfession, setSelectedProfession] = useState<CaseItem["targetProfessions"][number] | "All">("All");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedMode, setSelectedMode] = useState<"coach" | "examiner">("coach");
   const [activeModalCase, setActiveModalCase] = useState<CaseItem | null>(null);
+
+  const searchQuery = searchParams.get("search") ?? "";
 
   const filteredCases = demoCases.filter((c) => {
     if (selectedModality !== "All" && c.modality !== selectedModality) return false;
@@ -25,10 +30,7 @@ export default function CasesLibraryPage() {
       return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      const matchTitle = c.title.toLowerCase().includes(q);
-      const matchPath = c.pathology.toLowerCase().includes(q);
-      const matchHistory = c.patient.clinicalHistory.toLowerCase().includes(q);
-      if (!matchTitle && !matchPath && !matchHistory) return false;
+      if (!JSON.stringify(c).toLowerCase().includes(q)) return false;
     }
     return true;
   });
@@ -42,10 +44,10 @@ export default function CasesLibraryPage() {
             Radiographic Examination Library
           </span>
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Case Library & OSCE Practice
+            Case Selection
           </h1>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-white/55">
-            What should I practise? Choose a case, review its clinical context, then select Coach or Examiner Mode.
+            Choose a case, review its clinical context, then start your report in Coach or Examiner Mode.
           </p>
         </div>
         <div className="flex w-fit items-center gap-2 rounded-md border border-brand-400/25 bg-brand-400/10 px-3 py-2 text-[10px] font-bold text-brand-300">
@@ -56,13 +58,19 @@ export default function CasesLibraryPage() {
 
       {/* Filter Toolbar */}
       <div className="mb-4 space-y-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand-400/20 bg-brand-400/[0.06] p-3">
+          <div><p className="text-xs font-bold text-white">Report mode</p><p className="mt-0.5 text-[10px] text-white/45">Coach provides guidance; Examiner simulates assessment conditions.</p></div>
+          <div className="flex rounded-lg border border-white/10 bg-background/60 p-1">
+            {(["coach", "examiner"] as const).map((mode) => <button key={mode} type="button" onClick={() => setSelectedMode(mode)} className={`rounded-md px-3 py-2 text-[10px] font-bold capitalize ${selectedMode === mode ? "bg-brand-400 text-slate-950" : "text-white/55 hover:text-white"}`}>{mode} Mode</button>)}
+          </div>
+        </div>
         {/* Search Input */}
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => router.replace(`/cases?search=${encodeURIComponent(e.target.value)}`)}
             placeholder="Search by pathology (e.g. fracture, pneumonia), title, or clinical history..."
             className="w-full rounded-md border border-white/10 bg-background/70 py-2.5 pl-10 pr-4 text-xs text-white placeholder-white/35 outline-none transition focus:border-brand-400/50"
           />
@@ -198,11 +206,11 @@ export default function CasesLibraryPage() {
                 Preview
               </button>
               <Link
-                href={`/cases/${c.id}`}
+                href={`/workspace/${c.id}?mode=${selectedMode}`}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-brand-500 px-3 py-2 text-[10px] font-bold text-slate-950 shadow transition-colors hover:bg-brand-400"
               >
                 <FileTextIcon className="h-3.5 w-3.5" />
-                Write Report
+                Start Report
               </Link>
             </div>
           </div>
@@ -275,11 +283,11 @@ export default function CasesLibraryPage() {
                 Close Preview
               </button>
               <Link
-                href={`/cases/${activeModalCase.id}`}
+                href={`/workspace/${activeModalCase.id}?mode=${selectedMode}`}
                 className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-brand-400 text-xs font-bold text-slate-950 hover:bg-brand-300 shadow"
               >
                 <RocketIcon className="h-4 w-4" />
-                Start Report Practice
+                Start Report
               </Link>
             </div>
           </div>
