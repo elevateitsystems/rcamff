@@ -119,12 +119,13 @@ export function ReferenceDashboard({
       <section className="relative isolate min-h-[240px] overflow-hidden rounded-b-lg border-x border-b border-white/[0.07] bg-background sm:min-h-[280px] lg:min-h-[310px]">
         <div className="absolute inset-0 -z-20">
           <Image
-            src="/assets/dashboard-study-hero.png"
+            src="/assets/students at study table.png"
             alt="Radiography student studying an elbow X-ray at her desk"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, calc(100vw - 272px)"
-            className="object-cover object-[58%_48%] sm:object-[55%_48%] lg:object-center"
+            // className="object-cover object-[58%_48%] sm:object-[55%_48%] lg:object-center"
+              className="object-cover object-[58%_48%] sm:object-[55%_48%] lg:object-[58%_35%]"
           />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background from-10% via-background/75 via-42% to-background/5" />
@@ -134,7 +135,7 @@ export function ReferenceDashboard({
             <p className="mt-2 text-xs text-white/65">Ready to continue building your reporting confidence?</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={startReportHref} className="inline-flex items-center gap-2 rounded-md bg-brand-500 px-4 py-2.5 text-xs font-extrabold text-[#061012] shadow-[0_8px_28px_rgba(20,184,166,.2)] transition hover:bg-brand-400">
-                <FileTextIcon className="h-4 w-4" /> Start New Report
+                <FileTextIcon className="h-4 w-4" /> Start Report
               </Link>
               <Link href="/my-reports" className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/35 px-4 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:border-brand-400/60 hover:bg-black/50">
                 <EyeIcon className="h-4 w-4" /> Continue Previous Report
@@ -156,7 +157,7 @@ export function ReferenceDashboard({
               <div className="flex min-w-0 flex-col">
                 <h3 className="text-sm font-bold">Elbow AP View</h3>
                 <p className="mt-2 text-[10px] leading-5 text-white/55">Continue improving joint alignment assessment and subtle fracture recognition.</p>
-                <Link href="/new-report" className="mt-auto inline-flex w-fit items-center gap-2 rounded border border-brand-400/50 px-3 py-2 text-[10px] font-bold text-brand-400 transition hover:bg-brand-400/10">
+                <Link href="/cases" className="mt-auto inline-flex w-fit items-center gap-2 rounded border border-brand-400/50 px-3 py-2 text-[10px] font-bold text-brand-400 transition hover:bg-brand-400/10">
                   Continue Learning <ArrowRightIcon className="h-3 w-3" />
                 </Link>
               </div>
@@ -164,7 +165,7 @@ export function ReferenceDashboard({
           </article>
 
           <article className="rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl">
-            <PanelTitle icon={BarChartIcon} title="Your Progress" href="/progress" action="View Progress" />
+            <PanelTitle icon={BarChartIcon} title="Your Progress" />
             <div className="mt-3 grid gap-4 sm:grid-cols-[130px_1fr]">
               <div className="flex flex-col items-center justify-center border-b border-white/[0.08] pb-4 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-4">
                 <p className="mb-3 self-start text-[9px] text-white/50">Overall Competency</p>
@@ -184,7 +185,7 @@ export function ReferenceDashboard({
         </section>
 
         <section className="rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl">
-          <PanelTitle title="Continue Learning" subtitle="Focus on the areas that will have the biggest impact on your improvement." href="/progress" action="View All" />
+          <PanelTitle title="Continue Learning" subtitle="Focus on the areas that will have the biggest impact on your improvement." />
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {learningSkills.map((skill, index) => {
               const SkillIcon = [FileTextIcon, TargetIcon, BrainIcon, ShieldCheckIcon][index];

@@ -62,9 +62,7 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
     ? [
         { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
         { label: "Case Selection", href: "/cases", icon: GraduationCapIcon },
-        { label: "New Report", href: "/new-report", icon: RocketIcon },
         { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
-        { label: "Progress", href: "/progress", icon: BarChartIcon },
       ]
     : [
         { label: "Home", href: "/", icon: HouseIcon },
@@ -90,8 +88,6 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
       title: "Account",
       items: [
         { label: "Profile", href: "/profile", icon: LockIcon },
-        { label: "Settings", href: "/settings", icon: ShieldCheckIcon },
-        { label: "Subscription", href: "/account/subscription", icon: DollarCircleIcon },
       ],
     });
   } else {
@@ -107,7 +103,7 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
   return groups;
 }
 
-export const startReportingHref = "/new-report";
+export const startReportingHref = "/cases";
 export const viewExampleReportHref = "/workspace/chest-case-01/feedback";
 export const viewAllReportsHref = "/my-reports";
 

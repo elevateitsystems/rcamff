@@ -14,6 +14,7 @@ import {
   Ellipsis,
   Eye,
   FileText,
+  Gift,
   GraduationCap,
   House,
   Lock,
@@ -67,6 +68,7 @@ export const QuestionCircleIcon = CircleQuestionMark;
 export const LockIcon = Lock;
 export const LockKeyholeIcon = LockKeyhole;
 export const FileTextIcon = FileText;
+export const GiftIcon = Gift;
 export const ShieldCheckIcon = ShieldCheck;
 export const LoginIcon = LogIn;
 export const UserPlusIcon = UserPlus;

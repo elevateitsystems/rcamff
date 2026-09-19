@@ -27,6 +27,9 @@ export async function createClient() {
         async signInWithPassword() {
           return { data: { user: null }, error: null };
         },
+        async signUp() {
+          return { data: { user: null, session: null }, error: null };
+        },
         async signOut() {
           return { error: null };
         },

@@ -36,7 +36,7 @@ export function Hero() {
             Start 2 Reports Free
           </Button>
           <Button
-            href="/plans"
+            href="/pricing"
             variant="secondary"
             rounded="xl"
             fullWidth
