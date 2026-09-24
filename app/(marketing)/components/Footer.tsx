@@ -17,8 +17,10 @@ const footerGroups = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Support", href: "/support" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Use", href: "/terms" },
+      {
+        label: "Legal",
+        href: "https://docs.google.com/document/d/1MDmK02SpbHmbqigQSAiKDM51VCK9g11ViRY7FFH4ti4/edit?usp=drive_link",
+      },
     ],
   },
 ];
@@ -42,7 +44,12 @@ export function Footer() {
               <ul className="mt-4 space-y-3">
                 {group.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-sm text-white/50 transition-colors hover:text-brand-300">
+                    <Link
+                      href={link.href}
+                      target={link.href.startsWith("http") ? "_blank" : undefined}
+                      rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="text-sm text-white/50 transition-colors hover:text-brand-300"
+                    >
                       {link.label}
                     </Link>
                   </li>
@@ -63,15 +70,21 @@ export function Footer() {
                 Built for students worldwide
               </p>
             </div>
-            <Link href="/signup" className="mt-6 inline-flex rounded-xl bg-brand-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-brand-300">
-              Start for free
-            </Link>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 WriteXrayReports. All rights reserved.</p>
-          <p>Educational support only — not for clinical diagnosis.</p>
+        <div className="flex flex-col gap-4 pt-6 text-xs text-white/35 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <p>WRITEXRAYREPORTS</p>
+            <p>ABN 31 535 508 174</p>
+            <p>Australia</p>
+            <a href="mailto:help@writexrayreports.com" className="transition-colors hover:text-brand-300">
+              help@writexrayreports.com
+            </a>
+          </div>
+          <p className="max-w-2xl sm:text-right">
+            WriteXrayReports is an educational platform only and is not intended to provide medical advice, diagnosis or treatment, or replace qualified clinical judgement.
+          </p>
         </div>
       </div>
     </footer>
