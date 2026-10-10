@@ -50,6 +50,10 @@ export async function updateSession(request: NextRequest) {
       "/support",
       "/terms",
       "/privacy",
+      "/legal",
+      "/toolkit",
+      "/glossary",
+      "/knowledge-base",
       "/auth/confirm",
       "/auth/callback",
     ];

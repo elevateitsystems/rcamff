@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { demoCases, type CaseItem } from "@/lib/demo-data";
-import { EyeIcon, FileTextIcon, RocketIcon, SearchIcon, ShieldCheckIcon, XIcon } from "@/app/components/icons";
+import { EyeIcon, FileTextIcon, RocketIcon, SearchIcon, XIcon } from "@/app/components/icons";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -38,49 +38,69 @@ export default function CasesLibraryPage() {
   return (
     <main className="mx-auto w-full max-w-[1480px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6">
       {/* Header */}
-      <div className="mb-4 flex flex-col justify-between gap-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl sm:p-5 md:flex-row md:items-end">
+      <div className="mb-4 flex flex-col justify-between gap-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-5 shadow-xl md:flex-row md:items-center">
         <div>
-          <span className="rounded border border-brand-400/25 bg-brand-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-400">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-brand-400">
             Radiographic Examination Library
           </span>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Case Selection
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Case Library
           </h1>
-          <p className="mt-1 max-w-3xl text-xs leading-5 text-white/55">
-            Choose a case, review its clinical context, then start your report in Coach or Examiner Mode.
+          <p className="mt-1 max-w-xl text-xs leading-5 text-white/55">
+            Choose what you want to practise, then select a case to begin.
           </p>
         </div>
-        <div className="flex w-fit items-center gap-2 rounded-md border border-brand-400/25 bg-brand-400/10 px-3 py-2 text-[10px] font-bold text-brand-300">
-          <ShieldCheckIcon className="h-4 w-4 text-brand-400" />
-          <span>{filteredCases.length} Cases Available</span>
+        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-4">
+          <div className="text-right">
+            <p className="text-sm font-semibold text-brand-300 italic leading-tight">&ldquo;Deliberate practice today.</p>
+            <p className="text-sm font-semibold text-brand-300 italic leading-tight">Confident reporting tomorrow.&rdquo;</p>
+            <div className="mt-1 h-0.5 w-16 bg-brand-400 ml-auto rounded" />
+          </div>
+          <div className="flex items-center gap-2 rounded-md border border-brand-400/25 bg-brand-400/10 px-4 py-3 text-[11px] font-bold text-brand-300">
+            <svg className="h-5 w-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <div>
+              <p className="text-base font-extrabold text-white">{filteredCases.length} Cases Available</p>
+              <p className="text-[10px] text-white/50 font-normal">Across all body regions</p>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="mb-4 space-y-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand-400/20 bg-brand-400/[0.06] p-3">
-          <div><p className="text-xs font-bold text-white">Report mode</p><p className="mt-0.5 text-[10px] text-white/45">Coach provides guidance; Examiner simulates assessment conditions.</p></div>
-          <div className="flex rounded-lg border border-white/10 bg-background/60 p-1">
-            {(["coach", "examiner"] as const).map((mode) => <button key={mode} type="button" onClick={() => setSelectedMode(mode)} className={`rounded-md px-3 py-2 text-[10px] font-bold capitalize ${selectedMode === mode ? "bg-brand-400 text-slate-950" : "text-white/55 hover:text-white"}`}>{mode} Mode</button>)}
+      <div className="mb-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-4 shadow-xl sm:p-5">
+        {/* Filter Header */}
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <svg className="h-4 w-4 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <div>
+              <p className="text-sm font-bold text-white">Refine Your Practice</p>
+              <p className="text-[10px] text-white/45">Use the filters below to find the perfect case. You can change these at any time.</p>
+            </div>
           </div>
-        </div>
-        {/* Search Input */}
-        <div className="relative">
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => router.replace(`/cases?search=${encodeURIComponent(e.target.value)}`)}
-            placeholder="Search by pathology (e.g. fracture, pneumonia), title, or clinical history..."
-            className="w-full rounded-md border border-white/10 bg-background/70 py-2.5 pl-10 pr-4 text-xs text-white placeholder-white/35 outline-none transition focus:border-brand-400/50"
-          />
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRegion("All");
+              setSelectedDifficulty("All");
+              setSelectedProfession("All");
+              setSelectedModality("All");
+              setSelectedMode("coach");
+            }}
+            className="text-[10px] font-semibold text-brand-400 hover:text-brand-300 transition"
+          >
+            ↺ Clear All Filters
+          </button>
         </div>
 
-        {/* Filter Pills */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Region */}
+        {/* Filter Pills - 4 columns */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+          {/* Body Region */}
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1.5">
               Body Region
             </label>
             <select
@@ -98,8 +118,8 @@ export default function CasesLibraryPage() {
 
           {/* Difficulty */}
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
-              Difficulty / Mode
+            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1.5">
+              Difficulty
             </label>
             <select
               value={selectedDifficulty}
@@ -113,17 +133,17 @@ export default function CasesLibraryPage() {
             </select>
           </div>
 
-          {/* Profession */}
+          {/* Case Type / Profession */}
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
-              Target Profession
+            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1.5">
+              Case Type
             </label>
             <select
               value={selectedProfession}
               onChange={(e) => setSelectedProfession(e.target.value as CaseItem["targetProfessions"][number] | "All")}
               className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
-              <option value="All">All Professions</option>
+              <option value="All">All Case Types</option>
               <option value="Radiography">Radiography</option>
               <option value="Chiropractic">Chiropractic</option>
               <option value="Podiatry">Podiatry</option>
@@ -131,22 +151,47 @@ export default function CasesLibraryPage() {
             </select>
           </div>
 
-          {/* Modality */}
+          {/* Mode */}
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
-              Modality
+            <label className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1.5">
+              Mode
             </label>
             <select
-              value={selectedModality}
-              onChange={(e) => setSelectedModality(e.target.value)}
+              value={selectedMode}
+              onChange={(e) => setSelectedMode(e.target.value as "coach" | "examiner")}
               className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
-              <option value="All">All Modalities</option>
-              <option value="X-Ray">X-Ray (Plain Film)</option>
-              <option value="CT">CT Scan (Preview)</option>
-              <option value="MRI">MRI (Preview)</option>
+              <option value="coach">Coach Mode — Unlimited practice</option>
+              <option value="examiner">Examiner Mode — Assessment conditions</option>
             </select>
           </div>
+        </div>
+
+        {/* Search Input */}
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => router.replace(`/cases?search=${encodeURIComponent(e.target.value)}`)}
+            placeholder="Search by pathology (e.g. fracture, pneumonia), title, or clinical history..."
+            className="w-full rounded-md border border-white/10 bg-background/70 py-2.5 pl-10 pr-4 text-xs text-white placeholder-white/35 outline-none transition focus:border-brand-400/50"
+          />
+        </div>
+      </div>
+
+      {/* Results header */}
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-sm text-white/70">
+          <span className="font-bold text-brand-400">{filteredCases.length} cases</span> match your selection
+        </p>
+        <div className="flex items-center gap-2 text-xs text-white/50">
+          <span>Sort by</span>
+          <select className="bg-background border border-white/10 rounded px-2 py-1 text-xs text-white outline-none">
+            <option>Recommended</option>
+            <option>Difficulty</option>
+            <option>Region</option>
+          </select>
         </div>
       </div>
 

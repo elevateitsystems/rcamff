@@ -49,84 +49,56 @@ export default function AboutPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
       {/* ========== HERO ========== */}
-      <section className="grid items-start gap-10 lg:grid-cols-2">
-        <div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Built by a Student Who Wanted a Better Way to Learn Reporting
-          </h1>
-          <p className="mt-5 text-base text-white/65 leading-relaxed">
-            Learning radiographic reporting is difficult. You can spend hours studying anatomy,
-            pathology and terminology &mdash; and still look at a radiograph and wonder:
-          </p>
-          <ul className="mt-3 space-y-1 text-sm text-white/60 italic">
-            <li>&ldquo;What should I assess first?&rdquo;</li>
-            <li>&ldquo;What have I missed?&rdquo;</li>
-            <li>&ldquo;How should I actually word this report?&rdquo;</li>
-          </ul>
-          <p className="mt-4 text-sm text-white/55 leading-relaxed">
-            WriteXrayReports was created to bridge the gap between knowing the theory and
-            confidently applying it.
-          </p>
-          <p className="mt-3 text-sm text-white/55 leading-relaxed">
-            A place to practise. Make mistakes. Get meaningful feedback. Improve. And eventually
-            walk into exams and placement knowing:
-          </p>
-          <p className="mt-2 text-lg font-semibold text-white italic">&ldquo;I can do this.&rdquo;</p>
-
-          <div className="mt-7 flex flex-col items-start gap-2">
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold px-6 py-3 text-sm shadow-lg shadow-teal-500/20 transition-all"
-            >
-              Start Your 2 Free Reports
-            </Link>
-            <span className="text-xs text-white/40">No credit card required.</span>
-          </div>
+      <section className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1a] min-h-[380px] sm:min-h-[420px] lg:min-h-[460px]">
+        {/* Background image - right side */}
+        <div className="absolute inset-0 -z-10">
+          <Image
+            src="/assets/AboutPage.png"
+            alt="Radiography student at desk"
+            fill
+            className="object-cover object-center"
+            sizes="(max-width: 1024px) 100vw, 100vw"
+            priority
+          />
+          {/* Gradient overlay: strong on left, fade to transparent on right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1a] from-30% via-[#0a0f1a]/80 via-55% to-[#0a0f1a]/10" />
         </div>
 
-        {/* Right: X-ray + Feedback card */}
-        <div className="relative mb-32 sm:mb-28">
-  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1a]">
-    <Image
-      src="/assets/About page founder image.png"
-      alt="Chest X-ray"
-      fill
-      className="object-cover opacity-80"
-      sizes="(max-width: 1024px) 100vw, 50vw"
-    />
-    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f1a]/90 via-transparent to-transparent" />
-  </div>
+        <div className="relative flex min-h-[380px] items-center px-6 py-10 sm:min-h-[420px] sm:px-10 lg:min-h-[460px] lg:px-14">
+          <div className="max-w-lg">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+              Built by a Student Who Wanted a Better Way to Learn Reporting
+            </h1>
+            <p className="mt-5 text-base text-white/65 leading-relaxed">
+              Learning radiographic reporting is difficult. You can spend hours studying anatomy,
+              pathology and terminology &mdash; and still look at a radiograph and wonder:
+            </p>
+            <ul className="mt-3 space-y-1 text-sm text-white/60 italic">
+              <li>&ldquo;What should I assess first?&rdquo;</li>
+              <li>&ldquo;What have I missed?&rdquo;</li>
+              <li>&ldquo;How should I actually word this report?&rdquo;</li>
+            </ul>
+            <p className="mt-4 text-sm text-white/55 leading-relaxed">
+              WriteXrayReports was created to bridge the gap between knowing the theory and
+              confidently applying it.
+            </p>
+            <p className="mt-3 text-sm text-white/55 leading-relaxed">
+              A place to practise. Make mistakes. Get meaningful feedback. Improve. And eventually
+              walk into exams and placement knowing:
+            </p>
+            <p className="mt-2 text-lg font-semibold text-white italic">&ldquo;I can do this.&rdquo;</p>
 
-  {/* Positioned further down */}
-  <div className="absolute -bottom-24 right-4 left-4 sm:left-auto sm:w-72 rounded-xl border border-white/10 bg-slate-950/90 backdrop-blur-md p-4 shadow-xl">
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="text-[10px] text-white/40 uppercase tracking-wider">Overall Competence</p>
-        <p className="text-2xl font-extrabold text-white">A− <span className="text-sm text-white/50">92%</span></p>
-      </div>
-      <div className="h-10 w-10 rounded-lg bg-teal-500/20 flex items-center justify-center text-teal-400 font-bold text-sm">
-        HD
-      </div>
-    </div>
-    <div className="mt-3 space-y-1.5">
-      <p className="text-[11px] font-semibold text-white/70">Feedback Summary</p>
-      <ul className="space-y-1 text-[11px] text-white/50">
-        <li className="flex items-start gap-1.5">
-          <CheckIcon className="h-3 w-3 text-emerald-400 mt-0.5 shrink-0" />
-          Clear structure & good flow
-        </li>
-        <li className="flex items-start gap-1.5">
-          <CheckIcon className="h-3 w-3 text-emerald-400 mt-0.5 shrink-0" />
-          Accurate anatomical terminology
-        </li>
-        <li className="flex items-start gap-1.5">
-          <CheckIcon className="h-3 w-3 text-emerald-400 mt-0.5 shrink-0" />
-          Relevant clinical correlation
-        </li>
-      </ul>
-    </div>
-  </div>
-</div>
+            <div className="mt-7 flex flex-col items-start gap-2">
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold px-6 py-3 text-sm shadow-lg shadow-teal-500/20 transition-all"
+              >
+                Start Your 2 Free Reports
+              </Link>
+              <span className="text-xs text-white/40">No credit card required.</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ========== THE FOUNDER STORY ========== */}

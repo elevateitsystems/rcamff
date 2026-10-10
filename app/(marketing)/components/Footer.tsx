@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/app/components/BrandLogo";
-import { Mail, MapPin } from "lucide-react";
+import { Mail } from "lucide-react";
 
 const footerGroups = [
   {
@@ -17,10 +17,7 @@ const footerGroups = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Support", href: "/support" },
-      {
-        label: "Legal",
-        href: "https://docs.google.com/document/d/1MDmK02SpbHmbqigQSAiKDM51VCK9g11ViRY7FFH4ti4/edit?usp=drive_link",
-      },
+      { label: "Legal", href: "/legal" },
     ],
   },
 ];
@@ -46,8 +43,6 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      target={link.href.startsWith("http") ? "_blank" : undefined}
-                      rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
                       className="text-sm text-white/50 transition-colors hover:text-brand-300"
                     >
                       {link.label}
@@ -61,26 +56,26 @@ export function Footer() {
           <div>
             <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/85">Get in touch</h2>
             <div className="mt-4 space-y-3 text-sm text-white/50">
-              <Link href="/support" className="flex items-center gap-2.5 transition-colors hover:text-brand-300">
+              <a
+                href="mailto:help@writexrayreports.com"
+                className="flex items-center gap-2.5 transition-colors hover:text-brand-300"
+              >
                 <Mail className="h-4 w-4 text-brand-400" />
                 Contact support
-              </Link>
-              <p className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-brand-400" />
-                Built for students worldwide
-              </p>
+              </a>
+              <div className="space-y-0.5 text-xs text-white/35">
+                <p>WRITEXRAYREPORTS</p>
+                <p>ABN 31 535 508 174</p>
+                <p>Australia</p>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 pt-6 text-xs text-white/35 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <p>WRITEXRAYREPORTS</p>
-            <p>ABN 31 535 508 174</p>
-            <p>Australia</p>
-            <a href="mailto:help@writexrayreports.com" className="transition-colors hover:text-brand-300">
-              help@writexrayreports.com
-            </a>
+            <p>© 2026 WriteXrayReports.</p>
+            <p>All rights reserved.</p>
           </div>
           <p className="max-w-2xl sm:text-right">
             WriteXrayReports is an educational platform only and is not intended to provide medical advice, diagnosis or treatment, or replace qualified clinical judgement.

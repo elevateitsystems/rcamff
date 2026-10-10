@@ -5,7 +5,7 @@ export async function createClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const cookieStore = await cookies();
-  const demoRole = cookieStore.get("writexray_demo_role")?.value || "student";
+  const demoRole = cookieStore.get("writexray_demo_role")?.value;
 
   if (!supabaseUrl || !supabaseKey) {
     const mockUser = getMockUserFromRole(demoRole);
@@ -48,10 +48,12 @@ export async function createClient() {
                 return {
                   single() {
                     return {
-                      data: {
-                        full_name: mockUser?.name || "Sarah Jenkins",
-                        role: mockUser?.role || "student",
-                      },
+                      data: mockUser
+                        ? {
+                            full_name: mockUser.name,
+                            role: mockUser.role,
+                          }
+                        : null,
                       error: null,
                     };
                   },

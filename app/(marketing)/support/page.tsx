@@ -7,8 +7,7 @@ export default function SupportPage() {
       title="How can we help?"
       description="Get help with your account, subscription, reporting workspace or learning resources."
       userQuestion="Where can I get help?"
-      primaryAction={{ label: "Email support", href: "mailto:support@writexrayreports.com" }}
-      secondaryAction={{ label: "Visit knowledge base", href: "/knowledge-base" }}
+      primaryAction={{ label: "Email support", href: "mailto:help@writexrayreports.com" }}
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <PageCard title="Account help" description="Sign-in, profile and onboarding support." />
