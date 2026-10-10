@@ -7,10 +7,13 @@ import { BrandLogo } from "./BrandLogo";
 import {
   CloseIcon,
   DollarCircleIcon,
+  FileTextIcon,
+  GraduationCapIcon,
   LogoutIcon,
   MenuIcon,
   RocketIcon,
   QuestionCircleIcon,
+  ShieldCheckIcon,
   UserPlusIcon,
   UsersIcon,
 } from "./icons";
@@ -27,6 +30,9 @@ const publicNavItems = [
   { label: "Pricing", href: "/pricing", icon: DollarCircleIcon },
   { label: "About", href: "/about", icon: UsersIcon },
   { label: "FAQ", href: "/faq", icon: QuestionCircleIcon },
+  { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
+  { label: "Glossary", href: "/glossary", icon: FileTextIcon },
+  { label: "Knowledge Base", href: "/knowledge-base", icon: GraduationCapIcon },
 ];
 
 export function PublicHeader({ isAuthenticated, userName }: PublicHeaderProps) {
@@ -64,7 +70,7 @@ export function PublicHeader({ isAuthenticated, userName }: PublicHeaderProps) {
 
         {/* Right: Actions */}
         <div className="hidden md:flex items-center gap-3">
-          {isAuthenticated && userName ? (
+          {isAuthenticated ? (
             <div className="flex items-center gap-3">
               <Link
                 href="/dashboard"
@@ -76,9 +82,9 @@ export function PublicHeader({ isAuthenticated, userName }: PublicHeaderProps) {
 
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-surface px-3 py-1.5 text-xs text-white">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-500/20 text-[10px] font-extrabold text-teal-300">
-                  {userName.charAt(0)}
+                  {(userName || "User").charAt(0).toUpperCase()}
                 </span>
-                <span className="font-medium truncate max-w-[100px]">{userName}</span>
+                <span className="font-medium truncate max-w-[100px]">{userName || "User"}</span>
                 <form action={logout}>
                   <button
                     type="submit"
@@ -152,14 +158,36 @@ export function PublicHeader({ isAuthenticated, userName }: PublicHeaderProps) {
 
           <div className="mt-4 pt-4 border-t border-white/10 flex flex-col gap-2">
             {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-teal-400 py-2.5 text-xs font-bold text-slate-950"
-              >
-                <RocketIcon className="h-4 w-4" />
-                Go to Student Dashboard
-              </Link>
+              <div className="flex flex-col gap-2">
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-teal-400 py-2.5 text-xs font-bold text-slate-950 hover:bg-teal-300 transition-all shadow-md shadow-teal-500/20"
+                >
+                  <RocketIcon className="h-4 w-4" />
+                  Go to Dashboard
+                </Link>
+                {userName && (
+                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-background/70 px-4 py-2.5 text-xs text-white">
+                    <div className="flex items-center gap-2.5 truncate">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-xs font-extrabold text-teal-300">
+                        {userName.charAt(0)}
+                      </span>
+                      <span className="font-medium truncate">{userName}</span>
+                    </div>
+                    <form action={logout}>
+                      <button
+                        type="submit"
+                        title="Log out"
+                        className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-white/50 hover:text-red-400 transition-colors"
+                      >
+                        <LogoutIcon className="h-4 w-4" />
+                        <span>Log out</span>
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link

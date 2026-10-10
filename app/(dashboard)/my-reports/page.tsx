@@ -156,9 +156,8 @@ function SortableHeader({
 
 /* ── Page ────────────────────────────────────── */
 export default function MyReportsPage() {
-  const [selectedReportId, setSelectedReportId] = useState<string | null>(
-    demoReportHistory[0]?.id ?? null,
-  );
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+
   const [activeTab, setActiveTab] = useState("All Reports");
   const [previewTab, setPreviewTab] = useState("Preview");
   const [sortKey, setSortKey] = useState<SortKey>("dateSubmitted");

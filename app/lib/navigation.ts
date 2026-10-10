@@ -107,5 +107,5 @@ export const startReportingHref = "/cases";
 export const viewExampleReportHref = "/workspace/chest-case-01/feedback";
 export const viewAllReportsHref = "/my-reports";
 
-export const contactSupportHref = "mailto:support@writexrayreports.com";
+export const contactSupportHref = "mailto:help@writexrayreports.com";
 export const documintCommunityHref = "https://writexrayreports.com/community";
