@@ -147,10 +147,8 @@ export function SidebarContent({
         <div className="flex items-center justify-between text-white/35 text-[11px] pt-1 border-t border-white/5">
           <p className="leading-tight">© 2026 WriteXrayReports. All rights reserved.</p>
           <Link
-            href="https://drive.google.com/drive/folders/1SBer-GjKdBmopjbrhI-ve3GAw7yWLeag?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="More options"
+            href="/legal"
+            aria-label="Legal information"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/40 hover:bg-surface hover:text-white"
           >
             <MoreHorizontalIcon className="h-4 w-4" />
