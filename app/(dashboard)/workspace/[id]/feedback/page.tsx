@@ -28,7 +28,7 @@ export default function FeedbackPage({ params }: { params: Promise<{ id: string 
   const [tab,setTab] = useState("AI Feedback");
   const [helpful,setHelpful] = useState<"yes"|"no"|null>(null);
 
-  return <main className="min-h-screen bg-background px-4 py-7 text-white sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-[1480px]">
+  return <main className="workspace-page feedback-page min-h-screen bg-background px-4 py-7 text-white sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-[1480px]">
     <Link href={`/workspace/${caseData.id}`} className="inline-flex items-center gap-2 text-[11px] text-cyan-400"><ArrowLeft className="h-4 w-4"/> Back to Report</Link>
     <header className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-center"><div><h1 className="text-3xl font-semibold tracking-tight">AI Feedback</h1><p className="mt-2 text-xs text-white/60">Detailed feedback to help you improve your radiographic reporting.</p></div><div className="flex gap-3"><button className="flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-xs"><Download className="h-4 w-4"/> Download Feedback</button><Link href="/new-report" className="flex items-center gap-3 rounded-md bg-gradient-to-r from-teal-600 to-cyan-500 px-6 py-3 text-xs font-semibold">Next Report <ArrowRight className="h-4 w-4"/></Link></div></header>
 

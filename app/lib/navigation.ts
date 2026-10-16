@@ -80,8 +80,6 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
       title: "Learning Resources",
       items: [
         { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
-        { label: "Glossary", href: "/glossary", icon: FileTextIcon },
-        { label: "Knowledge Base", href: "/knowledge-base", icon: GraduationCapIcon },
       ],
     });
     groups.push({

@@ -50,19 +50,21 @@ export default function AboutPage() {
     <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
       {/* ========== HERO ========== */}
       <section className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1a] min-h-[380px] sm:min-h-[420px] lg:min-h-[460px]">
-        {/* Background image - right side */}
-        <div className="absolute inset-0 -z-10">
+        {/* The reference uses a photographic panel on the right, fading into the copy. */}
+        <div className="absolute inset-y-0 right-0 -z-10 w-full lg:w-[72%]">
           <Image
-            src="/assets/AboutPage.png"
+            src="/assets/about1.jpg"
             alt="Radiography student at desk"
             fill
-            className="object-cover object-center"
-            sizes="(max-width: 1024px) 100vw, 100vw"
+            className="object-cover object-[64%_center]"
+            sizes="(max-width: 1024px) 100vw, 72vw"
             priority
           />
-          {/* Gradient overlay: strong on left, fade to transparent on right */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1a] from-30% via-[#0a0f1a]/80 via-55% to-[#0a0f1a]/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1a] via-[#0a0f1a]/55 to-transparent lg:from-[#0a0f1a] lg:via-[#0a0f1a]/55 lg:to-transparent" />
         </div>
+
+        {/* Keep the left copy area deep navy, like the supplied reference. */}
+        <div className="absolute inset-y-0 left-0 -z-10 hidden w-[45%] bg-[#0a0f1a] lg:block" />
 
         <div className="relative flex min-h-[380px] items-center px-6 py-10 sm:min-h-[420px] sm:px-10 lg:min-h-[460px] lg:px-14">
           <div className="max-w-lg">

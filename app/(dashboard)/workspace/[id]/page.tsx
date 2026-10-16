@@ -83,7 +83,7 @@ export default function WorkspacePage({
   const title = `${caseData.region === "Upper Extremity" ? "Hand" : caseData.region} X-ray – ${isSingle ? views[0] ?? "Single View" : `${views.length} View Series`}`;
 
   return (
-    <main className="min-h-screen bg-background px-3 py-4 text-white sm:px-5 lg:px-6">
+    <main className="workspace-page min-h-screen bg-background px-3 py-4 text-white sm:px-5 lg:px-6">
       <div className="mx-auto max-w-[1480px]">
         <header className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
           <div>

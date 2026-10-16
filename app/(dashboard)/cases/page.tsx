@@ -36,7 +36,7 @@ export default function CasesLibraryPage() {
   });
 
   return (
-    <main className="mx-auto w-full max-w-[1480px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6">
+    <main className="case-library-page mx-auto w-full max-w-[1480px] px-3 py-4 sm:px-5 sm:py-6 lg:px-6">
       {/* Header */}
       <div className="mb-4 flex flex-col justify-between gap-4 rounded-lg border border-white/[0.09] bg-[#0d1316] p-5 shadow-xl md:flex-row md:items-center">
         <div>
