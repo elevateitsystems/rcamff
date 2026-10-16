@@ -1,169 +1,60 @@
-import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
+"use client";
+
+import { useState } from "react";
 import {
-  Bell,
-  CalendarDays,
-  Camera,
-  Check,
-  ChevronRight,
-  Clock3,
-  CreditCard,
-  Download,
-  Headphones,
-  Mail,
-  MapPin,
-  Pencil,
-  ReceiptText,
-  ShieldCheck,
-  Target,
-  Trash2,
-  UserRound,
+  Activity, ArrowRight, BarChart3, Bell, BookOpen, Bookmark, CalendarDays, Check, ChevronDown,
+  CreditCard, Download, FileText, GraduationCap, Lightbulb, Mail, MapPin, Pencil, Receipt, Search,
+  Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Target, UserRound, WalletCards, Zap,
 } from "lucide-react";
 import { demoStudentProfile } from "@/lib/demo-data";
 
-const payments = ["15 May 2025", "15 Apr 2025", "15 Mar 2025", "15 Feb 2025", "15 Jan 2025"];
+type Tab = "overview" | "preferences" | "saved" | "billing";
+type ToggleKey = "advance" | "reminders" | "releases" | "tips" | "analytics" | "reports" | "recommendations";
+const tabs: { id: Tab; label: string; icon: typeof UserRound }[] = [
+  { id: "overview", label: "Overview", icon: UserRound }, { id: "preferences", label: "Preferences", icon: Settings2 },
+  { id: "saved", label: "Saved Content", icon: Bookmark }, { id: "billing", label: "Billing & Payments", icon: CreditCard },
+];
 
-function Panel({ children, className = "", id }: { children: React.ReactNode; className?: string; id?: string }) {
-  return <section id={id} className={`rounded-xl border border-white/[0.09] bg-[#0d1316]/95 shadow-xl ${className}`}>{children}</section>;
-}
-
-function StatRow({ icon: Icon, value, label, color }: { icon: LucideIcon; value: string; label: string; color: string }) {
-  return (
-    <div className="flex items-center gap-4 border-b border-white/[0.07] px-5 py-4 last:border-b-0 sm:px-6">
-      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${color}`}><Icon className="h-6 w-6" /></span>
-      <div><p className="text-2xl font-semibold tracking-tight text-white">{value}</p><p className="mt-0.5 text-xs text-white/60">{label}</p></div>
-    </div>
-  );
-}
-
-function SettingRow({ icon: Icon, title, description, href, danger = false }: { icon: LucideIcon; title: string; description: string; href: string; danger?: boolean }) {
-  return (
-    <Link href={href} className="group flex items-center gap-4 border-b border-white/[0.07] px-1 py-3.5 last:border-b-0">
-      <Icon className={`h-5 w-5 shrink-0 ${danger ? "text-red-400" : "text-white/70"}`} />
-      <span className="min-w-0 flex-1">
-        <span className={`block text-sm font-medium ${danger ? "text-red-400" : "text-white"}`}>{title}</span>
-        <span className="mt-0.5 block text-xs text-white/50">{description}</span>
-      </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-white/55 transition group-hover:translate-x-0.5 group-hover:text-brand-400" />
-    </Link>
-  );
-}
+function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) { return <section className={`profile-card ${className}`}>{children}</section>; }
+function CardTitle({ icon: Icon, title, hint }: { icon: typeof Target; title: string; hint?: string }) { return <div className="card-title"><Icon size={25} /><div><h2>{title}</h2>{hint && <p>{hint}</p>}</div></div>; }
+function Toggle({ checked = true, onChange }: { checked?: boolean; onChange?: () => void }) { return <button type="button" className={`toggle ${checked ? "is-on" : ""}`} onClick={onChange} aria-pressed={checked}><span /></button>; }
+function SelectBox({ children }: { children: React.ReactNode }) { return <button type="button" className="select-box">{children}<ChevronDown size={15} /></button>; }
 
 export default function ProfilePage() {
-  const profile = demoStudentProfile;
-  const initials = profile.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-
-  return (
-    <main className="min-h-screen text-white">
-      <div className="mx-auto w-full max-w-[1480px] px-3 py-6 sm:px-5 lg:px-6 lg:pb-10 lg:pt-24">
-        <header>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">My Profile</h1>
-          <p className="mt-2 text-sm text-white/60">Manage your account settings, preferences, and subscription.</p>
-        </header>
-
-        <nav aria-label="Profile sections" className="mt-8 overflow-x-auto border-b border-white/[0.09]">
-          <div className="flex min-w-max gap-1 sm:gap-8">
-            <Link href="/profile" className="border-b-2 border-brand-400 px-3 py-3 text-sm font-medium text-brand-400">Overview</Link>
-            <Link href="/settings" className="border-b-2 border-transparent px-3 py-3 text-sm text-white/65 transition hover:text-white">Preferences</Link>
-            <Link href="/knowledge-base" className="border-b-2 border-transparent px-3 py-3 text-sm text-white/65 transition hover:text-white">Saved Content</Link>
-            <Link href="#payment-history" className="border-b-2 border-transparent px-3 py-3 text-sm text-white/65 transition hover:text-white">Payment History</Link>
-          </div>
-        </nav>
-
-        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(350px,1fr)]">
-          <div className="space-y-5">
-            <Panel className="p-5 sm:p-7">
-              <div className="grid gap-7 lg:grid-cols-[auto_minmax(0,1fr)_minmax(220px,.75fr)] lg:items-center">
-                <div className="relative mx-auto lg:mx-0">
-                  <div className="grid h-28 w-28 place-items-center rounded-full bg-gradient-to-br from-brand-500/70 to-background text-4xl font-semibold text-brand-50 sm:h-32 sm:w-32 sm:text-5xl">{initials}</div>
-                  <Link href="/account" aria-label="Change profile photo" className="absolute -bottom-1 -right-1 grid h-11 w-11 place-items-center rounded-full border border-white/50 bg-[#111b20] text-white transition hover:border-brand-400 hover:text-brand-400"><Camera className="h-5 w-5" /></Link>
-                </div>
-
-                <div className="text-center lg:text-left">
-                  <div className="flex items-center justify-center gap-3 lg:justify-start">
-                    <h2 className="text-2xl font-semibold tracking-tight">{profile.name}</h2>
-                    <Link href="/account" aria-label="Edit profile" className="text-white/65 transition hover:text-brand-400"><Pencil className="h-4 w-4" /></Link>
-                  </div>
-                  <p className="mt-1.5 text-sm font-medium capitalize text-brand-400">{profile.role}</p>
-                  <div className="mt-4 space-y-2.5 text-sm text-white/65">
-                    <p className="flex items-center justify-center gap-2 lg:justify-start"><Mail className="h-4 w-4" /> {profile.email}</p>
-                    <p className="flex items-center justify-center gap-2 lg:justify-start"><MapPin className="h-4 w-4" /> Sydney, Australia</p>
-                    <p className="flex items-center justify-center gap-2 lg:justify-start"><CalendarDays className="h-4 w-4" /> Member since May 2025</p>
-                  </div>
-                </div>
-
-                <blockquote className="relative border-t border-white/[0.08] pt-6 text-center text-sm leading-7 text-white/75 lg:border-l lg:border-t-0 lg:py-5 lg:pl-9 lg:text-left">
-                  <span aria-hidden="true" className="absolute left-1 top-3 text-4xl font-bold text-brand-400 lg:left-4 lg:top-0">“</span>
-                  Every report is a step closer to clinical excellence.
-                </blockquote>
-              </div>
-            </Panel>
-
-            <Panel id="payment-history" className="scroll-mt-24 p-5 sm:p-7">
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="flex items-center gap-3 text-lg font-semibold"><CreditCard className="h-5 w-5 text-white/75" /> Payment History</h2>
-                <Link href="/account/subscription" className="text-xs font-semibold text-brand-400 hover:text-brand-300">View All</Link>
-              </div>
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[650px] text-left text-xs">
-                  <thead className="border-b border-white/[0.1] text-white/55"><tr><th className="py-3 font-medium">Date</th><th className="py-3 font-medium">Description</th><th className="py-3 font-medium">Amount</th><th className="py-3 font-medium">Status</th><th className="py-3 text-right font-medium">Receipt</th></tr></thead>
-                  <tbody className="divide-y divide-white/[0.07]">
-                    {payments.map((date) => (
-                      <tr key={date} className="transition hover:bg-white/[0.02]">
-                        <td className="py-3.5 text-white/70">{date}</td><td className="py-3.5 font-medium text-white/85">Premium Plan – Monthly</td><td className="py-3.5 text-white/80">$19.99</td>
-                        <td className="py-3.5"><span className="rounded bg-emerald-500/15 px-2.5 py-1 font-medium text-emerald-400">Paid</span></td>
-                        <td className="py-3.5 text-right"><button type="button" aria-label={`Download receipt for ${date}`} className="text-white/65 transition hover:text-brand-400"><Download className="inline h-4 w-4" /></button></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-5 border-t border-white/[0.08] pt-5 text-xs text-white/65">Need help with billing? <Link href="/support" className="font-medium text-brand-400">Contact Support</Link></p>
-            </Panel>
-
-            <Panel className="p-5 sm:p-7">
-              <h2 className="flex items-center gap-3 text-lg font-semibold"><ShieldCheck className="h-5 w-5 text-brand-400" /> Account Settings</h2>
-              <div className="mt-3">
-                <SettingRow icon={UserRound} title="Personal Information" description="Update your name, email, and contact details" href="/account" />
-                <SettingRow icon={ShieldCheck} title="Password & Security" description="Change your password and manage security settings" href="/settings" />
-                <SettingRow icon={Bell} title="Notification Preferences" description="Manage email and in-app notifications" href="/settings" />
-                <SettingRow icon={Trash2} title="Delete Account" description="Permanently delete your account and all data" href="/account" danger />
-              </div>
-            </Panel>
-          </div>
-
-          <aside className="space-y-5">
-            <Panel className="p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-4"><h2 className="text-lg font-semibold">Subscription</h2><span className="rounded bg-brand-500/15 px-3 py-1 text-sm font-semibold text-brand-400">Active</span></div>
-              <div className="flex items-start gap-4 py-5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-brand-400 text-brand-400"><Check className="h-6 w-6" /></span>
-                <div><h3 className="font-semibold">Semester Pass</h3><p className="mt-2 text-xs leading-5 text-white/60">Unlimited Coach Mode • AI Feedback • Full Access</p></div>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4 text-xs"><span className="text-white/65">Access ends: 15 Nov 2026</span><Link href="/account/subscription" className="flex items-center gap-1 font-semibold text-brand-400">Manage Plan <ChevronRight className="h-4 w-4" /></Link></div>
-            </Panel>
-
-            <Panel className="overflow-hidden">
-              <h2 className="px-5 pt-5 text-lg font-semibold sm:px-6">Quick Stats</h2>
-              <div className="mt-3 border border-white/[0.06] bg-black/10">
-                <StatRow icon={ReceiptText} value={`${profile.casesCompleted}`} label="Reports Completed" color="bg-brand-400/10 text-brand-400" />
-                <StatRow icon={Target} value={`${profile.averageScore}%`} label="Average Score" color="bg-fuchsia-400/10 text-fuchsia-400" />
-                <StatRow icon={Clock3} value="14h 32m" label="Total Study Time" color="bg-sky-400/10 text-sky-400" />
-                <StatRow icon={CalendarDays} value={`${profile.streakDays} days`} label="Current Streak" color="bg-amber-400/10 text-amber-400" />
-              </div>
-              <Link href="/progress" className="flex items-center justify-center gap-1 py-5 text-xs font-semibold text-brand-400">View Progress <ChevronRight className="h-4 w-4" /></Link>
-            </Panel>
-
-            <Panel className="p-5 sm:p-7">
-              <div className="flex items-start gap-4">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-400/10 text-brand-400"><Headphones className="h-7 w-7" /></span>
-                <div><h2 className="text-lg font-semibold">Need Help?</h2><p className="mt-2 text-xs leading-5 text-white/60">Our support team is here to help you with any questions.</p></div>
-              </div>
-              <Link href="/support" className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-600 to-brand-600 px-4 py-3 text-sm font-semibold text-white transition hover:brightness-110">Contact Support <ChevronRight className="h-4 w-4" /></Link>
-              <Link href="/faq" className="mt-5 flex items-center justify-center gap-1 text-xs text-white/75 transition hover:text-brand-400">Frequently Asked Questions <ChevronRight className="h-4 w-4" /></Link>
-            </Panel>
-          </aside>
-        </div>
-      </div>
-    </main>
-  );
+  const [tab, setTab] = useState<Tab>("overview");
+  const [toggles, setToggles] = useState({ advance: true, reminders: true, releases: true, tips: true, analytics: true, reports: true, recommendations: true });
+  const flip = (key: keyof typeof toggles) => setToggles((state) => ({ ...state, [key]: !state[key] }));
+  return <main className="profile-page"><div className="profile-wrap">
+    <header className="profile-hero"><div><span className="eyebrow">MY ACCOUNT</span><h1>My Profile</h1><p>Manage your account settings, preferences and subscription.</p></div><div className="hero-note"><GraduationCap size={37} /><span>Consistent practice today.<br />Confident reporting tomorrow.<i /></span></div></header>
+    <nav className="profile-tabs" aria-label="Profile sections">{tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={tab === id ? "active" : ""} onClick={() => setTab(id)}><Icon size={18} />{label}</button>)}</nav>
+    {tab === "overview" && <Overview />}{tab === "preferences" && <Preferences toggles={toggles} flip={flip} />}{tab === "saved" && <SavedContent />}{tab === "billing" && <Billing />}
+  </div></main>;
 }
+
+function Overview() {
+  const profile = demoStudentProfile;
+  const activity = [{ title: "Chest – Case 0045", sub: "Completed in Examiner Mode", time: "2 days ago", score: "88%", image: "/assets/chest_xray.png" }, { title: "Cervical Spine – Case 00321", sub: "Completed in Coach Mode", time: "4 days ago", score: "76%", image: "/assets/xray_black.png" }, { title: "Wrist – Case 024", sub: "Completed in Coach Mode", time: "1 week ago", score: "92%", image: "/assets/xray_white.png" }];
+  return <div className="overview-grid"><div className="overview-left">
+    <Card><div className="section-heading"><CardTitle icon={UserRound} title="Personal Details" /><button className="edit-button" type="button"><Pencil size={14} /> Edit</button></div><div className="personal-body"><div className="avatar">SJ</div><div><h3>{profile.name}</h3><strong>Student</strong><p><Mail size={13} /> {profile.email}</p><p><MapPin size={13} /> Sydney, Australia</p><p><CalendarDays size={13} /> Member since May 2025</p></div></div></Card>
+    <Card><CardTitle icon={BarChart3} title="Quick Stats" /><div className="stats-grid"><Stat icon={FileText} value={`${profile.casesCompleted}`} label="Reports Completed" /><Stat icon={Target} value={`${profile.averageScore}%`} label="Average Score" purple /><Stat icon={Activity} value="14h 32m" label="Total Study Time" blue /><Stat icon={CalendarDays} value={`${profile.streakDays} days`} label="Current Streak" amber /></div></Card>
+    <Card><div className="section-heading"><CardTitle icon={Activity} title="Recent Activity" /><button className="inline-link" type="button">View All <ArrowRight size={13} /></button></div><div className="activity-list">{activity.map((item) => <div className="activity-row" key={item.title}><img src={item.image} alt="" /><div><b>{item.title}</b><small>{item.sub}</small></div><time>{item.time}</time><em>{item.score}</em></div>)}</div></Card>
+  </div><div className="overview-right">
+    <Card><div className="section-heading"><CardTitle icon={WalletCards} title="Subscription" /><span className="status">Active</span></div><div className="plan-row"><span className="plan-icon"><GraduationCap size={26} /></span><div><h3>Semester Pass</h3><p>Unlimited Coach Mode • AI Feedback • Full Access</p></div></div><div className="card-footer"><small>Access ends: 15 Nov 2026</small><button className="inline-link" type="button">Manage Plan <ArrowRight size={13} /></button></div></Card>
+    <Card><div className="section-heading"><CardTitle icon={Target} title="Examiner Attempts" /><b className="remaining">3 / 5 remaining</b></div><div className="progress"><span style={{ width: "60%" }} /></div><p className="microcopy">Used for Examiner Mode and OSCE practice.</p><button className="cyan-button small" type="button">▣ &nbsp; Get More Attempts</button></Card>
+    <Card><div className="section-heading"><CardTitle icon={Zap} title="Your Next Step" /><button className="inline-link" type="button">Go to Case Library <ArrowRight size={13} /></button></div><div className="next-step"><span><Target size={24} /></span><div><b>Continue Practising</b><p>Try an intermediate case to build your confidence.</p></div></div><button className="cyan-button" type="button">Browse Case Library <ArrowRight size={15} /></button></Card>
+    <Card className="help-card"><CardTitle icon={Lightbulb} title="Need Help?" hint="Check out the Knowledge Base or FAQs for support." /><button className="inline-link" type="button">Visit Help Centre <ArrowRight size={13} /></button></Card>
+  </div></div>;
+}
+function Stat({ icon: Icon, value, label, purple, blue, amber }: { icon: typeof FileText; value: string; label: string; purple?: boolean; blue?: boolean; amber?: boolean }) { return <div className={`stat ${purple ? "purple" : blue ? "blue" : amber ? "amber" : ""}`}><Icon size={18} /><b>{value}</b><small>{label}</small></div>; }
+
+function Preferences({ toggles, flip }: { toggles: Record<ToggleKey, boolean>; flip: (key: ToggleKey) => void }) {
+  return <div className="preferences-grid"><Card className="goals-card"><CardTitle icon={Target} title="Study Goals" hint="Help us personalise your experience." /><label>My primary goal is to<SelectBox>Prepare for final exams</SelectBox></label><label>Target exam date (optional)<div className="input-box"><CalendarDays size={16} /> Select date</div></label><label>I am currently focusing on:<div className="chips">{["Build confidence", "Improve weak areas", "Exam technique", "Placement preparation", "General practice"].map((x, i) => <button className={i === 0 ? "selected" : ""} type="button" key={x}>{x}</button>)}</div></label><label>Weekly practice goal<SelectBox>3–5 cases per week</SelectBox></label></Card>
+  <div className="preferences-mid"><Card><CardTitle icon={SlidersHorizontal} title="Practice Preferences" hint="Tailor your practice experience." /><SettingSelect label="Default Mode" value="Coach Mode" /><SettingSelect label="Default Difficulty" value="Intermediate" /><SettingSelect label="Default Case Type" value="Single View" /><PreferenceToggle label="Auto-advance to next section" hint="Automatically move to the next section after typing." checked={toggles.advance} onClick={() => flip("advance")} /></Card><Card><CardTitle icon={Bell} title="Notification Preferences" hint="Choose what you'd like to be notified about." /><PreferenceToggle label="Study reminders" hint="Get reminded to keep up your practice." checked={toggles.reminders} onClick={() => flip("reminders")} /><PreferenceToggle label="New case releases" hint="Be the first to know when new cases are added." checked={toggles.releases} onClick={() => flip("releases")} /><PreferenceToggle label="Tips and resources" hint="Receive study tips, guides and updates." checked={toggles.tips} onClick={() => flip("tips")} /></Card></div>
+  <div className="preferences-right"><Card><CardTitle icon={BookOpen} title="Learning Focus" hint="Tell us what you want to improve." /><label>Select up to 3 focus areas:</label><div className="focus-grid">{["Anatomy", "Pathology", "Measurements", "Lines of Mensuration", "Reporting Language", "Clinical Impression", "Positioning", "Image Adequacy", "Structured Reporting"].map((item, i) => <button key={item} className={i === 1 || i === 5 ? "selected" : ""} type="button"><Check size={13} />{item}</button>)}</div></Card><Card><CardTitle icon={ShieldCheck} title="Privacy & Data" hint="Manage your data and privacy settings." /><PreferenceToggle label="Usage analytics" hint="Help us improve the platform (anonymous)." checked={toggles.analytics} onClick={() => flip("analytics")} /><PreferenceToggle label="Save my reports" hint="Automatically save drafts and completed reports." checked={toggles.reports} onClick={() => flip("reports")} /><PreferenceToggle label="Personalised recommendations" hint="Get case suggestions based on your performance." checked={toggles.recommendations} onClick={() => flip("recommendations")} /></Card></div></div>;
+}
+function SettingSelect({ label, value }: { label: string; value: string }) { return <div className="setting-select"><span>{label}</span><SelectBox>{value}</SelectBox></div>; }
+function PreferenceToggle({ label, hint, checked, onClick }: { label: string; hint: string; checked: boolean; onClick: () => void }) { return <div className="preference-toggle"><div><b>{label}</b><small>{hint}</small></div><Toggle checked={checked} onChange={onClick} /></div>; }
+
+function SavedContent() { const items = [{ title: "Chest – Case 0045", desc: "Normal chest radiograph", type: "Saved Case", image: "/assets/chest_xray.png", tag: "Chest" }, { title: "Cervical Spine – Case 00321", desc: "Degenerative changes", type: "Saved Case", image: "/assets/xray_black.png", tag: "Cervical" }, { title: "KB-AGE-002  Age-Related Spine", desc: "Common age-related changes in the cervical, thoracic and lumbar spine.", type: "Saved Knowledge", icon: BookOpen, tag: "Ageing" }, { title: "Osteophyte", desc: "A bony outgrowth that commonly occurs with degenerative change.", type: "Saved Glossary Item", icon: BookOpen, tag: "Degeneration" }, { title: "Cervical Spine Reporting Checklist", desc: "Quick reference template", type: "Saved Template", icon: FileText, tag: "Cervical" }]; return <div className="saved-layout"><aside className="saved-sidebar">{["All Saved Content     12", "Saved Cases     8", "Saved Knowledge     3", "Saved Glossary Items     4", "Saved Templates     1"].map((item, i) => <button className={i === 0 ? "active" : ""} type="button" key={item}><Bookmark size={17} />{item}</button>)}<div className="tip"><Lightbulb size={22} /><b>Quick Tip</b><p>Save cases, knowledge base articles, glossary items and templates to quickly access them later.</p></div></aside><Card className="saved-card"><div className="saved-head"><CardTitle icon={Bookmark} title="Saved Content" hint="Your saved cases, resources and templates all in one place." /><div className="saved-actions"><div className="search"><Search size={15} /> Search your saved content...</div><SelectBox>Newest first</SelectBox></div></div><div className="saved-list">{items.map((item) => <div className="saved-row" key={item.title}>{item.image ? <img src={item.image} alt="" /> : <span className="saved-icon">{item.icon && <item.icon size={29} />}</span>}<div className="saved-description"><b>{item.title}</b><p>{item.desc}</p><span className="tag">{item.tag}</span><span className="tag">{item.type.replace("Saved ", "")}</span></div><div className="saved-meta"><b>{item.type}</b><small>Saved {item.title.includes("Chest") ? "2 days ago" : "1 week ago"}</small></div><span className="dots">•••</span></div>)}</div></Card></div>; }
+
+function Billing() { return <div className="billing-layout"><Card className="plan-card"><div className="section-heading"><CardTitle icon={GraduationCap} title="Your Plan" hint="Here's your current subscription and usage." /><span className="status">Active</span></div><div className="large-plan"><span className="plan-icon"><GraduationCap size={28} /></span><div><h3>Semester Pass</h3><p>Unlimited Coach Mode • AI Feedback • Full Access</p></div></div><div className="billing-details">{[["Start date", "16 Jul 2026"], ["Next payment date", "13 Nov 2026"], ["Amount", "AUD $99"], ["Access until", "15 Nov 2026"]].map(([label, value]) => <p key={label}><span>{label}</span><b>{value}</b></p>)}</div><div className="button-row"><button className="cyan-button" type="button">Manage Plan</button><button className="outline-button" type="button">Cancel Subscription</button></div></Card><div className="billing-side"><Card><CardTitle icon={CreditCard} title="Payment Method" hint="Your saved payment method." /><div className="payment-method"><b>VISA</b><span>•••• 4242<small>Expires 04/2028</small></span><strong>•••</strong></div><button className="outline-button full" type="button">⊕ &nbsp; Add Payment Method</button></Card><Card><div className="section-heading"><CardTitle icon={Receipt} title="Billing History" hint="View and download your past invoices." /><button className="inline-link" type="button">View All <ArrowRight size={13} /></button></div><div className="history">{["13 Jul 2026", "13 Mar 2026", "13 Nov 2025"].map((date) => <p key={date}><span>{date}</span><span>Semester Pass (AUD $99)</span><em>Paid</em><Download size={14} /></p>)}</div></Card></div><Card className="upgrade"><span><Sparkles size={28} /></span><div><h3>Upgrade Your Plan</h3><p>Take your exam preparation further.</p><b>Exam Elite™</b><small>50 non-expiring attempts, OSCE simulation, voice dictation and advanced readiness analytics.</small></div><button type="button">View Upgrade Options <ArrowRight size={15} /></button></Card></div>; }

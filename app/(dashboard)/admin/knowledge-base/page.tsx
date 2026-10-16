@@ -114,7 +114,7 @@ function ChecklistCard({
   );
 }
 
-function ArticleWorkspace() {
+export function ArticleWorkspace() {
   return (
     <article className="min-h-[760px] min-w-0 overflow-hidden rounded-xl border border-white/[0.09] bg-[#081b25] shadow-2xl xl:min-h-[calc(100vh-2rem)]">
       <header className="relative overflow-hidden border-b border-white/[0.08] px-5 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-5">
