@@ -63,6 +63,7 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
         { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
         { label: "Case Selection", href: "/cases", icon: GraduationCapIcon },
         { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
+        { label: "Report Writing Tool", href: "/report-writing-tool", icon: RocketIcon },
       ]
     : [
         { label: "Home", href: "/", icon: HouseIcon },
@@ -80,6 +81,8 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
       title: "Learning Resources",
       items: [
         { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
+        { label: "Glossary", href: "/glossary", icon: FileTextIcon },
+        { label: "Knowledge Base", href: "/knowledge-base", icon: GraduationCapIcon },
       ],
     });
     groups.push({

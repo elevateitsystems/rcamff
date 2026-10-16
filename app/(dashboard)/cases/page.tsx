@@ -44,7 +44,7 @@ export default function CasesLibraryPage() {
             Radiographic Examination Library
           </span>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Case Library
+            Case Selection
           </h1>
           <p className="mt-1 max-w-xl text-xs leading-5 text-white/55">
             Choose what you want to practise, then select a case to begin.

@@ -62,17 +62,17 @@ body {
 }
 
 /* Profile workspace — built to mirror the supplied dark teal reference screens. */
-.profile-page { min-height: 100vh; background: #031d2d; color: #e5f5fa; }
+.profile-page { min-height: 100vh; background: #031d2d; color: #e5f5fa; font-family:var(--font-montserrat), Arial, Helvetica, sans-serif; }
 .profile-wrap { max-width: 1280px; margin: 0 auto; padding: 34px 28px 48px; }
 .profile-hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:8px 20px 23px; }
-.eyebrow { color:#10d9e3; font-size:10px; letter-spacing:2.6px; font-weight:800; }
+.eyebrow { color:#10d9d5; font-size:10px; letter-spacing:2.6px; font-weight:800; }
 .profile-hero h1 { margin:7px 0 3px; font-size:35px; line-height:1.1; letter-spacing:-1px; }
 .profile-hero p { color:#a9c4ce; font-size:13px; margin:0; }
 .hero-note { display:flex; align-items:center; gap:17px; min-width:255px; padding:15px 22px; border:1px solid #07556d; border-radius:7px; background:rgba(5,49,67,.58); color:#d8e7ed; font-size:12px; line-height:1.65; }
-.hero-note svg { color:#0be1eb; } .hero-note i { display:block; width:32px; border-bottom:2px solid #0be1eb; margin-top:5px; }
+.hero-note svg { color:#0bd6d1; } .hero-note i { display:block; width:32px; border-bottom:2px solid #0bd6d1; margin-top:5px; }
 .profile-tabs { display:flex; gap:4px; border-bottom:1px solid #0c4b61; padding:0 20px; overflow:auto; }
 .profile-tabs button { display:flex; gap:9px; align-items:center; white-space:nowrap; padding:13px 20px 12px; color:#9bb7c2; border:0; border-bottom:3px solid transparent; background:transparent; font-size:12px; cursor:pointer; }
-.profile-tabs button.active { color:#0be2e8; border-color:#08d8e4; background:rgba(8,161,178,.13); }
+.profile-tabs button.active { color:#0bd6d1; border-color:#0bd6d1; background:rgba(8,161,178,.13); }
 .overview-grid,.preferences-grid,.billing-layout { display:grid; gap:12px; margin-top:15px; }
 .overview-grid { grid-template-columns:1.02fr .98fr; } .overview-left,.overview-right,.preferences-mid,.preferences-right,.billing-side { display:flex; flex-direction:column; gap:12px; }
 .profile-card { border:1px solid #0a4b61; border-radius:7px; padding:15px; background:linear-gradient(135deg,rgba(3,39,56,.95),rgba(3,31,47,.96)); box-shadow:inset 0 1px rgba(106,217,231,.04); }
@@ -230,4 +230,162 @@ body {
 /* Case Library — match the supplied compact reference layout. */
 .case-library-page { font-family:var(--font-montserrat), Arial, Helvetica, sans-serif; color:#e8f6f7; }.case-library-page > div:first-child { border-color:#0a5267; background:#062a3c; }.case-library-page > div:first-child h1 { font-size:clamp(1.65rem,2.7vw,2.25rem); }.case-library-page > div:first-child p { line-height:1.45; }.case-library-page section { border-color:#0a5267; background:#062a3c; box-shadow:none; }.case-library-page section h2 { font-size:14px; }.case-library-page select,.case-library-page input { border-color:#174d60; background:#082536; }.case-library-page label { color:#a2c0c6; }.case-library-page .grid > div.group { border-color:#0a5267; background:#062a3c; box-shadow:none; }.case-library-page .grid > div.group:hover { border-color:#10d9d5; }.case-library-page .grid > div.group h3 { font-size:13px; }.case-library-page .grid > div.group p { line-height:1.5; }.case-library-page .grid > div.group .bg-brand-500 { background:#0bd6d1; }.case-library-page .grid > div.group .text-slate-950 { color:#052b34; }.case-library-page .grid > div.group .border-white\/10 { border-color:#174d60; }.case-library-page .text-brand-400,.case-library-page .text-brand-300 { color:#12d9d5; }.case-library-page .bg-brand-400 { background:#0bd6d1; }.case-library-page button:focus-visible,.case-library-page a:focus-visible,.case-library-page select:focus-visible,.case-library-page input:focus-visible { outline:2px solid #0bd6d1; outline-offset:2px; }
 @media (max-width:700px) { .case-library-page { padding:12px; }.case-library-page > div:first-child { padding:16px; }.case-library-page .grid > div.group h3 { font-size:12px; } }
+
+/* Report pages use the same readable scale and centered shell as Case Selection. */
+.my-reports-page { font-family:var(--font-montserrat), Arial, Helvetica, sans-serif; }
+.my-reports-page > header { border:1px solid #0a5267; border-radius:8px; padding:20px; background:#062a3c; }
+.my-reports-page > header h1 { font-size:clamp(1.65rem,2.7vw,2.25rem); }
+.my-reports-page > header p { line-height:1.5; }
+.my-reports-page > section { border-color:#0a5267; background:#062a3c; box-shadow:none; }
+.my-reports-page > section h2 { font-size:14px; }
+.my-reports-page .grid { font-size:12px; }
+.my-reports-page .grid p { font-size:12px; }
+.my-reports-page .grid .text-xs { font-size:11px; }
+.new-report-page.case-library-page { padding:16px 12px 32px; }
+.new-report-page.case-library-page .new-report-shell { max-width:1480px; }
+.new-report-page.case-library-page .new-report-back { font-size:11px; }
+.new-report-page.case-library-page .new-report-header { margin-top:16px; }
+.new-report-page.case-library-page .new-report-header h1 { font-size:clamp(1.65rem,2.7vw,2.25rem); }
+.new-report-page.case-library-page .new-report-header p { font-size:11px; }
+.new-report-page.case-library-page .coach-mode-button { padding:9px 13px; font-size:11px; }
+.new-report-page.case-library-page .new-report-case-meta { margin-top:12px; padding:10px 12px; font-size:11px; }
+.new-report-page.case-library-page .new-report-top-grid { gap:12px; margin-top:12px; }
+.new-report-page.case-library-page .new-report-info-card { min-height:86px; padding:15px; }
+.new-report-page.case-library-page .new-report-info-card b { font-size:12px; }
+.new-report-page.case-library-page .new-report-info-card p { font-size:11px; line-height:1.55; }
+.new-report-page.case-library-page .new-report-work-grid { gap:12px; margin-top:12px; }
+.new-report-page.case-library-page .new-report-card { border-radius:8px; }
+.new-report-page.case-library-page .new-report-card h2 { font-size:14px; }
+.new-report-page.case-library-page .new-report-image-card { padding:14px; }
+.new-report-page.case-library-page .new-report-image-wrap { height:390px; margin-top:10px; }
+.new-report-page.case-library-page .new-report-image-count { font-size:10px; }
+.new-report-page.case-library-page .new-report-view-buttons button { padding:8px; font-size:10px; }
+.new-report-page.case-library-page .glossary-mini { margin-top:12px; padding:14px; }
+.new-report-page.case-library-page .glossary-mini input,.new-report-page.case-library-page .coach-question { padding:10px; font-size:11px; }
+.new-report-page.case-library-page .glossary-mini > div { min-height:75px; margin-top:10px; padding:10px; }
+.new-report-page.case-library-page .glossary-mini b,.new-report-page.case-library-page .glossary-mini p { font-size:10px; }
+.new-report-page.case-library-page .report-writing-card,.new-report-page.case-library-page .coach-card { padding:15px; }
+.new-report-page.case-library-page .new-report-card-title p { font-size:10px; line-height:1.55; }
+.new-report-page.case-library-page .new-report-finding { gap:9px; margin-top:12px; }
+.new-report-page.case-library-page .finding-dot { width:22px; height:22px; font-size:10px; }
+.new-report-page.case-library-page .new-report-finding-copy b { font-size:11px; }
+.new-report-page.case-library-page .new-report-finding textarea { min-height:64px; margin-top:6px; padding:9px; font-size:11px; line-height:1.5; }
+.new-report-page.case-library-page .new-report-finding small { font-size:9px; }
+.new-report-page.case-library-page .coach-bubble,.new-report-page.case-library-page .coach-section,.new-report-page.case-library-page .guide-button { font-size:10px; }
+.new-report-page.case-library-page .coach-bubble { margin-top:14px; padding:11px; line-height:1.55; }
+.new-report-page.case-library-page .coach-prompt { margin:14px 0 6px; font-size:10px; }
+.new-report-page.case-library-page .coach-section { padding:8px; }
+.new-report-page.case-library-page .coach-question { min-height:80px; }
+.new-report-page.case-library-page .guide-button { margin-top:10px; padding:10px; }
+.new-report-page.case-library-page .new-report-actions { gap:10px; margin-top:12px; padding:10px; border-radius:8px; }
+.new-report-page.case-library-page .new-report-actions > button,.new-report-page.case-library-page .new-report-actions > a { min-height:38px; padding:8px 11px; font-size:10px; }
+.new-report-page.case-library-page .new-report-actions small { font-size:8px; }
+@media (max-width:700px) { .new-report-page.case-library-page .new-report-image-wrap { height:300px; }.my-reports-page > header { padding:16px; } }
+
+/* Profile page — use the same readable dashboard scale as Case Selection. */
+.profile-page,.profile-page * { font-family:var(--font-sans), Arial, Helvetica, sans-serif; }
+.profile-page button,.profile-page input,.profile-page select,.profile-page textarea { font-family:var(--font-sans), Arial, Helvetica, sans-serif; }
+.profile-page .profile-tabs,.profile-page .profile-tabs * { font-family:var(--font-sans), Arial, Helvetica, sans-serif; }
+.profile-page h1 { font-weight:800; }
+.profile-page h2 { font-weight:700; }
+.profile-page h3 { font-weight:700; }
+.profile-page p { font-weight:400; }
+.profile-page .profile-hero p,.profile-page .card-title p,.profile-page .microcopy,.profile-page .activity-row small,.profile-page .saved-description p,.profile-page .plan-row p,.profile-page .large-plan p,.profile-page .next-step p { font-weight:400; }
+.profile-page .profile-tabs button { font-weight:600; }
+.profile-page .profile-tabs button.active { font-weight:700; }
+.profile-page .card-title h2,.profile-page .activity-row b,.profile-page .saved-description b,.profile-page .status,.profile-page .remaining { font-weight:700; }
+.profile-page .cyan-button,.profile-page .outline-button,.profile-page .edit-button,.profile-page .inline-link { font-weight:700; }
+
+/* About hero treatment from the supplied reference: a deep navy copy panel fading into the photograph. */
+.about-hero-image-gradient { background:linear-gradient(90deg,#071b2b 0%,#071b2b 27%,rgba(7,27,43,.96) 37%,rgba(7,27,43,.78) 49%,rgba(7,27,43,.36) 62%,rgba(7,27,43,.08) 77%,transparent 100%); }
+
+/* Reporting Toolkit reference layout. */
+.toolkit-reference-page { font-family:var(--font-sans), Arial, Helvetica, sans-serif; }
+.toolkit-reference-page > div > section:first-child { min-height:330px; border-color:#0a5267; border-radius:8px; background:linear-gradient(105deg,#062a3c 0%,#062a3c 47%,#0a3a49 100%); padding:30px 34px; }
+.toolkit-reference-page > div > section:first-child > div:first-child { opacity:.22; }
+.toolkit-reference-page > div > section:first-child h1 { font-size:clamp(2.3rem,4.5vw,4.2rem); line-height:.98; }
+.toolkit-reference-page > div > section:first-child p { font-size:13px; line-height:1.45; }
+.toolkit-reference-page > div > section:first-child .grid { font-size:9px; }
+.toolkit-reference-page > div > section:first-child a { padding:10px 16px; font-size:11px; }
+.toolkit-reference-page > div > section:first-child .absolute.right-2 { height:290px; top:22px; }
+.toolkit-reference-page > div > section:nth-child(2) { border-color:#0a5267; background:#062a3c; padding:0; }
+.toolkit-reference-page > div > section:nth-child(2) > div:first-child { padding:0 2px; }
+.toolkit-reference-page > div > section:nth-child(2) h2 { font-size:20px; font-weight:800; }
+.toolkit-reference-page > div > section:nth-child(2) p { font-size:12px; color:#a2c0c6; }
+.toolkit-search { display:flex; align-items:center; gap:8px; min-width:300px; height:34px; padding:0 12px; border:1px solid #174d60; border-radius:18px; color:#8baeb7; background:#082536; font-size:16px; }
+.toolkit-search input { width:100%; border:0; outline:0; color:#dceff0; background:transparent; font:500 10px var(--font-sans),Arial,sans-serif; }
+.toolkit-filters { display:flex; gap:4px; flex-wrap:wrap; }
+.toolkit-filters button { border:1px solid #174d60; border-radius:14px; padding:7px 14px; color:#a8c4ca; background:#082536; font:600 9px var(--font-sans),Arial,sans-serif; }
+.toolkit-filters button.active { color:#052b34; border-color:#0bd6d1; background:#0bd6d1; }
+.toolkit-reference-page .min-h-\[430px\] { min-height:0; height:100%; border-color:#0a5267; border-radius:7px; background:#082f42; }
+.toolkit-reference-page .min-h-\[430px\] > div:first-child { height:150px; }
+.toolkit-reference-page .min-h-\[430px\] > div:first-child span { font-size:8px; }
+.toolkit-reference-page .min-h-\[430px\] h3 { font-size:13px; line-height:1.2; font-weight:800; }
+.toolkit-reference-page .min-h-\[430px\] p { font-size:10px; line-height:1.45; }
+.toolkit-reference-page .min-h-\[430px\] ul { display:none; }
+.toolkit-reference-page .min-h-\[430px\] .pt-4 { padding-top:10px; }
+.toolkit-reference-page .min-h-\[430px\] .pt-4 p { display:none; }
+.toolkit-reference-page .min-h-\[430px\] .pt-4 a { width:28px; height:28px; margin-left:auto; padding:0; border-radius:50%; font-size:0; }
+.toolkit-reference-page .min-h-\[430px\] .pt-4 a svg { width:14px; }
+.toolkit-reference-page > div > section:nth-child(n+3) { display:none; }
+@media (max-width:1100px) { .toolkit-reference-page > div > section:first-child { min-height:300px; }.toolkit-reference-page > div > section:first-child .absolute.right-2 { width:48%; }.toolkit-search { min-width:240px; } }
+@media (max-width:700px) { .toolkit-reference-page { padding:12px; }.toolkit-reference-page > div > section:first-child { min-height:420px; padding:22px 18px; }.toolkit-reference-page > div > section:first-child .absolute.right-2 { display:none; }.toolkit-reference-page > div > section:nth-child(2) { padding:14px; }.toolkit-search { min-width:100%; }.toolkit-filters button { padding:6px 10px; }.toolkit-reference-page .min-h-\[430px\] > div:first-child { height:135px; } }
+.profile-page { background:#031c2b; }
+.profile-wrap { width:100%; max-width:1480px; padding:24px 12px 40px; }
+.profile-hero { padding:16px 20px 24px; }
+.profile-hero h1 { font-size:clamp(1.65rem,2.7vw,2.25rem); letter-spacing:-.025em; }
+.profile-hero p { font-size:13px; line-height:1.5; }
+.eyebrow { font-size:11px; letter-spacing:2px; }
+.hero-note { min-width:280px; padding:16px 20px; font-size:12px; }
+.profile-tabs { padding:0 20px; }
+.profile-tabs button { padding:14px 20px 12px; font-size:12px; }
+.overview-grid,.preferences-grid,.billing-layout { gap:14px; margin-top:18px; }
+.profile-card { border-color:#0a5267; border-radius:8px; padding:18px; background:#062a3c; box-shadow:none; }
+.card-title { gap:11px; }
+.card-title h2 { font-size:14px; }
+.card-title p,.microcopy { font-size:10px; line-height:1.5; }
+.edit-button,.inline-link { font-size:11px; }
+.personal-body { gap:16px; margin-top:16px; padding:14px 10px 2px; }
+.avatar { width:76px; height:76px; font-size:28px; }
+.personal-body h3,.plan-row h3,.next-step b { font-size:13px; }
+.personal-body strong { font-size:11px; }
+.personal-body p { font-size:10px; }
+.stats-grid { gap:8px; margin-top:16px; }
+.stat { min-height:84px; }
+.stat b { font-size:16px; }
+.stat small { font-size:9px; }
+.activity-list { margin-top:14px; }
+.activity-row { grid-template-columns:40px 1fr auto auto; gap:10px; padding:10px 0; }
+.activity-row img { width:38px; height:42px; }
+.activity-row b,.saved-description b { font-size:11px; }
+.activity-row small,.saved-description p { font-size:9px; line-height:1.45; }
+.activity-row time { font-size:9px; }
+.activity-row em { font-size:11px; }
+.status,.remaining { font-size:10px; }
+.plan-row,.large-plan { margin:16px 0; }
+.plan-row p,.large-plan p,.next-step p { font-size:10px; line-height:1.5; }
+.card-footer small { font-size:10px; }
+.progress { margin:18px 0 9px; }
+.cyan-button,.outline-button { padding:10px; font-size:11px; }
+.preferences-grid label { font-size:10px; }
+.select-box,.input-box,.search { min-height:34px; padding:8px 10px; font-size:10px; }
+.chips { gap:6px; }
+.chips button,.focus-grid button { padding:8px 10px; font-size:9px; }
+.setting-select { font-size:10px; }
+.preference-toggle { padding:14px 0 0; margin-top:14px; }
+.preference-toggle b { font-size:10px; }
+.preference-toggle small { font-size:9px; line-height:1.45; }
+.saved-layout { gap:14px; margin-top:18px; }
+.saved-sidebar { border-color:#0a5267; min-height:480px; background:#062a3c; }
+.saved-sidebar button { padding:12px 10px; font-size:11px; }
+.saved-row { gap:13px; padding:11px 5px; background:#082f42; }
+.saved-meta b { font-size:10px; }
+.saved-meta small { font-size:9px; }
+.tag { font-size:8px; }
+.billing-details p { font-size:11px; }
+.payment-method span { font-size:12px; }
+.history p { font-size:9px; }
+.upgrade p,.upgrade small { font-size:10px; }
+@media (max-width:900px) { .profile-wrap { padding:20px 12px 35px; }.hero-note { min-width:240px; }.profile-hero { padding:8px 5px 20px; } }
+@media (max-width:600px) { .profile-hero h1 { font-size:30px; }.profile-tabs { padding:0; }.profile-tabs button { padding:12px 11px; font-size:10px; }.profile-card { padding:15px; }.saved-row { grid-template-columns:42px minmax(0,1fr) 16px; } }
 .report-viewer-header { position:relative; }.report-history-popover { position:absolute; right:14px; top:42px; z-index:5; width:270px; padding:13px; border:1px solid #0b7580; border-radius:8px; color:#c2d7db; background:#0b2b3f; box-shadow:0 12px 30px rgba(0,0,0,.35); font-size:10px; }.report-history-popover b { color:#13d9d4; font-size:11px; }.report-history-popover p { margin:6px 0 0; line-height:1.5; }.report-control-active { color:#052b34 !important; border-color:#0bd6d1 !important; background:#0bd6d1 !important; }.report-image-inverted img { filter:invert(1) grayscale(1) contrast(1.05); }.report-preset-bone img { filter:grayscale(1) contrast(1.35) brightness(1.12); }.report-preset-lung img { filter:grayscale(1) contrast(.9) brightness(1.2); }.report-grid-active::after { content:""; position:absolute; inset:40px 54px 32px; pointer-events:none; background-image:linear-gradient(rgba(17,218,211,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(17,218,211,.22) 1px,transparent 1px); background-size:40px 40px; }.report-suggestions button.selected { color:#052b34; border-color:#0bd6d1; background:#0bd6d1; }.report-actions { position:relative; }.report-action-status { position:absolute; right:18px; bottom:2px; color:#6de6de; font-size:9px; }
