@@ -21,7 +21,7 @@ export default function NewReportPage() {
   const [status, setStatus] = useState("");
   const toggle = (item: string) => setSelected(current => current.includes(item) ? current.filter(value => value !== item) : [...current, item]);
 
-  return <main className="new-report-page"><div className="new-report-shell">
+  return <main className="new-report-page case-library-page"><div className="new-report-shell">
     <Link href="/dashboard" className="new-report-back"><ArrowLeft size={11}/> Back to Dashboard</Link>
     <header className="new-report-header"><div><h1>Chest X-ray – 2 View Series</h1><p>Change Case <ChevronRight size={11}/></p></div><button className="coach-mode-button">♧ Coach Mode</button></header>
     <div className="new-report-case-meta"><span>▣ Case ID: CHEST-CASE-01</span><span>◈ Difficulty: Intermediate</span><span>▤ Case Type: Series (2 Views)</span></div>

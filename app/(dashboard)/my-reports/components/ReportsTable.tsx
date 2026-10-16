@@ -58,3 +58,10 @@ export function ReportRow({
     </div>
   );
 }
+
+export function ReportsTable({ reports }: { reports: RecentReportData[] }) {
+  return <div>
+    <div className={`hidden border-b border-white/10 px-5 py-3 text-[9px] font-bold uppercase tracking-wider text-white/35 sm:grid ${gridCols}`}><span>Case</span><span>Examination</span><span>Score</span><span>Date</span><span>Action</span></div>
+    {reports.map((report) => <ReportRow key={`${report.caseTitle}-${report.date}`} {...report} />)}
+  </div>;
+}

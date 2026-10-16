@@ -24,7 +24,7 @@ export default function ProfilePage() {
   const [tab, setTab] = useState<Tab>("overview");
   const [toggles, setToggles] = useState({ advance: true, reminders: true, releases: true, tips: true, analytics: true, reports: true, recommendations: true });
   const flip = (key: keyof typeof toggles) => setToggles((state) => ({ ...state, [key]: !state[key] }));
-  return <main className="profile-page"><div className="profile-wrap">
+  return <main className="profile-page case-library-page"><div className="profile-wrap">
     <header className="profile-hero"><div><span className="eyebrow">MY ACCOUNT</span><h1>My Profile</h1><p>Manage your account settings, preferences and subscription.</p></div><div className="hero-note"><GraduationCap size={37} /><span>Consistent practice today.<br />Confident reporting tomorrow.<i /></span></div></header>
     <nav className="profile-tabs" aria-label="Profile sections">{tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={tab === id ? "active" : ""} onClick={() => setTab(id)}><Icon size={18} />{label}</button>)}</nav>
     {tab === "overview" && <Overview />}{tab === "preferences" && <Preferences toggles={toggles} flip={flip} />}{tab === "saved" && <SavedContent />}{tab === "billing" && <Billing />}

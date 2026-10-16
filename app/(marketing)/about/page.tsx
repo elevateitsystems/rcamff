@@ -56,15 +56,15 @@ export default function AboutPage() {
             src="/assets/about1.jpg"
             alt="Radiography student at desk"
             fill
-            className="object-cover object-[64%_center]"
+            className="object-cover object-[66%_center]"
             sizes="(max-width: 1024px) 100vw, 72vw"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1a] via-[#0a0f1a]/55 to-transparent lg:from-[#0a0f1a] lg:via-[#0a0f1a]/55 lg:to-transparent" />
+          <div className="about-hero-image-gradient absolute inset-0" />
         </div>
 
         {/* Keep the left copy area deep navy, like the supplied reference. */}
-        <div className="absolute inset-y-0 left-0 -z-10 hidden w-[45%] bg-[#0a0f1a] lg:block" />
+        <div className="absolute inset-y-0 left-0 -z-10 hidden w-[45%] bg-[#071b2b] lg:block" />
 
         <div className="relative flex min-h-[380px] items-center px-6 py-10 sm:min-h-[420px] sm:px-10 lg:min-h-[460px] lg:px-14">
           <div className="max-w-lg">

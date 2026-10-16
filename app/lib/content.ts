@@ -67,7 +67,7 @@ export const recentReports: RecentReportData[] = [
     examination: "Chest X-ray",
     score: 72,
     date: "10 May 2025",
-    href: "#",
+    href: "/report-writing-tool",
   },
   {
     image: "/assets/xray_black.png",
@@ -76,7 +76,7 @@ export const recentReports: RecentReportData[] = [
     examination: "Cervical Spine",
     score: 85,
     date: "9 May 2025",
-    href: "#",
+    href: "/report-writing-tool",
   },
   {
     image: "/assets/xray_black.png",
@@ -85,7 +85,7 @@ export const recentReports: RecentReportData[] = [
     examination: "Lumbar Spine",
     score: 68,
     date: "8 May 2025",
-    href: "#",
+    href: "/report-writing-tool",
   },
   {
     image: "/assets/xray_black.png",
@@ -94,7 +94,7 @@ export const recentReports: RecentReportData[] = [
     examination: "Chest X-ray",
     score: 90,
     date: "7 May 2025",
-    href: "#",
+    href: "/report-writing-tool",
   },
 ];
 
