@@ -120,7 +120,6 @@ export default function WorkspacePage({
                 <button key={view} type="button" onClick={() => setActiveView(index)} className={`group relative overflow-hidden rounded-md border bg-black ${activeView === index ? "border-cyan-400/70" : "border-white/10"}`}>
                   <div className={`relative ${views.length > 1 ? "h-[340px]" : "h-[480px]"}`} style={{ filter: inverted ? "invert(1)" : undefined }}>
                     <Image src={index === 1 && caseData.secondaryImageUrl ? caseData.secondaryImageUrl : caseData.imageUrl} alt={`${caseData.title}, ${view}`} fill sizes="(max-width: 1280px) 100vw, 300px" className="object-contain transition" style={{ transform: `scale(${zoom / 100})` }}/>
-                    <span className="absolute right-2 top-2 text-lg">R</span>
                     {views.length > 1 && <span className="absolute left-2 top-2 grid h-5 w-5 place-items-center rounded bg-cyan-600 text-[9px] font-bold">{index + 1}</span>}
                   </div>
                   <span className="block border-t border-white/10 py-2 text-[11px]">{view}</span>

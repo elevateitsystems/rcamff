@@ -200,7 +200,7 @@ export function SocialProofMembershipSection() {
                 </div>
               )}
               {plan.name === "STUDENT FAVOURITE" && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-teal-400 to-emerald-400 text-xs font-black text-slate-950 px-4 py-1 rounded-full uppercase tracking-wider">
+                <div className="absolute z-10 -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-brand-500 text-xs font-black text-slate-950 px-4 py-1 rounded-full uppercase tracking-wider">
                   Student Favourite
                 </div>
               )}

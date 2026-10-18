@@ -218,9 +218,9 @@ export default function PricingPage() {
             >
               {plan.badge && (
                 <div
-                  className={`absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                  className={`absolute z-10 -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
                     isSemester
-                      ? "bg-teal-400 text-slate-950"
+                      ? "bg-brand-500 text-slate-950"
                       : "bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950"
                   }`}
                 >
