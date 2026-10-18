@@ -80,7 +80,7 @@ export default function LegalPage() {
               credentials secure. You are responsible for activity occurring through your account.
             </p>
             <p className="mt-3">
-              Accounts are for the registered user's personal educational use and must not be shared,
+              Accounts are for the registered user&apos;s personal educational use and must not be shared,
               sold or made available to another person except through an authorised WriteXrayReports
               feature such as an eligible Pay It Forward transfer.
             </p>
@@ -133,7 +133,7 @@ export default function LegalPage() {
               attempt is consumed when the student begins the applicable examination.
             </p>
             <p className="mt-3">
-              The platform will display the student's remaining Examiner Attempt balance and notify
+              The platform will display the student&apos;s remaining Examiner Attempt balance and notify
               the student before an attempt is used.
             </p>
             <p className="mt-3">
@@ -149,7 +149,7 @@ export default function LegalPage() {
           <Subsection id="1.7" title="Exam Elite™">
             <p>
               Exam Elite™ is a one-time purchase containing 50 non-expiring Examiner Attempts.
-              "Non-expiring" means unused eligible attempts remain available until they are used or
+              &quot;Non-expiring&quot; means unused eligible attempts remain available until they are used or
               transferred through an authorised Pay It Forward feature.
             </p>
             <p className="mt-3">
@@ -232,7 +232,7 @@ export default function LegalPage() {
               modify platform functionality, educational content and case libraries over time.
             </p>
             <p className="mt-3">
-              Material changes affecting a paid user's existing rights will be handled in accordance
+              Material changes affecting a paid user&apos;s existing rights will be handled in accordance
               with applicable law.
             </p>
           </Subsection>
@@ -545,7 +545,7 @@ export default function LegalPage() {
           <Subsection id="" title="Academic Integrity">
             <p>
               WriteXrayReports is designed to help students learn. Students are responsible for
-              complying with their university or institution's academic integrity rules. Do not use
+              complying with their university or institution&apos;s academic integrity rules. Do not use
               WriteXrayReports during an examination, assignment or assessment where external
               assistance is prohibited.
             </p>
@@ -692,7 +692,7 @@ export default function LegalPage() {
 
           <Subsection id="" title="Your Choices">
             <p>
-              Where available, you can manage non-essential cookie preferences through the website's
+              Where available, you can manage non-essential cookie preferences through the website&apos;s
               cookie controls. You can also control or delete cookies through your browser settings.
               Disabling essential cookies may prevent some platform functionality from working
               correctly.

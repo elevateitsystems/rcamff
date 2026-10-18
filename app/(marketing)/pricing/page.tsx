@@ -319,7 +319,7 @@ export default function PricingPage() {
             <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold text-white leading-tight">
               Ready to take exam preparation seriously?
               <br />
-              <span className="text-violet-300">Train until you know you're ready.</span>
+              <span className="text-violet-300">Train until you know you&apos;re ready.</span>
             </h2>
 
             <p className="mt-4 text-sm text-white/60 leading-relaxed max-w-md">
@@ -429,7 +429,7 @@ export default function PricingPage() {
       {/* ========== Final CTA ========== */}
       <section className="mt-16 text-center">
         <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-          Stop wondering if you're ready.
+          Stop wondering if you&apos;re ready.
           <br />
           <span className="text-teal-300">Start building the reporting confidence to know you are.</span>
         </h3>

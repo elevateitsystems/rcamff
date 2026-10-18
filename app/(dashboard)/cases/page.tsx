@@ -162,7 +162,7 @@ export default function CasesLibraryPage() {
               className="w-full rounded-md border border-white/10 bg-background py-2 px-2.5 text-xs text-white outline-none transition focus:border-brand-400"
             >
               <option value="coach">Coach Mode — Unlimited practice</option>
-              <option value="examiner">Examiner Mode — Assessment conditions</option>
+              <option value="examiner">Exam Mode — Assessment conditions</option>
             </select>
           </div>
         </div>
