@@ -160,7 +160,7 @@ export function SocialProofMembershipSection() {
               ))}
             </div>
             <p className="text-base font-medium text-white/90 leading-relaxed">
-              "{t.quote}"
+              &quot;{t.quote}&quot;
             </p>
             <div className="mt-5 flex items-center gap-3">
               {/* Default profile icon */}

@@ -8,6 +8,9 @@ const footerGroups = [
     links: [
       { label: "How It Works", href: "/how-it-works" },
       { label: "Cases", href: "/cases" },
+        { label: "Reporting Toolkit", href: "/toolkit" },
+        { label: "Glossary", href: "/glossary" },
+        { label: "Knowledge Base", href: "/knowledge-base" },
       { label: "Pricing", href: "/pricing" },
       { label: "FAQ", href: "/faq" },
     ],

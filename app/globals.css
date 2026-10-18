@@ -20,6 +20,10 @@
   --font-mono: var(--font-montserrat);
 }
 
+:root {
+  --font-montserrat: "Montserrat", Arial, Helvetica, sans-serif;
+}
+
 body {
   background: var(--color-background);
   color: #f5f5f6;
@@ -573,4 +577,282 @@ div[class*="bg-brand-500"][class*="tracking-wider"] {
 span[class*="bg-teal-300"][class*="tracking-wide"] {
   background: var(--wx-accent) !important;
   color: var(--wx-page) !important;
+}
+
+/* Final shared surface pass for the public learning pages and account area. */
+.profile-page,
+.kb-home,
+.kb-article-page,
+.kb-reading-page,
+.glossary-page {
+  background: var(--wx-page) !important;
+}
+
+.profile-page .profile-hero,
+.profile-page .profile-tabs,
+.profile-page .profile-card,
+.profile-page .saved-sidebar,
+.profile-page .saved-row {
+  border-color: var(--wx-outline);
+}
+
+.profile-page .hero-note,
+.profile-page .stat,
+.profile-page .saved-sidebar,
+.profile-page .saved-row,
+.profile-page .select-box,
+.profile-page .input-box,
+.profile-page .search,
+.profile-page .chips button,
+.profile-page .focus-grid button {
+  background: var(--wx-surface);
+  border-color: var(--wx-outline);
+}
+
+.profile-page .profile-tabs button.active,
+.profile-page .cyan-button,
+.profile-page .toggle.is-on {
+  background: var(--wx-accent) !important;
+  border-color: var(--wx-accent) !important;
+  color: var(--wx-page) !important;
+}
+
+.profile-page .card-title,
+.profile-page .edit-button,
+.profile-page .inline-link,
+.profile-page .profile-tabs button.active,
+.profile-page .stat,
+.profile-page .hero-note svg {
+  color: var(--wx-accent);
+}
+
+.kb-hero,
+.kb-article-card,
+.kb-reading-card,
+.kb-reading-checks > div,
+.glossary-hero,
+.glossary-category,
+.glossary-region,
+.glossary-detail-list,
+.glossary-example,
+.glossary-related {
+  background: var(--wx-surface);
+  border-color: var(--wx-outline);
+}
+
+.kb-hero::after,
+.glossary-hero-fade {
+  background: linear-gradient(90deg, var(--wx-surface) 0%, var(--wx-surface) 48%, color-mix(in srgb, var(--wx-page) 76%, transparent) 100%);
+}
+
+.kb-search,
+.kb-filters button,
+.glossary-search,
+.glossary-popular a,
+.glossary-term-nav button {
+  background: var(--wx-page);
+  border-color: var(--wx-outline);
+}
+
+.kb-article-card:hover,
+.kb-article-card.featured,
+.glossary-category:hover,
+.glossary-region:hover {
+  border-color: var(--wx-accent);
+}
+
+.kb-eyebrow,
+.kb-breadcrumb a,
+.kb-article-copy strong,
+.kb-reading-layout aside > b,
+.kb-reading-layout aside a.active,
+.kb-reading-layout aside a:hover,
+.kb-category,
+.glossary-section-heading a,
+.glossary-breadcrumb a,
+.glossary-category svg,
+.glossary-term-header h1 span,
+.glossary-tags i,
+.glossary-related,
+.glossary-related a small {
+  color: var(--wx-accent) !important;
+}
+
+.kb-reading-layout aside a.active,
+.kb-reading-layout aside a:hover,
+.glossary-tags i,
+.glossary-search,
+.glossary-search button,
+.glossary-pearl a,
+.glossary-example button {
+  border-color: var(--wx-accent) !important;
+}
+
+.glossary-search button,
+.kb-filters button.active {
+  background: var(--wx-accent) !important;
+  color: var(--wx-page) !important;
+}
+
+/* The article outline becomes a compact horizontal scroller on phones. */
+@media (max-width: 700px) {
+  .kb-reading-layout { display: block; }
+  .kb-reading-layout aside {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--wx-outline);
+    padding: 0 0 10px;
+    margin-bottom: 24px;
+  }
+  .kb-reading-layout aside > b { flex: none; white-space: nowrap; }
+  .kb-reading-layout aside a { flex: none; border-left: 0; border-bottom: 2px solid transparent; padding: 7px 10px; white-space: nowrap; }
+  .kb-reading-layout aside a.active,
+  .kb-reading-layout aside a:hover { border-bottom-color: var(--wx-accent); }
+}
+
+/* One workspace, two clear visual modes. The layout and controls remain the
+   same; only the accent and supporting colour system changes. */
+.workspace-page.workspace-exam {
+  --workspace-accent: #b38cff;
+  --workspace-secondary: #294a79;
+  --workspace-panel: #1a2b43;
+  background: #111d31 !important;
+}
+
+.workspace-page.workspace-coach {
+  --workspace-accent: #f3c95b;
+  --workspace-secondary: #2f80ed;
+  --workspace-panel: #1b344b;
+  background: #132b40 !important;
+}
+
+.workspace-page section.rounded-lg {
+  background: var(--workspace-panel) !important;
+  border-color: color-mix(in srgb, var(--workspace-secondary) 48%, white 6%) !important;
+}
+
+.workspace-page .workspace-mode-active,
+.workspace-page .bg-gradient-to-r {
+  background: var(--workspace-accent) !important;
+  border-color: var(--workspace-accent) !important;
+  color: #172738 !important;
+}
+
+.workspace-page .workspace-mode-active:hover { color: #172738 !important; }
+.workspace-page .text-cyan-400,
+.workspace-page .text-cyan-300 { color: var(--workspace-secondary) !important; }
+.workspace-page .text-violet-300,
+.workspace-page .text-violet-400,
+.workspace-page .text-fuchsia-300,
+.workspace-page .text-orange-500 { color: var(--workspace-accent) !important; }
+.workspace-page .border-cyan-400\/70,
+.workspace-page .border-cyan-500,
+.workspace-page .border-blue-400\/50 { border-color: color-mix(in srgb, var(--workspace-secondary) 70%, transparent) !important; }
+.workspace-page .bg-violet-700,
+.workspace-page .bg-violet-500\/15,
+.workspace-page .bg-fuchsia-700,
+.workspace-page .bg-violet-600 { background: color-mix(in srgb, var(--workspace-accent) 78%, var(--workspace-panel)) !important; }
+.workspace-page .bg-blue-600 { background: var(--workspace-secondary) !important; }
+.workspace-page .bg-amber-600 { background: color-mix(in srgb, var(--workspace-secondary) 70%, var(--workspace-panel)) !important; }
+.workspace-page textarea:focus,
+.workspace-page input:focus { border-color: var(--workspace-accent) !important; }
+
+@media (max-width: 700px) {
+  .workspace-page { padding: 12px 8px !important; }
+  .workspace-page .workspace-mode-active,
+  .workspace-page .workspace-mode-active + a { padding-inline: 9px; }
+}
+
+/* Keep the public toolkit in the same calm, editorial rhythm as the other
+   marketing pages. The original toolkit styles were built for a very wide
+   dashboard canvas and also hid the supporting sections below the cards. */
+.toolkit-reference-page > div {
+  max-width: 72rem !important;
+  padding: 3.5rem 1rem 5rem;
+}
+
+.toolkit-reference-page > div > section:first-child {
+  min-height: 460px !important;
+  border-radius: 1rem !important;
+  padding: 2.5rem 3.5rem !important;
+}
+
+.toolkit-reference-page > div > section:nth-child(2) {
+  margin-top: 4rem !important;
+  border-radius: 1rem !important;
+  padding: 1.5rem !important;
+}
+
+.toolkit-reference-page > div > section:nth-child(3) {
+  display: grid !important;
+  margin-top: 4rem !important;
+  border-radius: 1rem !important;
+  padding: 1.5rem !important;
+}
+
+.toolkit-reference-page > div > section:nth-child(4) {
+  display: flex !important;
+  margin-top: 1.5rem !important;
+  border-radius: 1rem !important;
+  padding: 1.5rem !important;
+}
+
+.toolkit-reference-page .min-h-\[430px\] {
+  min-height: 430px !important;
+  height: 100% !important;
+  border-radius: 0.75rem !important;
+}
+
+.toolkit-reference-page .min-h-\[430px\] .pt-4 p {
+  display: block !important;
+}
+
+.toolkit-reference-page .min-h-\[430px\] .pt-4 a {
+  width: 100% !important;
+  height: auto !important;
+  margin-left: 0 !important;
+  border-radius: 0.375rem !important;
+  padding: 0.7rem 0.9rem !important;
+}
+
+@media (min-width: 640px) {
+  .toolkit-reference-page > div {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toolkit-reference-page > div {
+    padding-inline: 2rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .toolkit-reference-page > div > section:first-child {
+    padding-inline: 2rem !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .toolkit-reference-page > div {
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .toolkit-reference-page > div > section:first-child {
+    min-height: 0 !important;
+    padding: 2rem 1.25rem !important;
+  }
+
+  .toolkit-reference-page > div > section:nth-child(2),
+  .toolkit-reference-page > div > section:nth-child(3),
+  .toolkit-reference-page > div > section:nth-child(4) {
+    padding: 1.25rem !important;
+  }
+
+  .toolkit-reference-page .min-h-\[430px\] {
+    min-height: 0 !important;
+  }
 }

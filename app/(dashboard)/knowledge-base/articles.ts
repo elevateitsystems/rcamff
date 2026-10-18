@@ -32,7 +32,7 @@ export const knowledgeArticles: KnowledgeArticle[] = [
     description:
       "Understanding how injuries occur helps you predict likely findings, identify associated injuries and interpret radiographs in the clinical context.",
     readTime: "7 min read",
-    image: "/assets/dashboard-study-hero.png",
+    image: "/assets/students at study table.png",
     imageAlt: "Radiography student reviewing musculoskeletal imaging",
     concept:
       "Always consider the mechanism of injury with the clinical history and radiographic findings.",
@@ -152,7 +152,7 @@ export const knowledgeArticles: KnowledgeArticle[] = [
     description:
       "Build an impression that prioritises the important finding, answers the clinical question and communicates the right level of certainty.",
     readTime: "5 min read",
-    image: "/assets/dashboard-study-hero.png",
+    image: "/assets/students at study table.png",
     imageAlt: "Radiography student reviewing a report",
     concept:
       "A strong impression synthesises the findings; it does not simply repeat the body of the report.",
@@ -356,7 +356,7 @@ export const knowledgeArticles: KnowledgeArticle[] = [
     description:
       "Describe density, location, distribution and morphology clearly while separating observed evidence from diagnostic interpretation.",
     readTime: "5 min read",
-    image: "/assets/dashboard-study-hero.png",
+    image: "/assets/students at study table.png",
     imageAlt: "Student developing professional radiographic reporting language",
     concept:
       "Precise language lets another clinician understand what you observed, where it is and how confident you are without seeing the image.",

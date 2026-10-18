@@ -7,8 +7,6 @@ import { BrandLogo } from "./BrandLogo";
 import {
   CloseIcon,
   DollarCircleIcon,
-  FileTextIcon,
-  GraduationCapIcon,
   LogoutIcon,
   MenuIcon,
   RocketIcon,
@@ -31,8 +29,6 @@ const publicNavItems = [
   { label: "About", href: "/about", icon: UsersIcon },
   { label: "FAQ", href: "/faq", icon: QuestionCircleIcon },
   { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
-  { label: "Glossary", href: "/glossary", icon: FileTextIcon },
-  { label: "Knowledge Base", href: "/knowledge-base", icon: GraduationCapIcon },
 ];
 
 export function PublicHeader({ isAuthenticated, userName }: PublicHeaderProps) {

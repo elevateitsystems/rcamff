@@ -1,9 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Clock3, FileText } from "lucide-react";
 import { getKnowledgeArticle, knowledgeArticles } from "@/app/(dashboard)/knowledge-base/articles";
 
 export function generateStaticParams() { return knowledgeArticles.map((article) => ({ slug: article.slug })); }
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const article = getKnowledgeArticle((await params).slug);
+  return article
+    ? { title: article.title, description: article.description }
+    : { title: "Knowledge Base article" };
+}
 
 export default async function KnowledgeBaseArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -4,10 +4,8 @@ import {
   ArrowRightIcon,
   BarChartIcon,
   BrainIcon,
-  CheckIcon,
   EyeIcon,
   FileTextIcon,
-  GraduationCapIcon,
   PlusIcon,
   ShieldCheckIcon,
   TargetIcon,
@@ -255,20 +253,6 @@ export function ReferenceDashboard({
         </section>
       </div>
 
-      <footer className="mt-3 border-t border-white/[0.08] bg-[#080c0e]">
-        <div className="mx-auto grid w-full max-w-[1480px] gap-5 px-5 py-6 sm:grid-cols-3 lg:px-6 lg:py-7">
-          {[
-            [ShieldCheckIcon, "Secure & Private", "Your data is encrypted and never shared."],
-            [GraduationCapIcon, "Built for Students", "Designed to help you learn, improve and succeed."],
-            [CheckIcon, "University Aligned", "Feedback aligned with university marking rubrics."],
-          ].map(([Icon, title, copy]) => (
-            <div key={title as string} className="flex items-center gap-4">
-              <Icon className="h-8 w-8 shrink-0 text-brand-400" strokeWidth={1.7} />
-              <div><p className="text-xs font-bold">{title as string}</p><p className="mt-1 text-[10px] leading-4 text-white/45">{copy as string}</p></div>
-            </div>
-          ))}
-        </div>
-      </footer>
     </main>
   );
 }

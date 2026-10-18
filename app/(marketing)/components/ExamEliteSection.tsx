@@ -83,7 +83,7 @@ export function ExamEliteSection() {
 
             <p className="mt-3 text-sm text-white/70 leading-relaxed">
               Practise under realistic examination conditions and receive detailed 
-              examiner feedback showing exactly where you're ready — and where 
+              examiner feedback showing exactly where you&apos;re ready — and where
               you can still improve.
             </p>
 
