@@ -4,16 +4,17 @@
   --color-black: #172738;
   --color-slate-950: #172738;
   --color-background: #172738;
-  --color-surface: #1d3348;
-  --color-surface-hover: #254159;
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-surface: #1c3040;
+  --color-surface-hover: #304456;
+  --color-border-subtle: #304456;
+  --color-border-strong: #304456;
 
-  --color-brand-50: #ecfdf6;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
+  /* WriteXrayReports brand palette: keep all primary UI accents on one token. */
+  --color-brand-50: #2eb5a1;
+  --color-brand-300: #2eb5a1;
+  --color-brand-400: #2eb5a1;
+  --color-brand-500: #2eb5a1;
+  --color-brand-600: #2eb5a1;
 
   --font-sans: var(--font-montserrat);
   --font-mono: var(--font-montserrat);
@@ -29,7 +30,7 @@ body {
 /* Keep native scrolling unobtrusive while preserving a visible keyboard/trackpad cue. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(45, 212, 191, 0.45) transparent;
+  scrollbar-color: #304456 transparent;
 }
 
 *::-webkit-scrollbar {
@@ -49,7 +50,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(45, 212, 191, 0.62);
+  background-color: #2eb5a1;
 }
 
 .sidebar-scrollbar {
@@ -57,7 +58,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-brand-500);
+  background: #2eb5a1;
   color: #172738;
 }
 
@@ -389,3 +390,187 @@ body {
 @media (max-width:900px) { .profile-wrap { padding:20px 12px 35px; }.hero-note { min-width:240px; }.profile-hero { padding:8px 5px 20px; } }
 @media (max-width:600px) { .profile-hero h1 { font-size:30px; }.profile-tabs { padding:0; }.profile-tabs button { padding:12px 11px; font-size:10px; }.profile-card { padding:15px; }.saved-row { grid-template-columns:42px minmax(0,1fr) 16px; } }
 .report-viewer-header { position:relative; }.report-history-popover { position:absolute; right:14px; top:42px; z-index:5; width:270px; padding:13px; border:1px solid #0b7580; border-radius:8px; color:#c2d7db; background:#0b2b3f; box-shadow:0 12px 30px rgba(0,0,0,.35); font-size:10px; }.report-history-popover b { color:#13d9d4; font-size:11px; }.report-history-popover p { margin:6px 0 0; line-height:1.5; }.report-control-active { color:#052b34 !important; border-color:#0bd6d1 !important; background:#0bd6d1 !important; }.report-image-inverted img { filter:invert(1) grayscale(1) contrast(1.05); }.report-preset-bone img { filter:grayscale(1) contrast(1.35) brightness(1.12); }.report-preset-lung img { filter:grayscale(1) contrast(.9) brightness(1.2); }.report-grid-active::after { content:""; position:absolute; inset:40px 54px 32px; pointer-events:none; background-image:linear-gradient(rgba(17,218,211,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(17,218,211,.22) 1px,transparent 1px); background-size:40px 40px; }.report-suggestions button.selected { color:#052b34; border-color:#0bd6d1; background:#0bd6d1; }.report-actions { position:relative; }.report-action-status { position:absolute; right:18px; bottom:2px; color:#6de6de; font-size:9px; }
+
+/* Canonical product tokens. Page-specific reference styles above may keep their
+   spacing and typography, but authenticated surfaces resolve to this palette. */
+:root {
+  --wx-page: #172738;
+  --wx-surface: #1c3040;
+  --wx-outline: #304456;
+  --wx-accent: #2eb5a1;
+}
+
+body,
+.new-report-page,
+.profile-page,
+.kb-home,
+.kb-article-page,
+.kb-reading-page {
+  background: var(--wx-page);
+}
+
+.profile-card,
+.saved-sidebar,
+.saved-row,
+.kb-hero,
+.kb-reading-card,
+.new-report-card,
+.new-report-info-card,
+.new-report-case-meta,
+.new-report-actions,
+.toolkit-reference-page > div > section,
+.case-library-page section,
+.my-reports-page > header,
+.my-reports-page > section {
+  border-color: var(--wx-outline);
+  background: var(--wx-surface);
+}
+
+.new-report-page .new-report-card,
+.new-report-page .new-report-info-card,
+.new-report-page .new-report-case-meta,
+.new-report-page .new-report-actions,
+.new-report-page .coach-bubble,
+.new-report-page .coach-question,
+.new-report-page .glossary-mini > div,
+.new-report-page .new-report-finding textarea,
+.new-report-page .new-report-view-buttons button {
+  border-color: var(--wx-outline);
+  background: var(--wx-surface);
+}
+
+.new-report-page .new-report-image-wrap { border-color: var(--wx-outline); }
+.new-report-page .new-report-image-arrow,
+.new-report-page .new-report-view-buttons button.active,
+.new-report-page .new-report-submit,
+.new-report-page .guide-button,
+.new-report-page .coach-toggle.active { border-color: var(--wx-accent); background: var(--wx-accent); }
+.new-report-page .new-report-image-arrow,
+.new-report-page .new-report-view-buttons button.active,
+.new-report-page .new-report-submit { color: var(--wx-page); }
+.new-report-page .finding-a,
+.new-report-page .finding-b,
+.new-report-page .finding-c,
+.new-report-page .finding-s,
+.new-report-page .finding-i { background: var(--wx-accent); color: var(--wx-page); }
+.new-report-page .coach-section:hover,
+.new-report-page .coach-section.selected { border-color: var(--wx-accent); background: color-mix(in srgb, var(--wx-accent) 12%, var(--wx-surface)); }
+
+.case-library-page > div:first-child,
+.case-library-page .grid > div.group,
+.toolkit-reference-page > div > section:first-child,
+.toolkit-reference-page > div > section:nth-child(2) {
+  border-color: var(--wx-outline);
+  background: var(--wx-surface);
+}
+
+.case-library-page .grid > div.group:hover,
+.case-library-page button:focus-visible,
+.case-library-page a:focus-visible,
+.case-library-page select:focus-visible,
+.case-library-page input:focus-visible,
+.new-report-page :is(input, textarea, button, a):focus-visible {
+  outline-color: var(--wx-accent);
+  border-color: var(--wx-accent);
+}
+
+.profile-page .profile-card,
+.profile-page .saved-sidebar,
+.profile-page .saved-row { background: var(--wx-surface); border-color: var(--wx-outline); }
+.profile-page .cyan-button,
+.profile-page .toggle.is-on,
+.profile-page .profile-tabs button.active { background: var(--wx-accent); border-color: var(--wx-accent); }
+
+/* The same token also covers legacy utility names used by older screens. */
+.report-control-active,
+.report-suggestions button.selected { color: var(--wx-page) !important; border-color: var(--wx-accent) !important; background: var(--wx-accent) !important; }
+
+/* Legacy Tailwind accent names are kept for component compatibility, but no
+   blue/teal/purple accent is allowed to escape the product token. */
+[class*="bg-blue-"],
+[class*="bg-sky-"],
+[class*="bg-cyan-"],
+[class*="bg-teal-"],
+[class*="bg-emerald-"],
+[class*="bg-indigo-"],
+[class*="bg-purple-"],
+[class*="bg-violet-"] { background-color: color-mix(in srgb, var(--wx-accent) 12%, transparent) !important; }
+[class*="text-blue-"],
+[class*="text-sky-"],
+[class*="text-cyan-"],
+[class*="text-teal-"],
+[class*="text-emerald-"],
+[class*="text-indigo-"],
+[class*="text-purple-"],
+[class*="text-violet-"] { color: var(--wx-accent) !important; }
+[class*="border-blue-"],
+[class*="border-sky-"],
+[class*="border-cyan-"],
+[class*="border-teal-"],
+[class*="border-emerald-"],
+[class*="border-indigo-"],
+[class*="border-purple-"],
+[class*="border-violet-"] { border-color: color-mix(in srgb, var(--wx-accent) 55%, transparent) !important; }
+
+/* Normalize the dark literal surfaces used by the first dashboard pass. */
+[class*="bg-[#0d1316]"],
+[class*="bg-[#090d0f]"],
+[class*="bg-[#0b1115]"],
+[class*="bg-[#0b1114]"],
+[class*="bg-[#0a0f12]"],
+[class*="bg-[#080e12]"],
+[class*="bg-[#07131a]"],
+[class*="bg-[#081116]"],
+[class*="bg-[#062a3c]"],
+[class*="bg-[#071923]"],
+[class*="bg-[#081b25]"],
+[class*="bg-[#0a2430]"],
+[class*="bg-[#0a2530]"],
+[class*="bg-[#0a1014]"] { background-color: var(--wx-surface) !important; }
+
+/* Filled actions use the exact brand accent. Text-only controls remain
+   transparent so navigation, close, and disclosure buttons keep their role. */
+button[class*="bg-brand-"],
+button[class*="bg-teal-"],
+button[class*="bg-cyan-"],
+button[class*="bg-emerald-"],
+button[class*="bg-blue-"],
+button[class*="bg-purple-"],
+button[class*="bg-violet-"],
+a[class*="bg-brand-"],
+a[class*="bg-teal-"],
+a[class*="bg-cyan-"],
+a[class*="bg-emerald-"],
+a[class*="bg-blue-"],
+a[class*="bg-purple-"],
+a[class*="bg-violet-"],
+button[class*="from-brand-"],
+a[class*="from-brand-"] {
+  background: var(--wx-accent) !important;
+  border-color: var(--wx-accent) !important;
+  color: var(--wx-page) !important;
+}
+
+.cyan-button,
+.coach-mode-button,
+.guide-button,
+.new-report-submit,
+.report-preset,
+.report-submit,
+.glossary-search button,
+.upgrade button {
+  background: var(--wx-accent) !important;
+  border-color: var(--wx-accent) !important;
+  color: var(--wx-page) !important;
+}
+
+/* Pricing/member badges must stay readable as a single, unbroken label. */
+span[class*="bg-teal-300"][class*="tracking-wide"],
+div[class*="bg-brand-500"][class*="tracking-wider"] {
+  white-space: nowrap;
+  z-index: 10;
+}
+span[class*="bg-teal-300"][class*="tracking-wide"] {
+  background: var(--wx-accent) !important;
+  color: var(--wx-page) !important;
+}

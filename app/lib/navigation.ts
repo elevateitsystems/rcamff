@@ -63,7 +63,6 @@ export function getNavGroups(isAuthenticated: boolean, role: string = "student")
         { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
         { label: "Case Selection", href: "/cases", icon: GraduationCapIcon },
         { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
-        { label: "Report Writing Tool", href: "/report-writing-tool", icon: RocketIcon },
       ]
     : [
         { label: "Home", href: "/", icon: HouseIcon },
