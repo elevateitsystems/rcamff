@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 // Browser persistence for Phase 1. Every read/write goes through these helpers so the
-// storage backend can later be swapped for Supabase tables without touching the pages.
+// storage backend can later be swapped for a real backend without touching the pages.
 
 const CHANGE_EVENT = "wxr-store-change";
 const cache = new Map<string, { raw: string | null; value: unknown }>();

@@ -1,19 +1,44 @@
 "use client";
 
 import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Ban } from "lucide-react";
 import type { SessionUser } from "@/lib/session";
-import { logout } from "@/lib/actions/auth";
+import { signOutState } from "./RouteGuards";
+import { logout, useAuthState, type AuthState } from "@/lib/auth/store";
 import { findUser, registerActivity, useUsers } from "@/lib/store/users";
 
-const SessionContext = createContext<SessionUser | null>(null);
+const AuthContext = createContext<AuthState>({ user: null, ready: false });
 
-export function SessionProvider({ user, children }: { user: SessionUser | null; children: ReactNode }) {
+/** Provides the localStorage demo session to the whole app. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const state = useAuthState();
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
+
+/** Signs out and returns to the home page. */
+export function useLogout() {
+  const router = useRouter();
+  return () => {
+    signOutState.active = true;
+    router.replace("/");
+    logout();
+    window.setTimeout(() => { signOutState.active = false; }, 3000);
+  };
+}
+
+/** Records activity for the member registry and blocks suspended accounts. */
+export function SessionGate({ user, children }: { user: SessionUser; children: ReactNode }) {
   const users = useUsers();
-  const suspended = !!user && findUser(users, user.id, user.email)?.status === "suspended";
+  const signOut = useLogout();
+  const suspended = findUser(users, user.id, user.email)?.status === "suspended";
 
   useEffect(() => {
-    if (user) registerActivity({ id: user.id, name: user.name, email: user.email, role: user.role, plan: user.plan });
+    registerActivity({ id: user.id, name: user.name, email: user.email, role: user.role, plan: user.plan });
   }, [user]);
 
   if (suspended) {
@@ -25,24 +50,23 @@ export function SessionProvider({ user, children }: { user: SessionUser | null; 
           <p className="mt-2 text-sm leading-6 text-white/60">Access to WriteXrayReports has been paused for this account. Please contact support if you think this is a mistake.</p>
           <div className="mt-6 flex justify-center gap-3">
             <a href="mailto:help@writexrayreports.com" className="rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background">Contact support</a>
-            <form action={logout}><button type="submit" className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold">Log out</button></form>
+            <button type="button" onClick={signOut} className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold">Log out</button>
           </div>
         </div>
       </div>
     );
   }
-
-  return <SessionContext.Provider value={user}>{children}</SessionContext.Provider>;
+  return <>{children}</>;
 }
 
 /** The signed-in user for client components inside the app shell. */
 export function useSessionUser() {
-  const user = useContext(SessionContext);
+  const { user } = useAuth();
   if (!user) throw new Error("useSessionUser must be used inside a signed-in layout.");
   return user;
 }
 
-/** The signed-in user, or null on public pages (e.g. learning resources viewed while signed out). */
+/** The signed-in user, or null on public pages or while signed out. */
 export function useOptionalSessionUser() {
-  return useContext(SessionContext);
+  return useAuth().user;
 }

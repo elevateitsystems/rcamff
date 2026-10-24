@@ -1,12 +1,9 @@
-import { redirect } from "next/navigation";
+"use client";
+
 import { AppShell } from "@/app/components/AppShell";
-import { getCurrentUser } from "@/lib/session";
+import { RequireAuth } from "@/app/components/RouteGuards";
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  // New members finish onboarding and choose their access before entering the platform.
-  if (!user.onboarded) redirect("/onboarding");
-
-  return <AppShell user={user}>{children}</AppShell>;
+// Every dashboard route needs a (demo) session; each member goes straight to their dashboard.
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return <RequireAuth>{(user) => <AppShell user={user}>{children}</AppShell>}</RequireAuth>;
 }
