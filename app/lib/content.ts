@@ -1,103 +1,3 @@
-import type { ComponentType } from "react";
-import {
-  BarChartIcon,
-  BrainIcon,
-  FacebookSocialIcon,
-  FileTextIcon,
-  GraduationCapIcon,
-  type IconProps,
-  InstagramSocialIcon,
-  XSocialIcon,
-  YoutubeSocialIcon,
-} from "../components/icons";
-
-export interface FeatureCardData {
-  title: string;
-  description: string;
-  href: string;
-  icon: ComponentType<IconProps>;
-}
-
-export const featureCards: FeatureCardData[] = [
-  {
-    title: "Write Reports",
-    description:
-      "Structured reporting tools help you write clear, accurate and professional reports every time.",
-    href: "#",
-    icon: FileTextIcon,
-  },
-  {
-    title: "AI Feedback",
-    description:
-      "Receive instant, detailed feedback aligned with university marking rubrics and reporting standards.",
-    href: "#",
-    icon: BrainIcon,
-  },
-  {
-    title: "Track Progress",
-    description:
-      "Monitor your improvement over time and focus on the areas that will improve your results.",
-    href: "#",
-    icon: BarChartIcon,
-  },
-  {
-    title: "Learn Faster",
-    description:
-      "Access exemplar reports, key learning points and radiographic anatomy resources.",
-    href: "#",
-    icon: GraduationCapIcon,
-  },
-];
-
-export interface RecentReportData {
-  image: string;
-  caseTitle: string;
-  caseSubtitle: string;
-  examination: string;
-  score: number;
-  date: string;
-  href: string;
-}
-
-export const recentReports: RecentReportData[] = [
-  {
-    image: "/assets/xray_black.png",
-    caseTitle: "Chest – Case 12",
-    caseSubtitle: "Shortness of breath",
-    examination: "Chest X-ray",
-    score: 72,
-    date: "10 May 2025",
-    href: "/report-writing-tool",
-  },
-  {
-    image: "/assets/xray_black.png",
-    caseTitle: "Cervical – Case 7",
-    caseSubtitle: "Neck pain",
-    examination: "Cervical Spine",
-    score: 85,
-    date: "9 May 2025",
-    href: "/report-writing-tool",
-  },
-  {
-    image: "/assets/xray_black.png",
-    caseTitle: "Lumbar – Case 3",
-    caseSubtitle: "Lower back pain",
-    examination: "Lumbar Spine",
-    score: 68,
-    date: "8 May 2025",
-    href: "/report-writing-tool",
-  },
-  {
-    image: "/assets/xray_black.png",
-    caseTitle: "Chest – Case 5",
-    caseSubtitle: "Cough",
-    examination: "Chest X-ray",
-    score: 90,
-    date: "7 May 2025",
-    href: "/report-writing-tool",
-  },
-];
-
 export type FaqItemData = {
   question: string;
   answer: string;
@@ -178,7 +78,7 @@ export const faqItems: FaqItemData[] = [
   {
     question: "What happens after I've completed my two free reports?",
     answer:
-      "Your reports and educational progress remain saved to your account. If you want to continue practising, you can choose the Premium access period that best matches your studies: Semester Pass — $59 / 120 days, Premium Monthly — $19 / month, or Professional Annual — $149 / year. You don't lose the work you've already completed.",
+      "Your reports and educational progress remain saved to your account. If you want to continue practising, you can choose the access period that best matches your studies: Semester Pass — $99 / 120 days, or Professional Annual — $149 / year. You don't lose the work you've already completed.",
     category: "Trying WriteXrayReports",
   },
 
@@ -190,21 +90,15 @@ export const faqItems: FaqItemData[] = [
     category: "Premium Membership",
   },
   {
-    question: "What's the difference between Semester, Monthly and Annual?",
+    question: "What's the difference between the Semester Pass and Professional Annual?",
     answer:
-      "The core Premium educational experience is the same — you're primarily choosing how long you want access. Semester Pass — $59 / 120 days is best suited to students who want Premium access across a university semester, placement block or examination-preparation period. Premium Monthly — $19 / month is best suited to students who want maximum flexibility or a shorter period of intensive practice; cancel whenever you choose. Professional Annual — $149 / year is best suited to students who want to develop their reporting throughout the year, provides the strongest long-term value and includes additional Annual subscriber benefits. $149/year works out to approximately $12.42 per month. Professional Annual can also be purchased using 4 × $37.25 interest-free payments with Afterpay, subject to eligibility.",
+      "The core educational experience is the same — you're primarily choosing how long you want access. Semester Pass — $99 / 120 days (3 Examiner Attempts) is best suited to students who want access across a university semester, placement block or examination-preparation period. Professional Annual — $149 / year (5 Examiner Attempts) is best suited to students who want to develop their reporting throughout the year and provides the strongest long-term value. $149/year works out to approximately $12.42 per month. Professional Annual can also be purchased using 4 × $37.25 interest-free payments with Afterpay, subject to eligibility.",
     category: "Premium Membership",
   },
   {
     question: "How does the Semester Pass work?",
     answer:
-      "The Semester Pass is a one-time $59 payment providing 120 consecutive days of Premium access from the date of purchase. There is no recurring Semester Pass charge. When the 120 days end, your Premium access ends unless you choose another plan. Your educational history remains saved.",
-    category: "Premium Membership",
-  },
-  {
-    question: "Can I cancel Premium Monthly?",
-    answer:
-      "Yes. Premium Monthly can be cancelled at any time. You'll continue to have Premium access until the end of the period you've already paid for.",
+      "The Semester Pass is a one-time $99 payment providing 120 consecutive days of Premium access from the date of purchase. There is no recurring Semester Pass charge. When the 120 days end, your Premium access ends unless you choose another plan. Your educational history remains saved.",
     category: "Premium Membership",
   },
   {
@@ -319,17 +213,4 @@ export const faqItems: FaqItemData[] = [
       "Need help choosing a plan, accessing your account or understanding how WriteXrayReports works? Email support@writexrayreports.com — we're happy to help.",
     category: "Cases & Platform",
   },
-];
-
-export interface SocialLinkData {
-  label: string;
-  href: string;
-  icon: ComponentType<IconProps>;
-}
-
-export const socialLinks: SocialLinkData[] = [
-  { label: "X", href: "https://x.com", icon: XSocialIcon },
-  { label: "YouTube", href: "https://youtube.com", icon: YoutubeSocialIcon },
-  { label: "Facebook", href: "https://facebook.com", icon: FacebookSocialIcon },
-  { label: "Instagram", href: "https://instagram.com", icon: InstagramSocialIcon },
 ];

@@ -1,92 +1,67 @@
-import { demoCases } from "@/lib/demo-data";
-import { EyeIcon, RocketIcon } from "@/app/components/icons";
-import Link from "next/link";
+"use client";
 
-export default function AdminCasesManagerPage() {
+import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin/AdminCollectionManager";
+import { bodyRegions, difficulties } from "@/lib/demo-data";
+import { reportDomains } from "@/lib/feedback/engine";
+
+const fields: FieldConfig[] = [
+  { key: "title", label: "Case title (do not reveal the diagnosis)", type: "text", required: true },
+  { key: "subtitle", label: "Presenting complaint (short)", type: "text", required: true },
+  { key: "code", label: "Case ID", type: "text", required: true, help: "e.g. WXR-ELB-009" },
+  { key: "region", label: "Body region", type: "select", options: bodyRegions },
+  { key: "difficulty", label: "Difficulty", type: "select", options: difficulties },
+  { key: "caseType", label: "Case type", type: "select", options: ["series", "single"] },
+  { key: "access", label: "Access", type: "select", options: ["free", "premium"], help: "Free cases are available on Free Access." },
+  { key: "examination", label: "Examination", type: "text" },
+  { key: "pathology", label: "Pathology (hidden from students until feedback)", type: "text" },
+  { key: "averageCompletionMinutes", label: "Estimated minutes", type: "number" },
+  { key: "examMinutes", label: "Examiner timer (minutes)", type: "number" },
+  { key: "presentingQuestion", label: "Presenting question", type: "textarea", required: true },
+  { key: "reportingTask", label: "Reporting task", type: "textarea" },
+  { key: "learningObjectives", label: "Learning objectives", type: "list" },
+  { key: "patient.clinicalHistory", label: "Clinical history", type: "textarea", required: true, wide: true },
+  { key: "patient.indication", label: "Referral indication", type: "text" },
+  ...reportDomains.map<FieldConfig>((domain) => ({ key: `goldStandard.sections.${domain.key}`, label: `Gold Standard — ${domain.title}`, type: "textarea", required: domain.key === "impression" })),
+  ...reportDomains.flatMap<FieldConfig>((domain) => [
+    { key: `rubric.${domain.key}.maxPoints`, label: `Rubric — ${domain.title} points`, type: "number" },
+    { key: `rubric.${domain.key}.keyPoints`, label: `Rubric — ${domain.title} key points`, type: "list", help: "One expected finding per line." },
+  ]),
+  { key: "acceptedTerminology", label: "Accepted terminology", type: "list" },
+  { key: "whyItMatters.missedFinding", label: "Why it matters — commonly missed finding", type: "text" },
+  { key: "whyItMatters.clinicalImpact", label: "Why it matters — clinical impact", type: "textarea" },
+  { key: "whyItMatters.remediationTip", label: "Why it matters — tip", type: "textarea" },
+];
+
+const emptyDomains = Object.fromEntries(reportDomains.map((domain) => [domain.key, ""]));
+
+export default function AdminCasesPage() {
   return (
-    <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-400 bg-brand-500/10 px-3 py-1 rounded-full border border-brand-500/20">
-            Educator CMS &bull; Case Management
-          </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Case Content Library CMS
-          </h1>
-          <p className="mt-1 text-sm text-white/60">
-            Create, edit, and publish radiographic cases, Gold Standard reports, and marking rubrics for students.
-          </p>
-        </div>
-        <Link
-          href="/admin/cases/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-brand-300 transition-colors shadow"
-        >
-          <RocketIcon className="h-4 w-4" />
-          Create New Case
-        </Link>
-      </div>
-
-      <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-white">
-            <thead>
-              <tr className="border-b border-white/10 text-white/50 uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4">Case Title & Region</th>
-                <th className="py-3 px-4">Modality</th>
-                <th className="py-3 px-4">Difficulty</th>
-                <th className="py-3 px-4">Target Professions</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {demoCases.map((c) => (
-                <tr key={c.id} className="hover:bg-white/5 transition-colors">
-                  <td className="py-4 px-4 font-bold text-white">
-                    {c.title}
-                    <span className="block text-[11px] font-normal text-brand-400">
-                      {c.subtitle}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4">
-                    <span className="text-[10px] font-bold text-slate-950 bg-brand-400 px-2 py-0.5 rounded">
-                      {c.modality}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4">
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded border border-emerald-400/20">
-                      {c.difficulty}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4">
-                    <div className="flex flex-wrap gap-1">
-                      {c.targetProfessions.map((p) => (
-                        <span key={p} className="text-[9px] font-medium text-white/60 bg-white/5 px-1.5 py-0.5 rounded">
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 text-right space-x-2">
-                    <Link
-                      href={`/workspace/${c.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-hover text-white font-semibold border border-white/10 hover:bg-white/10"
-                    >
-                      <EyeIcon className="h-3.5 w-3.5" />
-                      Preview
-                    </Link>
-                    <Link
-                      href="/admin/cases/new"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-500/10 text-brand-300 font-semibold border border-brand-500/20 hover:bg-brand-500/20"
-                    >
-                      Edit Case
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </main>
+    <AdminCollectionManager
+      collection="cases"
+      title="Case Management"
+      description="Create and edit reporting cases, Gold Standard reports and marking rubrics. Rubric points across the six sections should total 100."
+      itemLabel="Case"
+      idField="id"
+      titleField="title"
+      fields={fields}
+      previewHref={(item) => `/cases/${item.id}`}
+      searchText={(item) => `${item.title} ${item.code} ${item.subtitle} ${item.region} ${item.pathology}`}
+      columns={[
+        { header: "Case", cell: (item) => <><p className="font-semibold">{String(item.title)}</p><p className="text-[11px] text-brand-300">{String(item.code)} · {String(item.subtitle)}</p></> },
+        { header: "Region", cell: (item) => <span className="text-xs text-white/70">{String(item.region)}</span> },
+        { header: "Difficulty", cell: (item) => <span className="text-xs text-white/70">{String(item.difficulty)}</span> },
+        { header: "Access", cell: (item) => <span className="text-xs capitalize text-white/70">{String(item.access)}</span> },
+      ]}
+      createItem={() => ({
+        code: "WXR-NEW-001", title: "", subtitle: "", modality: "X-Ray", region: "Elbow", examination: "", pathology: "", difficulty: "Beginner",
+        caseType: "series", views: [{ label: "AP" }, { label: "Lateral" }], access: "premium", modes: ["coach", "exam"], examMinutes: 12,
+        averageCompletionMinutes: 10, targetProfessions: ["Radiography"], presentingQuestion: "", reportingTask: "", learningObjectives: [],
+        patient: { age: 40, gender: "Female", clinicalHistory: "", indication: "", referrer: "" },
+        goldStandard: { sections: emptyDomains, author: "WriteXrayReports reference report" },
+        rubric: Object.fromEntries(reportDomains.map((domain) => [domain.key, { maxPoints: domain.key === "bones" ? 25 : domain.key === "impression" ? 20 : domain.key === "adequacy" ? 10 : 15, keyPoints: [] }])),
+        acceptedTerminology: [], coachHints: Object.fromEntries(reportDomains.map((domain) => [domain.key, []])), relatedArticles: [],
+        whyItMatters: { missedFinding: "", clinicalImpact: "", remediationTip: "" },
+      })}
+    />
   );
 }

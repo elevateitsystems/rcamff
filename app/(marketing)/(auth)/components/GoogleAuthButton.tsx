@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { continueWithGoogleDemo } from "@/lib/actions/auth";
 
 function GoogleLogo() {
   return (
@@ -16,9 +17,11 @@ function GoogleLogo() {
 
 export function GoogleAuthButton({
   next = "/dashboard",
+  intent = "signin",
   variant = "default",
 }: {
   next?: string;
+  intent?: "signin" | "signup";
   variant?: "default" | "auth-panel";
 }) {
   const [error, setError] = useState("");
@@ -29,7 +32,8 @@ export function GoogleAuthButton({
     setError("");
 
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      window.location.assign(next);
+      // Demo mode: start a demo session instead of the Google OAuth round trip.
+      await continueWithGoogleDemo(intent);
       return;
     }
 

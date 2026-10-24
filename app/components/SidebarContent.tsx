@@ -1,42 +1,45 @@
 "use client";
 
-import type { ReactNode } from "react";
-import Image from "next/image";
-import { Bell, ChevronRight } from "lucide-react";
+import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
+import { ChevronRight, Coins } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { NavList } from "./NavList";
 import { Button } from "./Button";
-import { SidebarPromoCard } from "./SidebarPromoCard";
-import {
-  FileTextIcon,
-  LogoutIcon,
-  MoreHorizontalIcon,
-  SearchIcon,
-} from "./icons";
+import { FileTextIcon, LogoutIcon, SearchIcon } from "./icons";
 import { startReportingHref } from "../lib/navigation";
 import { logout } from "@/lib/actions/auth";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { SessionUser } from "@/lib/session";
+import { useEntitlements } from "@/lib/store/account";
+import { useHydrated } from "@/lib/store/local";
 
 interface SidebarContentProps {
-  isAuthenticated: boolean;
-  userName?: string;
-  userEmail?: string;
+  user: SessionUser;
   onNavigate?: () => void;
   headerExtra?: ReactNode;
-  showProfile?: boolean;
 }
 
-export function SidebarContent({
-  isAuthenticated,
-  userName,
-  userEmail,
-  onNavigate,
-  headerExtra,
-  showProfile = true,
-}: SidebarContentProps) {
+export function initials(name: string) {
+  return name.replace(/^Dr\.?\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "S";
+}
+
+function AccessSummary({ user, onNavigate }: { user: SessionUser; onNavigate?: () => void }) {
+  const entitlements = useEntitlements(user);
+  const hydrated = useHydrated();
+  return (
+    <Link href="/profile?tab=billing" onClick={onNavigate} className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-surface/80 px-3 py-2.5 transition hover:border-brand-400/50">
+      <span className="min-w-0">
+        <span className="block truncate text-[11px] font-bold text-white">{entitlements.plan.name}{entitlements.daysLeft !== null && ` · ${entitlements.daysLeft} days left`}</span>
+        <span className="mt-0.5 flex items-center gap-1 text-[10px] text-white/55"><Coins className="h-3 w-3 text-[#cfa6ff]" />{hydrated ? entitlements.examiner.remaining : "–"} Examiner attempt{entitlements.examiner.remaining === 1 ? "" : "s"}</span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-white/35" />
+    </Link>
+  );
+}
+
+export function SidebarContent({ user, onNavigate, headerExtra }: SidebarContentProps) {
   const router = useRouter();
-  const isDemoAdmin = userEmail?.includes("admin") || userName?.includes("Marcus");
 
   return (
     <div className="flex h-full flex-col">
@@ -45,7 +48,7 @@ export function SidebarContent({
         {headerExtra}
       </div>
 
-      <form className="relative mt-6 block" onSubmit={(event) => {
+      <form className="relative mt-6 block" role="search" onSubmit={(event) => {
         event.preventDefault();
         const query = new FormData(event.currentTarget).get("sidebar-search");
         router.push(`/cases?search=${encodeURIComponent(String(query ?? "").trim())}`);
@@ -55,104 +58,51 @@ export function SidebarContent({
         <input
           type="search"
           name="sidebar-search"
+          aria-label="Search cases"
           placeholder="Search cases, anatomy, pathologies..."
-          className="w-full rounded-xl border border-white/10 bg-surface/80 py-2.5 pl-9 pr-14 text-xs text-white placeholder-white/40 outline-none transition-colors focus:border-brand-500/50 focus:bg-surface"
+          className="w-full rounded-xl border border-white/10 bg-surface/80 py-2.5 pl-9 pr-3 text-xs text-white placeholder-white/40 outline-none transition-colors focus:border-brand-500/50 focus:bg-surface"
         />
       </form>
 
-      <Button
-        href={startReportingHref}
-        rounded="xl"
-        fullWidth
-        icon={<FileTextIcon className="h-4 w-4" />}
-        className="mt-3"
-      >
+      <Button href={startReportingHref} rounded="xl" fullWidth icon={<FileTextIcon className="h-4 w-4" />} className="mt-3">
         Start Report
       </Button>
+      <AccessSummary user={user} onNavigate={onNavigate} />
 
       <div className="mt-6 border-t border-white/10 pt-5">
-        <NavList isAuthenticated={isAuthenticated} onNavigate={onNavigate} />
+        <Suspense fallback={null}>
+          <NavList role={user.role} onNavigate={onNavigate} />
+        </Suspense>
       </div>
 
       <div className="mt-auto flex flex-col gap-3 pt-6">
-        <SidebarPromoCard />
-
-        {showProfile && isAuthenticated && userName ? (
-          <div>
-            <div className="flex items-center justify-between px-1 mb-1.5">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-white/40">
-                Logged In Profile
-              </h3>
-              <span className="text-[10px] font-semibold text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded border border-brand-500/20">
-                {isDemoAdmin ? "Educator / Admin" : "Student"}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between px-1">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-white/40">Logged In Profile</h3>
+            <span className="rounded border border-brand-500/20 bg-brand-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand-400">
+              {user.role === "admin" ? "Educator / Admin" : "Student"}
+            </span>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-surface/90">
+            <Link href="/profile" onClick={onNavigate} className="flex items-center gap-3 p-3 transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500 text-xs font-bold text-background">{initials(user.name)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-bold text-white">{user.name}</span>
+                <span className="block truncate text-[10px] text-white/45">View profile</span>
               </span>
-            </div>
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-surface/90">
-              <div className="flex items-center gap-3 p-3">
-                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/15 bg-background">
-                  <Image src="/assets/tqKwb.jpg" alt="" fill sizes="40px" className="object-cover object-[center_18%]" />
-                </span>
-                <Link href="/profile" onClick={onNavigate} className="min-w-0 flex-1 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-400/50">
-                  <p className="truncate text-xs font-bold text-white">{userName}</p>
-                  <p className="truncate text-[10px] text-white/45">View profile</p>
-                </Link>
-                <ChevronRight className="h-4 w-4 text-white/35" />
-              </div>
-
-              <details className="group border-t border-white/[0.07]">
-                <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3 py-2.5 text-xs text-white/65 transition hover:bg-white/5 hover:text-white [&::-webkit-details-marker]:hidden">
-                  <span className="relative">
-                    <Bell className="h-4 w-4 text-brand-400" />
-                    <span className="absolute -right-1.5 -top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-brand-500 px-0.5 text-[7px] font-black text-slate-950">3</span>
-                  </span>
-                  <span className="flex-1 font-medium">Notifications</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-white/35 transition group-open:rotate-90" />
-                </summary>
-                <div className="space-y-1 border-t border-white/[0.06] bg-background/40 p-2">
-                  {["Your latest report is marked", "Daily practice goal completed", "New chest case available"].map((message) => (
-                    <p key={message} className="rounded-md px-2 py-1.5 text-[9px] leading-4 text-white/55 hover:bg-white/5">{message}</p>
-                  ))}
-                </div>
-              </details>
-
-              <form action={logout} className="border-t border-white/[0.07]">
-                <button type="submit" className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs text-white/55 transition hover:bg-red-500/10 hover:text-red-400">
-                  <LogoutIcon className="h-4 w-4" /> Log out
-                </button>
-              </form>
-            </div>
+              <ChevronRight className="h-4 w-4 text-white/35" />
+            </Link>
+            <form action={logout} className="border-t border-white/[0.07]">
+              <button type="submit" className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs text-white/55 transition hover:bg-red-500/10 hover:text-red-400">
+                <LogoutIcon className="h-4 w-4" /> Log out
+              </button>
+            </form>
           </div>
-        ) : showProfile ? (
-          <div className="rounded-xl border border-brand-500/20 bg-brand-500/5 p-3">
-            <p className="text-xs font-medium text-white mb-2">
-              Ready to practice report writing?
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                href="/login"
-                className="flex items-center justify-center gap-1 rounded-lg bg-surface py-2 text-center text-xs font-semibold text-white border border-white/10 hover:bg-surface-hover"
-              >
-                Login
-              </Link>
-              <Link
-                href="/signup"
-                className="flex items-center justify-center gap-1 rounded-lg bg-brand-500 py-2 text-center text-xs font-bold text-slate-950 hover:bg-brand-400 shadow"
-              >
-                Demo Sign In
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        </div>
 
-        <div className="flex items-center justify-between text-white/35 text-[11px] pt-1 border-t border-white/5">
-          <p className="leading-tight">© 2026 WriteXrayReports. All rights reserved.</p>
-          <Link
-            href="/legal"
-            aria-label="Legal information"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/40 hover:bg-surface hover:text-white"
-          >
-            <MoreHorizontalIcon className="h-4 w-4" />
-          </Link>
+        <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2 text-[11px] text-white/35">
+          <p className="leading-tight">© 2026 WriteXrayReports.</p>
+          <Link href="/support" onClick={onNavigate} className="shrink-0 font-semibold text-white/45 hover:text-white">Help & Support</Link>
         </div>
       </div>
     </div>

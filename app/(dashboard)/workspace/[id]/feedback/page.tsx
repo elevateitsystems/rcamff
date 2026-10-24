@@ -1,49 +1,208 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { use, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Download, Sparkles, Target, ThumbsDown, ThumbsUp } from "lucide-react";
-import { demoCases, type CaseItem } from "@/lib/demo-data";
+import { use, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, ChevronDown, ClipboardList, FileCheck2, FilePlus2, FlaskConical, Lightbulb, Lock, Printer, Sparkles, Target, X } from "lucide-react";
+import { caseTypeLabel } from "@/lib/demo-data";
+import { caseLocked } from "@/lib/entitlements";
+import { reportDomains, type DomainResult } from "@/lib/feedback/engine";
+import { formatDateTime, recommendNextCase } from "@/lib/progress";
+import { useEntitlements } from "@/lib/store/account";
+import { usePublished, usePublishedCase } from "@/lib/store/content";
+import { useHydrated } from "@/lib/store/local";
+import { useReport, useReports, type ReportRecord } from "@/lib/store/reports";
+import { useSessionUser } from "@/app/components/SessionProvider";
+import { Chip, EmptyState, Panel, ScoreRing, buttonStyles } from "@/app/components/ui/Primitives";
 
-const feedbackRows = [
-  { title: "Alignment", score: "9 / 10", grade: "Great", copy: "Well described. Consider mentioning tracheal position and mediastinal alignment.", icon: "⌖" },
-  { title: "Adequacy", score: "10 / 10", grade: "Excellent", copy: "Excellent. All key areas covered.", icon: "▥" },
-  { title: "Bones", score: "9 / 10", grade: "Very Good", copy: "Good identification of the visible bones. Minor detail suggested.", icon: "♙" },
-  { title: "Soft Tissues", score: "8 / 10", grade: "Good", copy: "Well done. Clear description of the visible soft tissues.", icon: "♧" },
-  { title: "Clinical Impression", score: "9 / 10", grade: "Great", copy: "Clear and appropriate. Well supported by your findings.", icon: "♙" },
-];
+const tabs = [
+  { id: "feedback", label: "AI Feedback" },
+  { id: "marking", label: "Marking Breakdown" },
+  { id: "model", label: "Model / Gold Standard" },
+  { id: "report", label: "Your Report" },
+] as const;
+type TabId = (typeof tabs)[number]["id"];
 
-function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-lg border border-white/10 bg-[#0a0f12] ${className}`}>{children}</section>;
+const barTone = (percent: number) => (percent >= 70 ? "bg-brand-400" : percent >= 50 ? "bg-amber-400" : "bg-red-400");
+const ratingTone = (domain: DomainResult) => (domain.percent >= 70 ? "brand" : domain.rating === "Not addressed" ? "locked" : "warn") as "brand" | "locked" | "warn";
+
+function CriterionCard({ domain, open, onToggle, articleTitle }: { domain: DomainResult; open: boolean; onToggle: () => void; articleTitle?: string }) {
+  const meta = reportDomains.find((item) => item.key === domain.key);
+  return (
+    <Panel className="overflow-hidden">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 p-4 text-left transition hover:bg-white/[0.02] sm:p-5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-400/30 bg-brand-400/10 text-sm font-bold text-brand-400">{meta?.letter}</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2"><span className="text-sm font-bold text-white">{domain.title}</span><Chip tone={ratingTone(domain)}>{domain.rating}</Chip></span>
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/[0.07]"><span className={`block h-full rounded-full ${barTone(domain.percent)}`} style={{ width: `${domain.percent}%` }} /></span>
+        </span>
+        <span className="shrink-0 text-right"><span className="block text-base font-bold text-white">{domain.score}<span className="text-xs text-white/50"> / {domain.max}</span></span></span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-white/50 transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="grid gap-4 border-t border-border-subtle p-4 text-xs leading-5 sm:p-5 md:grid-cols-2">
+          <p className="md:col-span-2 text-white/75">{domain.comment}</p>
+          <div>
+            <h4 className="flex items-center gap-1.5 font-bold text-brand-300"><Check className="h-4 w-4" /> What you did well</h4>
+            {domain.didWell.length ? <ul className="mt-2 space-y-1.5 text-white/75">{domain.didWell.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-400" />{item}</li>)}</ul> : <p className="mt-2 text-white/50">Nothing credited in this section yet.</p>}
+          </div>
+          <div>
+            <h4 className="flex items-center gap-1.5 font-bold text-amber-300"><Target className="h-4 w-4" /> Missing findings or weaknesses</h4>
+            {domain.improve.length ? <ul className="mt-2 space-y-1.5 text-white/75">{domain.improve.map((item) => <li key={item} className="flex gap-2"><X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />{item}</li>)}</ul> : <p className="mt-2 text-white/50">No gaps identified in this section.</p>}
+          </div>
+          <div className="rounded-lg border border-border-subtle bg-background p-3"><h4 className="flex items-center gap-1.5 font-bold text-white"><Lightbulb className="h-4 w-4 text-amber-300" /> Suggestion</h4><p className="mt-1 text-white/70">{domain.suggestion}</p></div>
+          <div className="rounded-lg border border-border-subtle bg-background p-3"><h4 className="flex items-center gap-1.5 font-bold text-white"><ArrowRight className="h-4 w-4 text-brand-400" /> Next step</h4><p className="mt-1 text-white/70">{domain.nextStep}</p>{articleTitle && <Link href={`/knowledge-base/${domain.article}`} className="mt-2 inline-flex items-center gap-1 font-semibold text-brand-400 hover:text-brand-300"><BookOpen className="h-3.5 w-3.5" /> Read: {articleTitle}</Link>}</div>
+        </div>
+      )}
+    </Panel>
+  );
 }
 
-function MiniChart() {
-  return <svg viewBox="0 0 240 105" className="mt-3 w-full" aria-label="Your score trend"><path d="M18 76L43 84L68 74L94 43L120 32L146 51L171 45L196 20L220 26L238 18" fill="none" stroke="#18d6cf" strokeWidth="2"/>{[25,50,75].map(y=><line key={y} x1="15" y1={y} x2="238" y2={y} stroke="rgba(255,255,255,.08)"/>)}{[[18,76],[43,84],[68,74],[94,43],[120,32],[146,51],[171,45],[196,20],[220,26],[238,18]].map(([x,y])=><circle key={x} cx={x} cy={y} r="2.5" fill="#18d6cf"/>)}</svg>;
+function SubmittedReport({ report }: { report: ReportRecord }) {
+  return (
+    <Panel className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold">Your submitted report</h2><Chip><Lock className="h-3 w-3" /> Read-only</Chip></div>
+      <p className="mt-1 text-xs text-white/55">Submitted {formatDateTime(report.submittedAt)}{report.timedOut ? " · submitted at the time limit" : ""}. Submitted reports can&apos;t be edited — start a new attempt to try again.</p>
+      {report.mode === "coach" ? (
+        <dl className="mt-5 space-y-4 text-sm leading-6">{reportDomains.map((domain) => <div key={domain.key} className="rounded-lg border border-border-subtle bg-background p-4"><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 whitespace-pre-wrap text-white/85">{report.sections?.[domain.key]?.trim() || <span className="italic text-white/40">Not completed</span>}</dd></div>)}</dl>
+      ) : (
+        <div className="mt-5 space-y-4 text-sm leading-6">
+          <div className="rounded-lg border border-border-subtle bg-background p-4"><p className="text-[11px] font-bold uppercase tracking-wider text-white/50">Report</p><p className="mt-1 whitespace-pre-wrap text-white/85">{report.text?.trim() || <span className="italic text-white/40">No report text submitted</span>}</p></div>
+          <div className="rounded-lg border border-border-subtle bg-background p-4"><p className="text-[11px] font-bold uppercase tracking-wider text-white/50">Clinical impression</p><p className="mt-1 whitespace-pre-wrap text-white/85">{report.impression?.trim() || <span className="italic text-white/40">No impression submitted</span>}</p></div>
+        </div>
+      )}
+    </Panel>
+  );
 }
 
-export default function FeedbackPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mode?: string }> }) {
+export default function FeedbackPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ report?: string; tab?: string; submitted?: string }> }) {
   const { id } = use(params);
   const query = use(searchParams);
-  const isCoach = query.mode === "coach";
-  const modeQuery = isCoach ? "?mode=coach" : "?mode=exam";
-  const caseData: CaseItem = demoCases.find(item=>item.id===id) ?? demoCases[0];
-  const [tab,setTab] = useState("AI Feedback");
-  const [helpful,setHelpful] = useState<"yes"|"no"|null>(null);
+  const user = useSessionUser();
+  const hydrated = useHydrated();
+  const caseData = usePublishedCase(id);
+  const report = useReport(user.id, query.report ?? null);
+  const reports = useReports(user.id);
+  const cases = usePublished("cases");
+  const articles = usePublished("articles");
+  const entitlements = useEntitlements(user);
+  const [tab, setTab] = useState<TabId>(tabs.some((item) => item.id === query.tab) ? (query.tab as TabId) : "feedback");
+  const [openDomains, setOpenDomains] = useState<string[]>([]);
 
-  return <main className={`workspace-page ${isCoach ? "workspace-coach" : "workspace-exam"} feedback-page min-h-screen bg-background px-4 py-7 text-white sm:px-6 lg:px-8`}><div className="mx-auto w-full max-w-[1480px]">
-    <Link href={`/workspace/${caseData.id}${modeQuery}`} className="inline-flex items-center gap-2 text-[11px] text-cyan-400"><ArrowLeft className="h-4 w-4"/> Back to Report</Link>
-    <header className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-center"><div><span className="text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-400">{isCoach ? "Coach Mode" : "Exam Mode"}</span><h1 className="mt-2 text-3xl font-semibold tracking-tight">AI Feedback</h1><p className="mt-2 text-xs text-white/60">Detailed feedback to help you improve your radiographic reporting.</p></div><div className="flex flex-wrap gap-3"><button type="button" onClick={() => window.print()} className="flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-xs"><Download className="h-4 w-4"/> Print / Save Feedback</button><Link href="/cases" className="flex items-center gap-3 rounded-md bg-gradient-to-r from-teal-600 to-cyan-500 px-6 py-3 text-xs font-semibold">Next Report <ArrowRight className="h-4 w-4"/></Link></div></header>
+  const nextCase = useMemo(() => recommendNextCase(cases, reports, { excludeId: id, canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, id, entitlements]);
+  const titleFor = (slug: string) => articles.find((article) => article.slug === slug)?.title;
+  const recommended = (report?.feedback.recommendedArticles ?? []).map((slug) => articles.find((article) => article.slug === slug)).filter((article): article is NonNullable<typeof article> => Boolean(article));
 
-    <Panel className="mt-6 grid items-center gap-6 p-6 md:grid-cols-[130px_1fr_150px_1fr]"><div className="relative h-32 overflow-hidden rounded-md bg-black"><Image src={caseData.imageUrl} alt={caseData.title} fill sizes="130px" className="object-cover grayscale"/></div><div><h2 className="text-base font-semibold">{caseData.title.split(":")[0]}</h2><p className="mt-3 text-xs text-white/60">{caseData.subtitle}</p><div className="mt-4 flex flex-wrap gap-2 text-[9px]"><span className="rounded bg-cyan-500/10 px-2 py-1 text-cyan-400">{caseData.modality}</span><span className="rounded bg-white/5 px-2 py-1 text-white/60">Difficulty: {caseData.difficulty}</span></div></div><div className="mx-auto grid h-28 w-28 place-items-center rounded-full bg-[conic-gradient(#48c774_0_92%,#172125_92%)] p-2"><div className="grid h-full w-full place-items-center rounded-full bg-[#0a0f12] text-3xl font-semibold">92%</div></div><div><h2 className="text-base font-semibold">Excellent work!</h2><p className="mt-4 text-[11px] leading-5 text-white/60">You have a strong, well-structured report with only a few areas to improve.</p></div></Panel>
+  if (!hydrated) return <div className="min-h-screen bg-background" aria-busy="true" />;
+  if (!report || !caseData || report.caseId !== caseData.id) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-20 text-white">
+        <EmptyState icon={FileCheck2} title="Feedback not found" description="Feedback appears after you submit a report for this case. Your submitted reports are listed in My Reports." action={<div className="flex flex-wrap justify-center gap-2">{caseData && <Link href={`/cases/${caseData.id}`} className={buttonStyles.primary}>Open this case</Link>}<Link href="/my-reports" className={buttonStyles.secondary}>My Reports</Link></div>} />
+      </main>
+    );
+  }
 
-    <div className="mt-5 flex overflow-x-auto border-b border-white/10">{["AI Feedback","Marking Breakdown","Model Answer","Your Report"].map(item=><button key={item} onClick={()=>setTab(item)} className={`shrink-0 border-b-2 px-5 py-3 text-xs ${tab===item?"border-cyan-400 text-cyan-400":"border-transparent text-white/60"}`}>{item}</button>)}</div>
+  const { feedback } = report;
+  const isCoach = report.mode === "coach";
+  const gold = caseData.goldStandard.sections;
+  const allOpen = openDomains.length === feedback.domains.length;
 
-    <div className="mt-5 grid items-start gap-4 lg:grid-cols-[1fr_300px]"><div className="space-y-3">
-      {tab === "AI Feedback" ? <>{feedbackRows.map(row=><Panel key={row.title} className="p-5"><div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-cyan-400/10 bg-cyan-400/5 text-xl text-cyan-400">{row.icon}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-4"><h3 className="font-semibold">{row.title}</h3><span className="text-sm text-cyan-400">{row.score}</span><span className="ml-auto rounded bg-emerald-500/10 px-3 py-1 text-[9px] text-emerald-400">{row.grade}</span><ChevronDown className="h-4 w-4 text-white/60"/></div><p className="mt-4 max-w-xl text-[11px] leading-5 text-white/65">{row.copy}</p></div></div></Panel>)}<Panel className="flex gap-4 p-5"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-purple-500/10 text-purple-300"><Sparkles className="h-6 w-6"/></span><div><h3 className="font-semibold">AI Suggestions</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-[11px] text-white/65"><li>Try to be more specific with alignment and anatomical positioning.</li><li>Excellent use of professional terminology.</li></ul></div></Panel></> : <Panel className="min-h-80 p-6"><h2 className="text-lg font-semibold">{tab}</h2><p className="mt-4 text-xs leading-6 text-white/65">{tab==="Model Answer"?caseData.goldStandard.findings:tab==="Your Report"?"Your submitted findings and clinical impression appear here.":"Your score is calculated against the university-aligned AABCS marking rubric."}</p>{tab==="Model Answer"&&<p className="mt-4 text-xs leading-6 text-white/65"><strong className="text-white">Impression:</strong> {caseData.goldStandard.impression}</p>}</Panel>}
-      <Panel className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold">Was this feedback helpful?</p><p className="mt-2 text-[11px] text-white/55">Your feedback helps us improve.</p></div><div className="flex gap-3"><button onClick={()=>setHelpful("yes")} className={`flex items-center gap-2 rounded-md border px-5 py-3 text-xs ${helpful==="yes"?"border-cyan-400 text-cyan-400":"border-white/15"}`}><ThumbsUp className="h-4 w-4"/> Yes</button><button onClick={()=>setHelpful("no")} className={`flex items-center gap-2 rounded-md border px-5 py-3 text-xs ${helpful==="no"?"border-cyan-400 text-cyan-400":"border-white/15"}`}><ThumbsDown className="h-4 w-4"/> No</button></div></Panel>
-    </div><aside className="space-y-3"><Panel className="overflow-hidden"><div className="p-5"><h2 className="text-sm font-semibold">Overall Score</h2><p className="mt-4 text-4xl font-semibold text-green-500">92%</p><p className="mt-3 text-[10px] leading-5 text-white/60">Well done! You’re above average for this case.</p><div className="mt-4 h-1.5 rounded-full bg-white/10"><div className="h-full w-[92%] rounded-full bg-gradient-to-r from-green-600 to-green-300"/></div></div><div className="border-t border-white/10 p-5"><h3 className="flex items-center gap-2 text-xs font-semibold"><Check className="h-5 w-5 text-lime-500"/> Strengths</h3><ul className="mt-4 space-y-3 text-[10px] text-white/65">{["Excellent report structure","Clear and logical flow","Good use of terminology","Appropriate clinical impression"].map(item=><li key={item} className="flex gap-2"><Check className="h-3.5 w-3.5 text-green-500"/>{item}</li>)}</ul></div><div className="border-t border-white/10 p-5"><h3 className="flex items-center gap-2 text-xs font-semibold"><Target className="h-5 w-5 text-orange-500"/> Areas to Improve</h3><ul className="mt-4 space-y-3 text-[10px] text-white/65">{["More detail on alignment","Expand on soft tissue findings","Include important negatives"].map(item=><li key={item} className="flex gap-2"><span className="text-orange-500">●</span>{item}</li>)}</ul></div></Panel><Panel className="p-5"><h2 className="text-xs font-semibold">Your Progress</h2><MiniChart/><p className="mt-2 text-[9px] text-green-500">↗ Your score trend is improving!</p></Panel><Panel className="p-5"><h2 className="text-xs font-semibold">Compared to Other Users</h2><p className="mt-3 text-[10px] text-white/55">You scored higher than</p><p className="mt-1 text-4xl font-semibold text-green-500">88%</p><p className="mt-2 text-[10px] text-white/55">of users on this case</p><div className="mt-4 flex -space-x-2">{Array.from({length:6}).map((_,index)=><span key={index} className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#0a0f12] bg-surface text-[8px]">{index+1}</span>)}</div></Panel></aside></div>
+  return (
+    <main className="feedback-page mx-auto w-full max-w-[1480px] px-3 py-5 text-white sm:px-5 lg:px-6">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs">
+        <Link href="/my-reports" className="inline-flex items-center gap-1.5 font-semibold text-brand-400 hover:text-brand-300"><ArrowLeft className="h-4 w-4" /> My Reports</Link>
+        <span className="text-white/30">/</span><span className="text-white/60">{caseData.code} feedback</span>
+      </nav>
 
-    <footer className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between"><Link href={`/workspace/${caseData.id}${modeQuery}`} className="flex items-center justify-center gap-2 rounded-md border border-white/10 px-6 py-3 text-xs"><ArrowLeft className="h-4 w-4"/> Back to Report</Link><Link href="/cases" className="flex items-center justify-center gap-3 rounded-md bg-gradient-to-r from-teal-600 to-cyan-500 px-8 py-3 text-xs font-semibold">Next Report <ArrowRight className="h-4 w-4"/></Link></footer>
-  </div></main>;
+      {query.submitted === "1" && <p role="status" className="mt-4 flex items-center gap-2 rounded-lg border border-brand-400/40 bg-brand-400/10 px-4 py-2.5 text-xs text-brand-100"><CheckCircle2 className="h-4 w-4 text-brand-300" /> Report submitted and marked. It is now saved, read-only, in My Reports.</p>}
+
+      <Panel className="mt-4 p-5 sm:p-6">
+        <div className="grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-1.5"><Chip tone="brand">{caseData.code}</Chip><Chip tone={isCoach ? "coach" : "exam"}>{isCoach ? "Coach Mode" : "Examiner Mode"}</Chip><Chip>{caseData.difficulty}</Chip><Chip>{caseTypeLabel(caseData)}</Chip>{report.sample && <Chip>Sample report</Chip>}</div>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{caseData.title}</h1>
+            <p className="mt-1 text-xs text-white/50">Submitted {formatDateTime(report.submittedAt)} · {feedback.wordCount} words</p>
+            <div className="mt-4 rounded-lg border border-border-subtle bg-background p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-white/50">{isCoach ? "Feedback summary" : "Examiner summary"}</p>
+              <p className="mt-1 text-sm leading-6 text-white/85">{feedback.summary}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-5 lg:flex-col lg:items-center">
+            <ScoreRing score={feedback.score} size={128} label={feedback.grade} />
+            <div className="lg:text-center"><p className="text-sm font-bold">{feedback.gradeLabel}</p><p className="text-[11px] text-white/50">Overall score · sum of six sections</p></div>
+          </div>
+        </div>
+        <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-sky-100/75"><FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" />Demo assessment: marked by deterministic rule-based demo scoring against the case rubric. No AI model assessed this report in Phase 1.</p>
+      </Panel>
+
+      <div className="mt-5 flex overflow-x-auto border-b border-border-subtle" role="tablist" aria-label="Feedback views">
+        {tabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`shrink-0 border-b-2 px-4 py-3 text-xs font-semibold transition sm:px-5 ${tab === item.id ? "border-brand-400 text-brand-300" : "border-transparent text-white/60 hover:text-white"}`}>{item.label}</button>)}
+      </div>
+
+      <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-3" role="tabpanel">
+          {tab === "feedback" && <>
+            <div className="flex items-center justify-between gap-3"><p className="text-xs text-white/60">Expand a section to see what you did well, what was missing and what to do next.</p><button type="button" onClick={() => setOpenDomains(allOpen ? [] : feedback.domains.map((domain) => domain.key))} className={buttonStyles.ghost}>{allOpen ? "Collapse all" : "Expand all"}</button></div>
+            {feedback.domains.map((domain) => <CriterionCard key={domain.key} domain={domain} open={openDomains.includes(domain.key)} articleTitle={titleFor(domain.article)} onToggle={() => setOpenDomains((current) => (current.includes(domain.key) ? current.filter((key) => key !== domain.key) : [...current, domain.key]))} />)}
+            <Panel className="p-5">
+              <h3 className="flex items-center gap-2 text-sm font-bold"><Sparkles className="h-4 w-4 text-brand-400" /> Terminology</h3>
+              {feedback.termsUsed.length > 0 && <p className="mt-3 text-xs leading-5 text-white/70"><span className="font-semibold text-white">Used well:</span> {feedback.termsUsed.join(", ")}</p>}
+              {feedback.termsMissed.length > 0 && <p className="mt-2 text-xs leading-5 text-white/70"><span className="font-semibold text-white">Worth learning:</span> {feedback.termsMissed.map((term, index) => <span key={term}>{index ? ", " : ""}<Link href={`/glossary?q=${encodeURIComponent(term)}`} className="text-brand-400 hover:underline">{term}</Link></span>)}</p>}
+              {feedback.discouraged.length > 0 && <p className="mt-2 text-xs text-amber-300">Avoid vague language: {feedback.discouraged.join(", ")}</p>}
+            </Panel>
+            {feedback.whyItMatters && <Panel className="p-5"><h3 className="flex items-center gap-2 text-sm font-bold"><Lightbulb className="h-4 w-4 text-amber-300" /> Why it matters</h3><p className="mt-2 text-xs leading-5 text-white/70"><b className="text-white">{feedback.whyItMatters.missedFinding}</b> {feedback.whyItMatters.clinicalImpact}</p><p className="mt-2 text-xs leading-5 text-brand-300">Tip: {feedback.whyItMatters.remediationTip}</p></Panel>}
+          </>}
+
+          {tab === "marking" && (
+            <Panel className="overflow-hidden">
+              <div className="p-5"><h2 className="text-base font-bold">Marking breakdown</h2><p className="mt-1 text-xs text-white/55">Rubric points for each reporting domain. The overall score is the total of these six sections.</p></div>
+              <table className="w-full text-left text-xs">
+                <thead className="border-y border-border-subtle bg-background/50 text-[10px] uppercase tracking-wider text-white/50"><tr><th className="px-5 py-2.5 font-bold">Domain</th><th className="hidden px-3 py-2.5 font-bold sm:table-cell">Key findings credited</th><th className="px-3 py-2.5 font-bold">Rating</th><th className="px-5 py-2.5 text-right font-bold">Score</th></tr></thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {feedback.domains.map((domain) => (
+                    <tr key={domain.key}>
+                      <td className="px-5 py-3"><p className="font-semibold text-white">{domain.title}</p><div className="mt-1.5 h-1.5 w-full max-w-[160px] overflow-hidden rounded-full bg-white/[0.07]"><div className={`h-full ${barTone(domain.percent)}`} style={{ width: `${domain.percent}%` }} /></div></td>
+                      <td className="hidden px-3 py-3 text-white/65 sm:table-cell">{domain.covered.length} of {domain.covered.length + domain.missed.length}</td>
+                      <td className="px-3 py-3"><Chip tone={ratingTone(domain)}>{domain.rating}</Chip></td>
+                      <td className="px-5 py-3 text-right font-bold text-white">{domain.score} / {domain.max}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="border-t border-border-subtle bg-background/50"><tr><td className="px-5 py-3 font-bold" colSpan={3}>Overall score · {feedback.gradeLabel}</td><td className="px-5 py-3 text-right text-base font-bold text-brand-300">{feedback.score} / 100</td></tr></tfoot>
+              </table>
+            </Panel>
+          )}
+
+          {tab === "model" && (
+            <Panel className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-bold"><Award className="h-5 w-5 text-brand-400" /> Model / Gold Standard report</h2><Chip>Educational reference</Chip></div>
+              <p className="mt-1 text-xs text-white/55">An educational reference for comparison — sample content pending clinical review. Compare it with your own report and note what you would change.</p>
+              <dl className="mt-5 space-y-3 text-sm leading-6">{reportDomains.map((domain) => <div key={domain.key} className={`rounded-lg border p-4 ${domain.key === "impression" ? "border-brand-400/50 bg-brand-400/[0.06]" : "border-border-subtle bg-background"}`}><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 text-white/85">{gold[domain.key]}</dd></div>)}</dl>
+              <p className="mt-4 text-[11px] text-white/45">{caseData.goldStandard.author}</p>
+              <Link href={`/workspace/${caseData.id}/gold-standard?report=${report.id}`} className={`${buttonStyles.secondary} mt-4`}>Compare side by side <ArrowRight className="h-4 w-4" /></Link>
+            </Panel>
+          )}
+
+          {tab === "report" && <SubmittedReport report={report} />}
+        </div>
+
+        <aside className="space-y-3">
+          <Panel className="overflow-hidden">
+            <div className="p-5"><h2 className="text-sm font-bold">Overall score</h2><p className="mt-3 text-4xl font-bold text-brand-300">{feedback.score}%</p><p className="mt-1 text-xs text-white/55">{feedback.grade} · {feedback.gradeLabel}</p></div>
+            <div className="border-t border-border-subtle p-5"><h3 className="flex items-center gap-2 text-xs font-bold"><Check className="h-4 w-4 text-brand-400" /> Strengths</h3>{feedback.strengths.length ? <ul className="mt-3 space-y-2 text-xs text-white/70">{feedback.strengths.map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-400" />{item}</li>)}</ul> : <p className="mt-2 text-xs text-white/50">Strengths appear as your reports develop.</p>}</div>
+            <div className="border-t border-border-subtle p-5"><h3 className="flex items-center gap-2 text-xs font-bold"><Target className="h-4 w-4 text-amber-300" /> Areas to improve</h3>{feedback.improvements.length ? <ul className="mt-3 space-y-2 text-xs text-white/70">{feedback.improvements.map((item) => <li key={item} className="flex gap-2"><span className="text-amber-300">•</span>{item}</li>)}</ul> : <p className="mt-2 text-xs text-white/50">No major gaps in this report.</p>}</div>
+          </Panel>
+          {recommended.length > 0 && <Panel className="p-5"><h2 className="flex items-center gap-2 text-xs font-bold"><BookOpen className="h-4 w-4 text-brand-400" /> Recommended Knowledge Base reading</h2><ul className="mt-3 space-y-2">{recommended.map((article) => <li key={article.slug}><Link href={`/knowledge-base/${article.slug}`} className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-xs transition hover:border-brand-400"><span>{article.title}</span><ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand-400" /></Link></li>)}</ul></Panel>}
+          <Panel className="p-5">
+            <h2 className="text-xs font-bold">What next?</h2>
+            <div className="mt-3 grid gap-2">
+              {nextCase && <Link href={`/cases/${nextCase.id}`} className="rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400"><p className="flex items-center gap-2 text-xs font-semibold"><ClipboardList className="h-4 w-4 text-brand-400" /> Suggested next case</p><p className="mt-1 text-[11px] text-white/55">{nextCase.code} · {nextCase.title}</p></Link>}
+              <Link href={`/cases/${caseData.id}`} className="rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400"><p className="flex items-center gap-2 text-xs font-semibold"><FilePlus2 className="h-4 w-4 text-brand-400" /> Try this case again</p><p className="mt-1 text-[11px] text-white/55">A new attempt is saved as a separate report.</p></Link>
+              <Link href="/my-reports" className={`${buttonStyles.secondary} w-full`}>Back to My Reports</Link>
+              <button type="button" onClick={() => window.print()} className={`${buttonStyles.ghost} w-full`}><Printer className="h-4 w-4" /> Print feedback</button>
+            </div>
+          </Panel>
+        </aside>
+      </div>
+    </main>
+  );
 }

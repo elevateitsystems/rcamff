@@ -6,6 +6,7 @@ import { FormMessage } from "../../components/FormMessage";
 import { PasswordField } from "../../components/PasswordField";
 import { GraduationCapIcon, StethoscopeIcon, UserPlusIcon, UsersIcon } from "@/app/components/icons";
 import { signup, type AuthActionState } from "@/lib/actions/auth";
+import { GoogleAuthButton } from "../../components/GoogleAuthButton";
 
 const initialState: AuthActionState = {};
 const institutions = ["Auckland University of Technology", "Curtin University", "Monash University", "Queensland University of Technology", "RMIT University", "University College Dublin", "University of Birmingham", "University of Leeds", "University of South Australia", "University of Sydney", "University of Toronto", "Institution not listed"];
@@ -34,7 +35,7 @@ export function SignupForm() {
   const [state, formAction] = useActionState(signup, initialState);
   const [accountType, setAccountType] = useState<AccountType | null>(null);
   const accountLabel = accountType === "educator" ? "Educator" : accountType === "healthcare_professional" ? "Healthcare Professional" : "Student";
-  return <form action={formAction} className="flex flex-col gap-5">
+  return <div><GoogleAuthButton next="/onboarding" intent="signup" variant="auth-panel" /><form action={formAction} className="flex flex-col gap-5">
     {state?.error && <FormMessage type="error">{state.error}</FormMessage>}{state?.message && <FormMessage type="success">{state.message}</FormMessage>}
     <fieldset><legend className={labelClass}>I am a…</legend><input type="hidden" name="accountType" value={accountType ?? ""} /><div className="grid grid-cols-3 gap-2"><AccountTypeCard type="student" title="Student" description="I&apos;m currently studying." selected={accountType === "student"} onSelect={setAccountType} icon={GraduationCapIcon} /><AccountTypeCard type="educator" title="Educator" description="I teach or support students." selected={accountType === "educator"} onSelect={setAccountType} icon={UsersIcon} /><AccountTypeCard type="healthcare_professional" title="Healthcare Professional" description="I&apos;m a qualified clinician." selected={accountType === "healthcare_professional"} onSelect={setAccountType} icon={StethoscopeIcon} /></div>{!accountType && <p className="mt-2 text-xs text-white/45">Select an account type to continue.</p>}</fieldset>
     {accountType && <>
@@ -47,7 +48,7 @@ export function SignupForm() {
       <PasswordField id="signup-confirm-password" name="confirmPassword" label="Confirm Password" autoComplete="new-password" placeholder="Re-enter your password" minLength={8} variant="auth-panel" />
       <label className="flex items-start gap-3 text-xs leading-5 text-white/70"><input name="educationalDisclaimerAccepted" type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-teal-400" /><span>I understand that WriteXrayReports is for educational purposes only and is not a diagnostic tool or a substitute for medical advice, qualified clinical judgement or professional supervision.</span></label>
       <label className="flex items-start gap-3 text-xs leading-5 text-white/70"><input name="termsAccepted" type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-teal-400" /><span>I agree to <a href="/terms" className="font-semibold text-teal-300 hover:text-teal-200">terms of use</a> and <a href="/privacy" className="font-semibold text-teal-300 hover:text-teal-200">Privacy policy</a></span></label>
-      <AuthSubmitButton pendingLabel="Creating account…" icon={<UserPlusIcon className="h-4 w-4" />} className="h-12 text-sm font-extrabold text-slate-950 bg-teal-400 hover:bg-teal-300">Create {accountLabel} Account</AuthSubmitButton>
+      <AuthSubmitButton pendingLabel="Creating account…" icon={<UserPlusIcon className="h-4 w-4" />} className="h-12 text-sm font-bold text-slate-950 bg-teal-400 hover:bg-teal-300">Create {accountLabel} Account</AuthSubmitButton>
     </>}
-  </form>;
+  </form></div>;
 }

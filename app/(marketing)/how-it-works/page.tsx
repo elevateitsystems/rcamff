@@ -32,11 +32,11 @@ const PATTERN_ITEMS = [
 const COMPARISON_ROWS: [string, string, string][] = [
   ["Purpose", "Build your reporting skill", "Test your exam readiness"],
   ["Reporting Structure", "Guided AABCS framework", "Independent report"],
-  ["AI Coaching", "Available", "Disabled"],
-  ["Time Pressure", "Self-paced", "Strict 10-minute timer"],
+  ["Coaching & Glossary", "Contextual coach + Quick Glossary", "Disabled"],
+  ["Time Pressure", "Self-paced, no timer", "Visible countdown timer"],
   ["Clinical Scenario", "Standard case history", "Detailed exam-style scenario"],
-  ["Viva / OSCE Questions", "—", "AI-led"],
-  ["Voice Responses", "—", "Included"],
+  ["Viva / OSCE Questions", "—", "Exam Elite™ (later phase)"],
+  ["Voice Responses", "—", "Later phase"],
   ["Feedback", "Detailed educational feedback", "Examiner-style assessment"],
   ["Usage", "Unlimited during paid access", "Uses 1 Examiner Attempt"],
 ];
@@ -65,7 +65,7 @@ export default function HowItWorksPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-500/10 px-3.5 py-1 rounded-full border border-teal-500/20">
           How WriteXrayReports Works
         </span>
-        <h1 className="mt-4 text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+        <h1 className="mt-4 text-4xl sm:text-5xl font-bold text-white tracking-tight">
           Stop guessing whether your reports are good enough.
         </h1>
         <p className="mt-4 text-base sm:text-lg text-white/70">
@@ -79,11 +79,11 @@ export default function HowItWorksPage() {
         </p>
         <div className="mt-8 flex flex-col items-center gap-2">
           <Link
-            href="/workspace/chest-case-01"
+            href="/signup"
             className="inline-flex items-center gap-2 rounded-xl bg-teal-400 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-teal-300 transition-colors shadow-lg shadow-teal-500/20"
           >
             <RocketIcon className="h-4 w-4" />
-            Start 2 Reports Free
+            Start Free Practice
           </Link>
           <span className="text-xs text-white/50">
             1 Elbow + 1 Knee &middot; Full feedback &middot; No credit card required
@@ -96,10 +96,10 @@ export default function HowItWorksPage() {
         {/* Step 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 bg-surface/80 rounded-3xl border border-white/10 p-6 sm:p-8 shadow-xl">
           <div className="lg:col-span-6 space-y-4">
-            <span className="text-xs font-extrabold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
+            <span className="text-xs font-bold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
               STEP 1: REVIEW THE CASE
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
               Start with what you&apos;d actually have in front of you
             </h2>
             <p className="text-sm text-white/70 leading-relaxed">
@@ -147,10 +147,10 @@ export default function HowItWorksPage() {
         {/* Step 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 bg-surface/80 rounded-3xl border border-white/10 p-6 sm:p-8 shadow-xl">
           <div className="lg:col-span-6 lg:order-2 space-y-4">
-            <span className="text-xs font-extrabold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
+            <span className="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/20">
               STEP 2: WRITE THE REPORT
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
               Learn a system you can repeat when the pressure is on
             </h2>
             <p className="text-sm text-white/70 leading-relaxed">
@@ -163,7 +163,7 @@ export default function HowItWorksPage() {
             <div className="rounded-2xl border border-white/10 bg-background/90 p-5 shadow-2xl">
               <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
                 <span className="text-xs font-bold text-white uppercase tracking-wider">AABCS Framework</span>
-                <span className="text-[10px] text-teal-300 bg-teal-500/10 px-2 py-0.5 rounded border border-teal-500/20">
+                <span className="text-[10px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                   Coach Mode
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function HowItWorksPage() {
                     key={s.label}
                     className="flex items-start gap-3 p-2.5 rounded-lg bg-surface border border-white/10"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-500/15 text-xs font-extrabold text-teal-300 border border-teal-500/20">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-500/15 text-xs font-bold text-amber-300 border border-amber-500/20">
                       {s.letter}
                     </span>
                     <div className="text-xs">
@@ -182,8 +182,8 @@ export default function HowItWorksPage() {
                     </div>
                   </div>
                 ))}
-                <div className="flex items-start gap-3 p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-400 text-[10px] font-extrabold text-slate-950">
+                <div className="flex items-start gap-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-400 text-[10px] font-bold text-slate-950">
                     CI
                   </span>
                   <div className="text-xs">
@@ -199,10 +199,10 @@ export default function HowItWorksPage() {
         {/* Step 3 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 bg-surface/80 rounded-3xl border border-white/10 p-6 sm:p-8 shadow-xl">
           <div className="lg:col-span-6 space-y-4">
-            <span className="text-xs font-extrabold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
+            <span className="text-xs font-bold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
               STEP 3: IMMEDIATE PERSONALISED FEEDBACK
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
               Don&apos;t wait days to find out what you missed
             </h2>
             <p className="text-sm text-white/70 leading-relaxed">
@@ -239,10 +239,10 @@ export default function HowItWorksPage() {
         {/* Step 4 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 bg-surface/80 rounded-3xl border border-white/10 p-6 sm:p-8 shadow-xl">
           <div className="lg:col-span-6 lg:order-2 space-y-4">
-            <span className="text-xs font-extrabold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
+            <span className="text-xs font-bold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
               STEP 4: COMPARE WITH THE GOLD STANDARD
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
               See what a strong report actually looks like
             </h2>
             <p className="text-sm text-white/70 leading-relaxed">
@@ -277,10 +277,10 @@ export default function HowItWorksPage() {
         {/* Step 5 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 bg-surface/80 rounded-3xl border border-white/10 p-6 sm:p-8 shadow-xl">
           <div className="lg:col-span-6 space-y-4">
-            <span className="text-xs font-extrabold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
+            <span className="text-xs font-bold text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded border border-teal-500/20">
               STEP 5: FIND YOUR PATTERNS
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
               One mistake is a mistake. A repeated mistake is something you can fix.
             </h2>
             <p className="text-sm text-white/70 leading-relaxed">
@@ -329,10 +329,10 @@ export default function HowItWorksPage() {
         {/* Step 6 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 bg-surface/80 rounded-3xl border border-white/10 p-6 sm:p-8 shadow-xl">
           <div className="lg:col-span-12 space-y-4">
-            <span className="text-xs font-extrabold text-purple-300 bg-purple-500/10 px-2.5 py-1 rounded border border-purple-500/20">
+            <span className="text-xs font-bold text-purple-300 bg-purple-500/10 px-2.5 py-1 rounded border border-purple-500/20">
               STEP 6: REMOVE THE SAFETY NET
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
               When you&apos;re ready, test whether you can do it independently
             </h2>
             <p className="text-sm text-white/70 leading-relaxed max-w-3xl">
@@ -375,7 +375,7 @@ export default function HowItWorksPage() {
 
       {/* Mode Comparison Table */}
       <div className="mt-16 bg-surface/90 rounded-3xl border border-white/10 p-6 sm:p-8">
-        <h2 className="text-2xl font-extrabold text-white text-center">
+        <h2 className="text-2xl font-bold text-white text-center">
           Coach Mode vs. Examiner
         </h2>
         <p className="text-xs sm:text-sm text-white/60 text-center mt-1">
@@ -387,7 +387,7 @@ export default function HowItWorksPage() {
             <thead>
               <tr className="border-b border-white/10 text-white/50 uppercase tracking-wider text-[10px]">
                 <th className="py-3 px-4">Feature</th>
-                <th className="py-3 px-4 text-teal-300 bg-teal-500/10 rounded-t-xl">🎓 Coach Mode (Formative)</th>
+                <th className="py-3 px-4 text-amber-300 bg-amber-500/10 rounded-t-xl">🎓 Coach Mode (Formative)</th>
                 <th className="py-3 px-4 text-purple-300 bg-purple-500/10 rounded-t-xl">⚡ Examiner Mode (OSCE Timed)</th>
               </tr>
             </thead>
@@ -395,7 +395,7 @@ export default function HowItWorksPage() {
               {COMPARISON_ROWS.map(([feature, coach, examiner]) => (
                 <tr key={feature}>
                   <td className="py-3 px-4 font-bold">{feature}</td>
-                  <td className="py-3 px-4 text-white/80 bg-teal-500/5">{coach}</td>
+                  <td className="py-3 px-4 text-white/80 bg-amber-500/5">{coach}</td>
                   <td className="py-3 px-4 text-white/80 bg-purple-500/5">{examiner}</td>
                 </tr>
               ))}
@@ -406,7 +406,7 @@ export default function HowItWorksPage() {
 
       {/* The Learning Loop */}
       <div className="mt-16 text-center">
-        <h2 className="text-2xl font-extrabold text-white">The Learning Loop</h2>
+        <h2 className="text-2xl font-bold text-white">The Learning Loop</h2>
         <p className="text-xs sm:text-sm text-white/60 mt-1 max-w-2xl mx-auto">
           The more you practise, the less unfamiliar reporting becomes. Learn &rarr; Practise
           &rarr; Feedback &rarr; Improve &rarr; Perform.
@@ -431,7 +431,7 @@ export default function HowItWorksPage() {
 
       {/* Bottom CTA */}
       <div className="mt-14 text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white">
           Your next report can be better than your last one.
         </h2>
         <p className="mt-3 text-sm text-white/70">
@@ -441,11 +441,11 @@ export default function HowItWorksPage() {
         </p>
         <div className="mt-6 flex flex-col items-center gap-2">
           <Link
-            href="/workspace/chest-case-01"
+            href="/signup"
             className="inline-flex items-center gap-2 rounded-xl bg-teal-400 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-teal-300 transition-colors shadow-lg shadow-teal-500/20"
           >
             <RocketIcon className="h-4 w-4" />
-            Start 2 Reports Free
+            Start Free Practice
           </Link>
           <span className="text-xs text-white/50">
             1 Elbow + 1 Knee &middot; Full feedback &middot; No credit card required

@@ -38,14 +38,15 @@ export async function updateSession(request: NextRequest) {
     const demoCookie = request.cookies.get("writexray_demo_role")?.value;
     const isDemoUser = !!demoCookie;
 
-    const AUTH_ROUTES = ["/login", "/signup", "/forgot-password", "/reset-password"];
+    // /reset-password stays reachable while signed in: the recovery link signs the user in first.
+    const AUTH_ROUTES = ["/login", "/signup", "/forgot-password"];
     const PUBLIC_ROUTES = [
       ...AUTH_ROUTES,
+      "/reset-password",
       "/",
       "/how-it-works",
       "/pricing",
       "/faq",
-      "/cases",
       "/about",
       "/support",
       "/terms",

@@ -27,7 +27,7 @@ export function PhasePage({
     <main className={`mx-auto px-5 py-10 sm:px-8 sm:py-14 lg:px-12 ${width === "wide" ? "max-w-6xl" : "max-w-4xl"}`}>
       <header className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-400">{eyebrow}</p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{title}</h1>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">{title}</h1>
         <p className="mt-4 text-sm leading-7 text-white/70 sm:text-base">{description}</p>
         {userQuestion && (
           <p className="mt-5 border-l-2 border-brand-400 pl-4 text-sm font-semibold text-brand-300">
