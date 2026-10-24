@@ -22,7 +22,7 @@ export function LoginForm() {
 
   return (
     <div>
-      <GoogleAuthButton next="/dashboard" variant="auth-panel" />
+      <GoogleAuthButton next={redirectTo} intent="signin" variant="auth-panel" />
       <form action={formAction} className="flex flex-col gap-5">
         {state?.error && <FormMessage type="error">{state.error}</FormMessage>}
 
@@ -87,7 +87,7 @@ export function LoginForm() {
         <AuthSubmitButton
           pendingLabel="Signing in to WriteXrayReports…"
           icon={<LoginIcon className="h-4 w-4" />}
-          className="h-12 text-sm font-extrabold text-slate-950 bg-teal-400 hover:bg-teal-300"
+          className="h-12 text-sm font-bold text-slate-950 bg-teal-400 hover:bg-teal-300"
         >
           Log in
         </AuthSubmitButton>

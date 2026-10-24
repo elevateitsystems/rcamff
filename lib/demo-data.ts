@@ -1,338 +1,630 @@
+import type { ReportDomain, ReportMode } from "@/lib/feedback/engine";
+
+// Phase 1 demo case library. All clinical content here is SAMPLE content written for the
+// demo and is pending clinical review; it is not client-approved case material.
+
+export type BodyRegion = "Elbow" | "Knee" | "Wrist" | "Chest" | "Ankle" | "Shoulder";
+export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
+export type CaseType = "single" | "series";
+export type CaseAccess = "free" | "premium";
+export type Profession = "Radiography" | "Chiropractic" | "Podiatry" | "Medical";
+
+export const bodyRegions: BodyRegion[] = ["Elbow", "Knee", "Wrist", "Chest", "Ankle", "Shoulder"];
+export const difficulties: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
+
+export interface CaseView {
+  label: string;
+  /** Supplied demo image. When absent the viewer shows a labelled placeholder. */
+  image?: string;
+}
+
+export interface DomainRubric {
+  maxPoints: number;
+  keyPoints: string[];
+}
+
 export interface CaseItem {
   id: string;
+  code: string;
   title: string;
   subtitle: string;
-  modality: "X-Ray" | "CT" | "MRI";
-  region: "Chest" | "Spine" | "Upper Extremity" | "Lower Extremity" | "Abdomen & Pelvis";
+  region: BodyRegion;
+  modality: "X-Ray";
+  examination: string;
+  /** Used for search and admin only — never shown before submission. */
   pathology: string;
-  difficulty: "Beginner" | "Intermediate" | "OSCE Exam Mode";
-  targetProfessions: Array<"Radiography" | "Chiropractic" | "Podiatry" | "Medical">;
-  imageUrl: string;
-  secondaryImageUrl?: string;
-  viewsAvailable: string[];
+  difficulty: Difficulty;
+  caseType: CaseType;
+  views: CaseView[];
+  access: CaseAccess;
+  modes: ReportMode[];
+  examMinutes: number;
+  averageCompletionMinutes: number;
+  targetProfessions: Profession[];
+  presentingQuestion: string;
+  reportingTask: string;
+  learningObjectives: string[];
   patient: {
     age: number;
     gender: "Male" | "Female";
-    examDate: string;
     clinicalHistory: string;
     indication: string;
     referrer: string;
   };
   goldStandard: {
-    clinicalDetails: string;
-    technique: string;
-    findings: string;
-    impression: string;
+    sections: Record<ReportDomain, string>;
     author: string;
   };
-  markingCriteria: Array<{
-    criterion: string;
-    maxPoints: number;
-    category: "Technique" | "Anatomy" | "Pathology" | "Structure & Terminology";
-    keyPoints: string[];
-  }>;
+  rubric: Record<ReportDomain, DomainRubric>;
   acceptedTerminology: string[];
+  /** Progressive, case-aware Coach Mode prompts. They direct attention but never state the finding. */
+  coachHints: Record<ReportDomain, string[]>;
+  relatedArticles: string[];
   whyItMatters: {
     missedFinding: string;
     clinicalImpact: string;
     remediationTip: string;
   };
-  averageCompletionMinutes: number;
   featured?: boolean;
 }
 
+const SAMPLE_AUTHOR = "WriteXrayReports demo reference report (sample content — pending clinical review)";
+
 export const demoCases: CaseItem[] = [
   {
-    id: "chest-case-01",
-    title: "Chest – Case 01: Right Middle Lobe Consolidation",
-    subtitle: "Acute shortness of breath & fever",
+    id: "elbow-001",
+    code: "WXR-ELB-001",
+    title: "Elbow — Fall onto an outstretched hand",
+    subtitle: "Lateral elbow pain and reduced extension",
+    region: "Elbow",
     modality: "X-Ray",
-    region: "Chest",
-    pathology: "Pneumonia / Consolidation",
-    difficulty: "Intermediate",
-    targetProfessions: ["Radiography", "Medical"],
-    imageUrl: "/assets/chest_xray.png",
-    viewsAvailable: ["PA View", "Lateral View"],
-    patient: {
-      age: 58,
-      gender: "Male",
-      examDate: "02 Sep 2026",
-      clinicalHistory: "58-year-old male presenting with a 4-day history of productive cough, fever (38.6°C), and right-sided pleuritic chest pain. Non-smoker.",
-      indication: "Rule out pneumonia / consolidation.",
-      referrer: "Dr. A. Taylor (Emergency Department, Royal Prince Alfred Hospital, Sydney)",
-    },
-    goldStandard: {
-      clinicalDetails: "58M with fever, productive cough, and right pleuritic chest pain. Evaluate for parenchymal opacity.",
-      technique: "Posteroanterior (PA) and lateral chest radiographs. Well-inspired, erect, non-rotated radiograph with good exposure.",
-      findings: "Focal area of increased opacity in the right mid-zone with subtle air bronchograms, obscuring the right heart border (positive silhouette sign). The left lung field is clear. The cardiothoracic ratio is normal (<0.50). Hila are of normal size and position. Pleural spaces are clear with no pleural effusion or pneumothorax. Trachea is central. Osseous structures and soft tissues are unremarkable.",
-      impression: "Right middle lobe consolidation, highly consistent with acute bacterial lobar pneumonia. No evidence of effusion or pneumothorax. Correlate with clinical findings and inflammatory markers.",
-      author: "Dr. Elizabeth Vance, FRANZCR (Senior Thoracic Radiologist)",
-    },
-    markingCriteria: [
-      {
-        criterion: "Identification of Right Middle Lobe Opacity & Air Bronchograms",
-        maxPoints: 35,
-        category: "Pathology",
-        keyPoints: ["Right mid-zone consolidation", "Air bronchograms present", "Obscuration of right cardiac border"],
-      },
-      {
-        criterion: "Correct Silhouette Sign Interpretation",
-        maxPoints: 20,
-        category: "Anatomy",
-        keyPoints: ["Identified right heart border obscuration indicating middle lobe localization"],
-      },
-      {
-        criterion: "Evaluation of Negative Findings (Effusion, Pneumothorax, CTR)",
-        maxPoints: 25,
-        category: "Technique",
-        keyPoints: ["Normal cardiothoracic ratio noted", "Costophrenic angles sharp", "No pneumothorax"],
-      },
-      {
-        criterion: "Radiographic Terminology & Structured Impression",
-        maxPoints: 20,
-        category: "Structure & Terminology",
-        keyPoints: ["Used 'focal opacity/consolidation' rather than 'shadow'", "Clinical correlation suggested"],
-      },
-    ],
-    acceptedTerminology: [
-      "Focal opacity",
-      "Air bronchograms",
-      "Silhouette sign",
-      "Right middle lobe consolidation",
-      "Costophrenic angle",
-      "Cardiothoracic ratio",
-    ],
-    whyItMatters: {
-      missedFinding: "Failing to recognize the silhouette sign of the right cardiac border.",
-      clinicalImpact: "Misclassifying middle lobe pneumonia as lower lobe involvement changes anatomical localization and delays targeted therapy and monitoring.",
-      remediationTip: "Remember: loss of the right cardiac border contour pinpoints pathology to the right middle lobe, whereas loss of the right hemidiaphragm pinpoints the right lower lobe.",
-    },
-    averageCompletionMinutes: 12,
-    featured: true,
-  },
-  {
-    id: "spine-case-02",
-    title: "Cervical Spine – Case 02: Degenerative Spondylosis",
-    subtitle: "Neck stiffness & unilateral arm pain",
-    modality: "X-Ray",
-    region: "Spine",
-    pathology: "Degenerative Spondylosis / Foraminal Stenosis",
+    examination: "Right elbow radiographs — AP and lateral",
+    pathology: "Radial head fracture with joint effusion",
     difficulty: "Beginner",
-    targetProfessions: ["Chiropractic", "Radiography", "Medical"],
-    imageUrl: "/assets/xray_black.png",
-    viewsAvailable: ["AP View", "Lateral View", "Oblique View"],
+    caseType: "series",
+    views: [{ label: "AP" }, { label: "Lateral", image: "/assets/chest_xray1.png" }],
+    access: "free",
+    modes: ["coach", "exam"],
+    examMinutes: 15,
+    averageCompletionMinutes: 12,
+    targetProfessions: ["Radiography", "Chiropractic", "Medical"],
+    presentingQuestion: "Is there a bony injury to explain this patient's elbow pain after a fall?",
+    reportingTask: "Write a structured AABCS report for the right elbow series and finish with a clinical impression that answers the referral question.",
+    learningObjectives: [
+      "Assess the adequacy of an elbow series, including a true lateral projection.",
+      "Apply the anterior humeral and radiocapitellar lines to check alignment.",
+      "Recognise the soft-tissue signs that can indicate an occult elbow injury.",
+      "Write a concise impression that answers the clinical question.",
+    ],
     patient: {
-      age: 46,
+      age: 27,
       gender: "Female",
-      examDate: "28 Aug 2026",
-      clinicalHistory: "46-year-old female complaining of chronic cervical stiffness radiating down the C6 dermatome of the right arm for 3 months. Worse with neck extension.",
-      indication: "Evaluate cervical spine alignment and intervertebral disc spaces.",
-      referrer: "Dr. S. Miller (Chiropractic Clinic, Melbourne)",
+      clinicalHistory: "27-year-old female who fell onto her outstretched right hand while rollerblading. Pain over the lateral elbow with painful, restricted extension and forearm rotation. No previous elbow injury.",
+      indication: "Query fracture.",
+      referrer: "Emergency Department (sample referral)",
     },
     goldStandard: {
-      clinicalDetails: "46F with neck stiffness and right C6 radiculopathy. Assess cervical lordosis and foraminal alignment.",
-      technique: "3-view Cervical Spine series (AP, Lateral, and Right/Left Oblique radiographs). Adequate visualization down to T1.",
-      findings: "Loss of normal cervical lordosis with mild anterior antalgic posture. Loss of intervertebral disc height at C5/C6 and C6/C7 with anterior and posterior osteophyte formation. Neural foraminal narrowing observed at right C5/C6 on oblique view. Atlanto-dental interval (ADI) measures 2.0 mm (within normal limits). Facet joints show mild degenerative hypertrophy. Retropharyngeal soft tissues normal.",
-      impression: "Cervical spondylosis most prominent at C5-C7 with right C5/C6 neural foraminal encroachment. No fracture or malalignment.",
-      author: "Dr. Richard Thorne, DC, DACBR (Chiropractic Radiologist)",
+      sections: {
+        adequacy: "AP and lateral projections of the right elbow. The lateral is a true lateral with the elbow flexed to approximately 90 degrees. Adequate exposure for bone and soft-tissue assessment with no significant rotation.",
+        alignment: "The anterior humeral line intersects the middle third of the capitellum. The radiocapitellar line passes through the capitellum on both views. No dislocation or subluxation.",
+        bones: "Subtle cortical step and lucent line at the radial head–neck junction, in keeping with a non-displaced radial head fracture. No other fracture is identified. Normal bone density.",
+        cartilage: "Joint spaces are preserved and the articular surfaces are congruent.",
+        softTissues: "The anterior fat pad is elevated (sail sign) and a posterior fat pad is visible, indicating a joint effusion. Mild lateral soft-tissue swelling.",
+        impression: "Non-displaced radial head fracture with an associated elbow joint effusion. Alignment is maintained.",
+      },
+      author: SAMPLE_AUTHOR,
     },
-    markingCriteria: [
-      {
-        criterion: "Assessment of Cervical Alignment & Lordosis",
-        maxPoints: 25,
-        category: "Anatomy",
-        keyPoints: ["Loss of physiological cervical lordosis noted"],
-      },
-      {
-        criterion: "Identification of Disc Space Narrowing & Osteophytes at C5-C7",
-        maxPoints: 35,
-        category: "Pathology",
-        keyPoints: ["C5/C6 disc space loss", "Anterior and posterior osteophytes"],
-      },
-      {
-        criterion: "Neural Foraminal Stenosis Evaluation",
-        maxPoints: 20,
-        category: "Pathology",
-        keyPoints: ["Right oblique foraminal stenosis recognized"],
-      },
-      {
-        criterion: "Soft Tissue & ADI Safety Measurements",
-        maxPoints: 20,
-        category: "Technique",
-        keyPoints: ["Normal ADI (<3mm)", "Soft tissue space within normal limits"],
-      },
-    ],
-    acceptedTerminology: [
-      "Cervical lordosis",
-      "Osteophytosis",
-      "Intervertebral disc space narrowing",
-      "Neural foraminal stenosis",
-      "Atlanto-dental interval",
-    ],
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["AP and lateral projections", "true lateral flexed 90 degrees", "adequate exposure"] },
+      alignment: { maxPoints: 15, keyPoints: ["anterior humeral line capitellum", "radiocapitellar line", "no dislocation"] },
+      bones: { maxPoints: 25, keyPoints: ["radial head fracture", "cortical step radial neck", "no other fracture"] },
+      cartilage: { maxPoints: 15, keyPoints: ["joint spaces preserved", "articular surfaces congruent"] },
+      softTissues: { maxPoints: 15, keyPoints: ["elevated anterior fat pad", "posterior fat pad visible", "joint effusion"] },
+      impression: { maxPoints: 20, keyPoints: ["radial head fracture", "joint effusion", "non-displaced"] },
+    },
+    acceptedTerminology: ["Anterior humeral line", "Radiocapitellar line", "Fat pad sign", "Joint effusion", "Radial head", "Non-displaced"],
+    coachHints: {
+      adequacy: ["Name the projections provided and state whether the lateral is a true lateral.", "On an elbow lateral, check the elbow is flexed to about 90° and the humeral condyles are superimposed."],
+      alignment: ["Which two lines are routinely drawn on an elbow series?", "Trace the anterior humeral line on the lateral and the radiocapitellar line on both views — where does each one pass?"],
+      bones: ["Trace each cortex in order: distal humerus, olecranon, radial head and neck, then the coronoid.", "Look closely where the radial head meets the neck. Is the cortical outline smooth and continuous on every view?"],
+      cartilage: ["Comment on the joint spaces and whether the articular surfaces are congruent.", "State the normal findings clearly — a preserved joint space is still worth reporting."],
+      softTissues: ["Elbow soft tissues include the fat pads. What is their normal appearance on a lateral view?", "Compare the shape of the anterior fat pad with normal, and check whether a posterior fat pad is visible at all."],
+      impression: ["Lead with the most clinically important finding and answer the referral question.", "If a soft-tissue sign points to an occult injury, explain what it implies and whether follow-up is needed."],
+    },
+    relatedArticles: ["mechanisms-of-injury", "technical-adequacy", "clear-impression"],
     whyItMatters: {
-      missedFinding: "Overlooking posterior osteophyte formation at C5/C6.",
-      clinicalImpact: "Posterior osteophytes can cause spinal cord or nerve root compression, making force-heavy cervical manipulation contraindicated without neuro-examination.",
-      remediationTip: "Always trace the posterior vertebral body line (George's Line) carefully to detect canal-encroaching posterior marginal spurring.",
+      missedFinding: "Overlooking the elevated anterior fat pad and visible posterior fat pad.",
+      clinicalImpact: "A joint effusion after trauma may be the only sign of an intra-articular fracture. Missing it risks undertreatment and later stiffness.",
+      remediationTip: "On every elbow lateral, check the fat pads before you conclude there is no fracture.",
     },
-    averageCompletionMinutes: 15,
     featured: true,
   },
   {
-    id: "wrist-case-03",
-    title: "Wrist – Case 03: Distal Radius Colles' Fracture",
-    subtitle: "FOOSH injury with wrist deformation",
+    id: "knee-002",
+    code: "WXR-KNE-002",
+    title: "Knee — Chronic medial knee pain",
+    subtitle: "Gradual onset pain, worse on stairs",
+    region: "Knee",
     modality: "X-Ray",
-    region: "Upper Extremity",
-    pathology: "Fracture / Trauma",
-    difficulty: "OSCE Exam Mode",
+    examination: "Left knee radiographs — weight-bearing AP and lateral",
+    pathology: "Medial compartment osteoarthritis",
+    difficulty: "Beginner",
+    caseType: "series",
+    views: [{ label: "Weight-bearing AP" }, { label: "Lateral" }],
+    access: "free",
+    modes: ["coach", "exam"],
+    examMinutes: 15,
+    averageCompletionMinutes: 10,
+    targetProfessions: ["Radiography", "Chiropractic", "Podiatry", "Medical"],
+    presentingQuestion: "Are there degenerative changes to explain this patient's chronic knee pain?",
+    reportingTask: "Write a structured AABCS report for the left knee series, describing any degenerative change by compartment, and finish with a clinical impression.",
+    learningObjectives: [
+      "Explain why weight-bearing projections matter when assessing joint space.",
+      "Describe degenerative change systematically, compartment by compartment.",
+      "Use accepted terminology for osteophytes, sclerosis and joint space narrowing.",
+    ],
+    patient: {
+      age: 66,
+      gender: "Female",
+      clinicalHistory: "66-year-old female with three years of gradually worsening left medial knee pain, worse on stairs and after walking. Morning stiffness lasting less than 30 minutes. No history of trauma.",
+      indication: "Assess for degenerative change.",
+      referrer: "General Practice (sample referral)",
+    },
+    goldStandard: {
+      sections: {
+        adequacy: "Weight-bearing AP and lateral projections of the left knee. Adequate positioning and exposure; the patella is projected over the distal femur on the AP.",
+        alignment: "Mild varus alignment. No subluxation. Patellar position is normal on the lateral projection.",
+        bones: "Marginal osteophytes at the medial tibiofemoral compartment and the patellofemoral joint. Subchondral sclerosis of the medial tibial plateau. No fracture. Bone density appropriate for age.",
+        cartilage: "Moderate joint space narrowing of the medial tibiofemoral compartment. The lateral compartment is relatively preserved.",
+        softTissues: "No significant suprapatellar joint effusion. No soft-tissue calcification.",
+        impression: "Moderate medial compartment osteoarthritis with mild varus alignment. No acute bony abnormality.",
+      },
+      author: SAMPLE_AUTHOR,
+    },
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["weight-bearing AP and lateral", "adequate positioning exposure"] },
+      alignment: { maxPoints: 15, keyPoints: ["varus alignment", "no subluxation"] },
+      bones: { maxPoints: 25, keyPoints: ["marginal osteophytes", "subchondral sclerosis", "no fracture"] },
+      cartilage: { maxPoints: 15, keyPoints: ["medial joint space narrowing", "lateral compartment preserved"] },
+      softTissues: { maxPoints: 15, keyPoints: ["no joint effusion", "no soft tissue calcification"] },
+      impression: { maxPoints: 20, keyPoints: ["medial compartment osteoarthritis", "no acute bony abnormality"] },
+    },
+    acceptedTerminology: ["Joint space narrowing", "Osteophyte", "Subchondral sclerosis", "Varus", "Suprapatellar effusion", "Tibiofemoral compartment"],
+    coachHints: {
+      adequacy: ["Were these projections taken weight-bearing? Why does that matter for this question?", "State the projections, then comment on positioning and exposure."],
+      alignment: ["Describe the overall alignment of the knee on the AP projection.", "Is the knee in neutral, varus or valgus alignment? Check the patella on the lateral too."],
+      bones: ["Look at the joint margins for any new bone formation.", "Compare the density of the bone just beneath the articular surfaces on the medial and lateral sides."],
+      cartilage: ["Assess each compartment separately: medial, lateral and patellofemoral.", "Compare the medial and lateral tibiofemoral joint spaces — are they symmetrical?"],
+      softTissues: ["Check the suprapatellar region on the lateral projection.", "Comment on any effusion or calcification, even if absent."],
+      impression: ["Summarise the overall pattern rather than listing every finding again.", "Name the compartment most affected and say whether any acute abnormality is present."],
+    },
+    relatedArticles: ["technical-adequacy", "precise-language", "clear-impression"],
+    whyItMatters: {
+      missedFinding: "Describing 'arthritis' without stating which compartment is affected.",
+      clinicalImpact: "The distribution of joint space loss guides conservative management and surgical planning, such as unicompartmental versus total knee replacement.",
+      remediationTip: "Always report the medial, lateral and patellofemoral compartments separately.",
+    },
+    featured: true,
+  },
+  {
+    id: "wrist-003",
+    code: "WXR-WRI-003",
+    title: "Wrist — Fall with visible deformity",
+    subtitle: "Painful, swollen wrist after a fall",
+    region: "Wrist",
+    modality: "X-Ray",
+    examination: "Right wrist radiographs — PA and lateral",
+    pathology: "Colles' type distal radius fracture with ulnar styloid avulsion",
+    difficulty: "Intermediate",
+    caseType: "series",
+    views: [{ label: "PA" }, { label: "Lateral" }],
+    access: "premium",
+    modes: ["coach", "exam"],
+    examMinutes: 12,
+    averageCompletionMinutes: 12,
     targetProfessions: ["Radiography", "Podiatry", "Medical"],
-    imageUrl: "/assets/xray_white.png",
-    viewsAvailable: ["PA View", "Lateral View"],
+    presentingQuestion: "Is there a fracture, and if so, how is it displaced?",
+    reportingTask: "Write a structured AABCS report for the wrist series, describing any fracture, displacement and associated injury, then give a clinical impression.",
+    learningObjectives: [
+      "Describe a fracture by location, pattern, articular involvement and displacement.",
+      "Use the lateral projection to determine the direction of angulation.",
+      "Search for associated injuries around the distal radioulnar joint.",
+    ],
     patient: {
       age: 64,
       gender: "Female",
-      examDate: "01 Sep 2026",
-      clinicalHistory: "64-year-old female presented to urgent care following a Fall On Outstretched Hand (FOOSH) while walking in the park. Severe pain, swelling, and dinner-fork deformity.",
-      indication: "Assess right wrist for acute cortical fracture or displacement.",
-      referrer: "Dr. K. Patel (Emergency Registrar, Brisbane General Hospital)",
+      clinicalHistory: "64-year-old female who fell onto her outstretched right hand while walking. Severe wrist pain, swelling and a visible deformity.",
+      indication: "Assess for fracture or displacement.",
+      referrer: "Urgent Care (sample referral)",
     },
     goldStandard: {
-      clinicalDetails: "64F post FOOSH with distal wrist pain and deformity. Rule out distal radius fracture.",
-      technique: "Standard PA and Lateral radiographs of the right wrist.",
-      findings: "Transverse fracture through the extra-articular distal radial metaphysis approximately 1.5 cm proximal to the radiocarpal joint. Dorsal angulation and dorsal displacement of the distal fracture fragment (Colles' type). Associated avulsion fracture of the ulnar styloid process. Radial inclination is reduced to 10 degrees (normal 20-25). Carpals are anatomically aligned. No scapholunate widening.",
-      impression: "Acute dorsally displaced extra-articular distal radius fracture (Colles' fracture) with associated ulnar styloid avulsion. Orthopedic consultation advised for closed reduction.",
-      author: "Dr. Chloe Jenkins, MBBS, FRANZCR",
+      sections: {
+        adequacy: "PA and lateral projections of the right wrist. Adequate positioning and exposure.",
+        alignment: "Dorsal angulation and dorsal displacement of the distal fracture fragment with reduced radial inclination. Carpal alignment is maintained with no scapholunate widening.",
+        bones: "Transverse extra-articular fracture of the distal radial metaphysis approximately 1.5 cm proximal to the articular surface. Associated avulsion fracture of the ulnar styloid. Generalised osteopenia.",
+        cartilage: "The radiocarpal articular surface is not involved. The distal radioulnar joint is congruent.",
+        softTissues: "Dorsal soft-tissue swelling with displacement of the pronator quadratus fat plane.",
+        impression: "Dorsally angulated and displaced extra-articular distal radius fracture (Colles' type) with an ulnar styloid avulsion. Orthopaedic review is recommended.",
+      },
+      author: SAMPLE_AUTHOR,
     },
-    markingCriteria: [
-      {
-        criterion: "Fracture Localization & Classification",
-        maxPoints: 35,
-        category: "Pathology",
-        keyPoints: ["Extra-articular distal radius metaphysis", "Colles' type recognized"],
-      },
-      {
-        criterion: "Description of Displacement & Angulation Direction",
-        maxPoints: 25,
-        category: "Pathology",
-        keyPoints: ["Dorsal angulation specified", "Dorsal displacement identified"],
-      },
-      {
-        criterion: "Detection of Associated Ulnar Styloid Avulsion",
-        maxPoints: 20,
-        category: "Anatomy",
-        keyPoints: ["Ulnar styloid process fracture noted"],
-      },
-      {
-        criterion: "Systematic Wrist Terminology & Alignment Checks",
-        maxPoints: 20,
-        category: "Structure & Terminology",
-        keyPoints: ["Radial inclination referenced", "No scapholunate dissociation"],
-      },
-    ],
-    acceptedTerminology: [
-      "Extra-articular fracture",
-      "Distal radial metaphysis",
-      "Dorsal displacement",
-      "Colles fracture",
-      "Ulnar styloid avulsion",
-      "Radial inclination",
-    ],
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["PA and lateral projections", "adequate positioning"] },
+      alignment: { maxPoints: 15, keyPoints: ["dorsal angulation", "dorsal displacement", "carpal alignment maintained"] },
+      bones: { maxPoints: 25, keyPoints: ["distal radius fracture", "extra-articular metaphysis", "ulnar styloid fracture"] },
+      cartilage: { maxPoints: 15, keyPoints: ["radiocarpal joint not involved", "distal radioulnar joint"] },
+      softTissues: { maxPoints: 15, keyPoints: ["dorsal soft tissue swelling", "pronator quadratus fat"] },
+      impression: { maxPoints: 20, keyPoints: ["Colles fracture", "ulnar styloid", "orthopaedic review"] },
+    },
+    acceptedTerminology: ["Extra-articular", "Distal radial metaphysis", "Dorsal angulation", "Dorsal displacement", "Ulnar styloid", "Radial inclination"],
+    coachHints: {
+      adequacy: ["State the projections and whether both are adequately positioned.", "A true lateral is essential for judging angulation at the wrist — is this one adequate?"],
+      alignment: ["Describe the relationship of any fragments to each other.", "On the lateral, which way is the distal articular surface tilted relative to the radial shaft?"],
+      bones: ["Describe any fracture by bone, location, pattern and whether it enters a joint.", "Don't stop at the first finding — check the ulna carefully as well."],
+      cartilage: ["Does any fracture line extend to the radiocarpal articular surface?", "Comment on the distal radioulnar joint."],
+      softTissues: ["Look at the soft tissues on both projections, including the fat planes.", "On the lateral, look at the fat plane just volar to the distal radius."],
+      impression: ["Combine location, pattern and displacement into a single clear statement.", "Include any associated injury and a sensible recommendation."],
+    },
+    relatedArticles: ["mechanisms-of-injury", "precise-language", "clear-impression"],
     whyItMatters: {
-      missedFinding: "Misidentifying dorsal displacement as volar (Smith's fracture).",
-      clinicalImpact: "Volar displaced distal radius fractures require entirely different reduction mechanics and are frequently unstable, requiring operative fixation.",
-      remediationTip: "Check the lateral view: look at which side of the radial shaft the distal fragment is tilted toward. Dorsal tilt = Colles; Volar tilt = Smith's.",
+      missedFinding: "Not reporting the ulnar styloid avulsion or the direction of angulation.",
+      clinicalImpact: "Direction of displacement determines reduction technique, and associated ulnar-sided injuries can cause chronic instability.",
+      remediationTip: "Use the lateral to define tilt, then deliberately search the ulna once you've found the radial fracture.",
     },
-    averageCompletionMinutes: 10,
-    featured: true,
   },
   {
-    id: "foot-case-04",
-    title: "Foot – Case 04: 5th Metatarsal Base Fracture (Jones vs Avulsion)",
-    subtitle: "Inversion ankle injury with lateral foot pain",
+    id: "chest-004",
+    code: "WXR-CHE-004",
+    title: "Chest — Fever and productive cough",
+    subtitle: "Four days of cough, fever and pleuritic pain",
+    region: "Chest",
     modality: "X-Ray",
-    region: "Lower Extremity",
-    pathology: "Fracture / Trauma",
+    examination: "Chest radiographs — erect PA and lateral",
+    pathology: "Right middle lobe consolidation",
     difficulty: "Intermediate",
-    targetProfessions: ["Podiatry", "Radiography", "Chiropractic"],
-    imageUrl: "/assets/xray_black.png",
-    viewsAvailable: ["AP View", "Oblique View", "Lateral View"],
+    caseType: "series",
+    views: [{ label: "PA", image: "/assets/chest_xray.png" }, { label: "Lateral" }],
+    access: "premium",
+    modes: ["coach", "exam"],
+    examMinutes: 12,
+    averageCompletionMinutes: 12,
+    targetProfessions: ["Radiography", "Medical"],
+    presentingQuestion: "Is there radiographic evidence of a lower respiratory tract infection?",
+    reportingTask: "Write a structured report for the chest series and finish with a clinical impression that localises any abnormality.",
+    learningObjectives: [
+      "Assess inspiration, rotation and exposure on a chest radiograph.",
+      "Use the silhouette sign to localise airspace opacity.",
+      "Report relevant negative findings, such as effusion and pneumothorax.",
+    ],
     patient: {
-      age: 29,
+      age: 58,
       gender: "Male",
-      examDate: "30 Aug 2026",
-      clinicalHistory: "29-year-old male amateur soccer player inverted his left foot during a match. Immediate point tenderness over the proximal 5th metatarsal and unable to weight bear.",
-      indication: "Evaluate left foot for 5th metatarsal base fracture.",
-      referrer: "Dr. M. Chen (Podiatric Surgeon, Adelaide)",
+      clinicalHistory: "58-year-old male with a four-day history of productive cough, fever of 38.6°C and right-sided pleuritic chest pain. Non-smoker.",
+      indication: "Query pneumonia.",
+      referrer: "Emergency Department (sample referral)",
     },
     goldStandard: {
-      clinicalDetails: "29M with inversion injury left foot. Assess 5th metatarsal tuberosity and metaphyseal-diaphyseal junction.",
-      technique: "Left Foot 3-view series (AP, Oblique, Lateral).",
-      findings: "Nondisplaced transverse lucency at the metaphyseal-diaphyseal junction of the proximal fifth metatarsal (Zone 2), extending into the intermetatarsal joint. No cortical step-off at the apophysis (normal longitudinal orientation). Lisfranc joint articulation is intact with normal alignment between 1st/2nd metatarsals and cuneiforms. Soft tissue swelling adjacent to the lateral border.",
-      impression: "Acute Jones fracture (Zone 2 proximal 5th metatarsal fracture). High risk of non-union; non-weight-bearing management recommended.",
-      author: "Dr. Harrison Ford, DPM, FACPS (Podiatric Radiographic Specialist)",
+      sections: {
+        adequacy: "Erect PA and lateral chest radiographs. Adequate inspiration with ten posterior ribs visible. Not rotated. Adequate exposure.",
+        alignment: "The trachea is central and the mediastinum is not displaced. No evidence of volume loss.",
+        bones: "No rib fracture or focal bony lesion. The visualised osseous structures are unremarkable.",
+        cartilage: "The costophrenic angles are sharp. The visualised shoulder joints are unremarkable.",
+        softTissues: "Focal airspace opacity in the right mid zone with air bronchograms, obscuring the right heart border (positive silhouette sign). The left lung is clear. Heart size is normal. No pleural effusion or pneumothorax.",
+        impression: "Right middle lobe consolidation, in keeping with pneumonia in this clinical context. A follow-up radiograph after treatment is recommended to confirm resolution.",
+      },
+      author: SAMPLE_AUTHOR,
     },
-    markingCriteria: [
-      {
-        criterion: "Specific Anatomical Zone Identification (Zone 1 vs Zone 2)",
-        maxPoints: 35,
-        category: "Anatomy",
-        keyPoints: ["Identified Zone 2 / metaphyseal-diaphyseal junction"],
-      },
-      {
-        criterion: "Distinction Between Pseudo-Jones (Avulsion) and True Jones Fracture",
-        maxPoints: 25,
-        category: "Pathology",
-        keyPoints: ["Correctly classified as Jones fracture due to articular extension"],
-      },
-      {
-        criterion: "Lisfranc Joint Alignment Verification",
-        maxPoints: 20,
-        category: "Technique",
-        keyPoints: ["Confirmed tarsometatarsal alignment intact"],
-      },
-      {
-        criterion: "Clinical Prognostic Communication",
-        maxPoints: 20,
-        category: "Structure & Terminology",
-        keyPoints: ["High non-union risk mentioned", "Weight-bearing guidance suggested"],
-      },
-    ],
-    acceptedTerminology: [
-      "Jones fracture",
-      "Metaphyseal-diaphyseal junction",
-      "Tuberosity avulsion",
-      "Lisfranc joint alignment",
-      "Apophysis",
-    ],
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["PA and lateral erect", "adequate inspiration", "not rotated"] },
+      alignment: { maxPoints: 15, keyPoints: ["trachea central", "mediastinum not displaced"] },
+      bones: { maxPoints: 15, keyPoints: ["no rib fracture", "osseous structures unremarkable"] },
+      cartilage: { maxPoints: 10, keyPoints: ["costophrenic angles sharp"] },
+      softTissues: { maxPoints: 30, keyPoints: ["right mid zone opacity", "air bronchograms", "right heart border obscured", "heart size normal"] },
+      impression: { maxPoints: 20, keyPoints: ["right middle lobe consolidation", "pneumonia", "follow-up radiograph"] },
+    },
+    acceptedTerminology: ["Airspace opacity", "Air bronchograms", "Silhouette sign", "Consolidation", "Costophrenic angle", "Cardiothoracic ratio"],
+    coachHints: {
+      adequacy: ["Comment on projection, inspiration, rotation and exposure.", "Count the posterior ribs above the diaphragm and check the clavicular heads are equidistant from the spinous processes."],
+      alignment: ["Where is the trachea, and is the mediastinum in its normal position?", "Is there any sign of volume loss pulling structures towards one side?"],
+      bones: ["Trace the ribs, clavicles and visible spine.", "Report the bones even when they are normal."],
+      cartilage: ["Check the costophrenic angles and the visible joints.", "Are both costophrenic angles sharp?"],
+      softTissues: ["Compare the lungs zone by zone, left with right.", "Are both heart borders and both hemidiaphragms clearly outlined? What does losing an outline tell you?"],
+      impression: ["Localise any abnormality as precisely as you can.", "Link the finding to the clinical question and suggest appropriate follow-up."],
+    },
+    relatedArticles: ["silhouette-sign", "airspace-opacity", "systematic-chest-review"],
     whyItMatters: {
-      missedFinding: "Confusing a Zone 2 Jones fracture with a simple Zone 1 tuberosity avulsion fracture.",
-      clinicalImpact: "Zone 1 avulsions heal well with a walking boot, whereas Zone 2 Jones fractures have poor vascularity and frequently lead to non-union if loaded early.",
-      remediationTip: "Trace the fracture line: Tuberosity avulsions stay proximal to the 4th-5th intermetatarsal articulation; Jones fractures enter the intermetatarsal joint space.",
+      missedFinding: "Not using the silhouette sign to localise the opacity.",
+      clinicalImpact: "Correct localisation guides follow-up and helps distinguish middle lobe from lower lobe disease.",
+      remediationTip: "Loss of the right heart border points to the right middle lobe; loss of the right hemidiaphragm points to the right lower lobe.",
     },
-    averageCompletionMinutes: 12,
+  },
+  {
+    id: "ankle-005",
+    code: "WXR-ANK-005",
+    title: "Ankle — Inversion injury playing basketball",
+    subtitle: "Lateral ankle pain, unable to weight-bear",
+    region: "Ankle",
+    modality: "X-Ray",
+    examination: "Left ankle radiographs — AP, mortise and lateral",
+    pathology: "Weber B distal fibular fracture",
+    difficulty: "Intermediate",
+    caseType: "series",
+    views: [{ label: "AP" }, { label: "Mortise" }, { label: "Lateral" }],
+    access: "premium",
+    modes: ["coach", "exam"],
+    examMinutes: 12,
+    averageCompletionMinutes: 13,
+    targetProfessions: ["Radiography", "Podiatry", "Chiropractic", "Medical"],
+    presentingQuestion: "Is there a fracture, and is the ankle mortise stable?",
+    reportingTask: "Write a structured AABCS report for the ankle series, commenting on the mortise, and finish with a clinical impression.",
+    learningObjectives: [
+      "Assess the ankle mortise and medial clear space.",
+      "Describe a fibular fracture relative to the syndesmosis.",
+      "Recognise when to suggest further stability assessment.",
+    ],
+    patient: {
+      age: 34,
+      gender: "Male",
+      clinicalHistory: "34-year-old male who inverted his left ankle landing from a jump while playing basketball. Tenderness over the posterior edge of the lateral malleolus and unable to weight-bear for four steps.",
+      indication: "Query fracture (Ottawa ankle rules positive).",
+      referrer: "Sports Medicine Clinic (sample referral)",
+    },
+    goldStandard: {
+      sections: {
+        adequacy: "AP, mortise and lateral projections of the left ankle. Adequate positioning; the mortise projection demonstrates the joint space clearly. Adequate exposure.",
+        alignment: "The ankle mortise is congruent with no talar shift. The medial clear space is normal. Tibiofibular overlap is preserved.",
+        bones: "Oblique fracture of the distal fibula at the level of the syndesmosis (Weber B), minimally displaced. The medial and posterior malleoli are intact. The talar dome is intact.",
+        cartilage: "The tibiotalar joint space is uniform. No osteochondral lesion of the talar dome.",
+        softTissues: "Lateral soft-tissue swelling over the lateral malleolus. Small ankle joint effusion.",
+        impression: "Minimally displaced Weber B distal fibular fracture with a congruent mortise. Recommend clinical or weight-bearing assessment of stability.",
+      },
+      author: SAMPLE_AUTHOR,
+    },
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["AP mortise lateral projections", "adequate positioning"] },
+      alignment: { maxPoints: 20, keyPoints: ["mortise congruent", "no talar shift", "medial clear space normal"] },
+      bones: { maxPoints: 25, keyPoints: ["distal fibula fracture", "level of syndesmosis Weber", "medial malleolus intact"] },
+      cartilage: { maxPoints: 10, keyPoints: ["tibiotalar joint space uniform", "talar dome intact"] },
+      softTissues: { maxPoints: 15, keyPoints: ["lateral soft tissue swelling", "joint effusion"] },
+      impression: { maxPoints: 20, keyPoints: ["Weber fibular fracture", "mortise congruent", "stability assessment"] },
+    },
+    acceptedTerminology: ["Ankle mortise", "Medial clear space", "Syndesmosis", "Weber classification", "Talar shift", "Lateral malleolus"],
+    coachHints: {
+      adequacy: ["Name each projection. What does the mortise projection show that the AP does not?", "Is the joint space visible all the way around the talus on the mortise view?"],
+      alignment: ["Is the talus centred beneath the tibial plafond?", "Measure the medial clear space and compare it with the superior clear space."],
+      bones: ["Check all three malleoli — medial, lateral and posterior.", "If a fracture is present, describe its level relative to the tibiofibular syndesmosis."],
+      cartilage: ["Is the tibiotalar joint space uniform?", "Look at the talar dome for any osteochondral defect."],
+      softTissues: ["Where is the soft-tissue swelling centred?", "Check anterior to the joint on the lateral for an effusion."],
+      impression: ["State the injury and whether the mortise is congruent.", "Is any further assessment of stability appropriate?"],
+    },
+    relatedArticles: ["mechanisms-of-injury", "technical-adequacy", "clear-impression"],
+    whyItMatters: {
+      missedFinding: "Not commenting on the mortise or medial clear space.",
+      clinicalImpact: "A widened medial clear space suggests deltoid ligament injury and an unstable ankle that may need surgical fixation.",
+      remediationTip: "Whenever you find a fibular fracture, check the medial side of the ankle for the other half of the ring injury.",
+    },
+  },
+  {
+    id: "shoulder-006",
+    code: "WXR-SHO-006",
+    title: "Shoulder — Snowboarding fall",
+    subtitle: "Arm held in abduction, loss of shoulder contour",
+    region: "Shoulder",
+    modality: "X-Ray",
+    examination: "Right shoulder radiographs — AP and scapular Y",
+    pathology: "Anterior glenohumeral dislocation with Hill-Sachs lesion",
+    difficulty: "Beginner",
+    caseType: "series",
+    views: [{ label: "AP" }, { label: "Scapular Y" }],
+    access: "premium",
+    modes: ["coach", "exam"],
+    examMinutes: 12,
+    averageCompletionMinutes: 10,
+    targetProfessions: ["Radiography", "Chiropractic", "Medical"],
+    presentingQuestion: "Is the glenohumeral joint dislocated, and is there an associated fracture?",
+    reportingTask: "Write a structured AABCS report for the shoulder series and finish with a clinical impression that would help the referrer plan treatment.",
+    learningObjectives: [
+      "Use two orthogonal projections to confirm glenohumeral alignment.",
+      "Search for fractures associated with glenohumeral instability.",
+      "Recommend appropriate post-reduction imaging.",
+    ],
+    patient: {
+      age: 22,
+      gender: "Male",
+      clinicalHistory: "22-year-old male who fell while snowboarding. The right arm is held slightly abducted and externally rotated with a squared-off shoulder contour. Distal pulses present.",
+      indication: "Query dislocation.",
+      referrer: "Emergency Department (sample referral)",
+    },
+    goldStandard: {
+      sections: {
+        adequacy: "AP and scapular Y projections of the right shoulder. Positioning is limited by pain but the study is diagnostic. Adequate exposure.",
+        alignment: "The humeral head lies anterior and inferior to the glenoid, in a subcoracoid position on the AP, and anterior to the glenoid on the scapular Y projection: anterior glenohumeral dislocation. The acromioclavicular joint is aligned.",
+        bones: "Wedge-shaped impaction defect of the posterolateral humeral head (Hill-Sachs lesion). No glenoid rim fracture identified. No proximal humeral shaft fracture.",
+        cartilage: "The glenohumeral joint is incongruent due to the dislocation. The acromioclavicular joint space is normal.",
+        softTissues: "Soft-tissue swelling around the shoulder. The visualised lung apex is clear.",
+        impression: "Anterior glenohumeral dislocation with a Hill-Sachs lesion. Post-reduction radiographs are recommended.",
+      },
+      author: SAMPLE_AUTHOR,
+    },
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["AP and scapular Y projections", "diagnostic exposure"] },
+      alignment: { maxPoints: 25, keyPoints: ["anterior glenohumeral dislocation", "humeral head anterior inferior", "acromioclavicular joint aligned"] },
+      bones: { maxPoints: 20, keyPoints: ["Hill-Sachs lesion", "no glenoid rim fracture"] },
+      cartilage: { maxPoints: 10, keyPoints: ["glenohumeral joint incongruent", "acromioclavicular joint normal"] },
+      softTissues: { maxPoints: 15, keyPoints: ["soft tissue swelling", "lung apex clear"] },
+      impression: { maxPoints: 20, keyPoints: ["anterior dislocation", "Hill-Sachs", "post-reduction radiographs"] },
+    },
+    acceptedTerminology: ["Glenohumeral joint", "Anterior dislocation", "Hill-Sachs lesion", "Bankart lesion", "Scapular Y projection", "Subcoracoid"],
+    coachHints: {
+      adequacy: ["Why is a second, orthogonal projection essential at the shoulder?", "Comment on whether pain has limited positioning and whether the study is still diagnostic."],
+      alignment: ["Where does the humeral head sit in relation to the glenoid on each projection?", "On the scapular Y view, the humeral head should sit over the centre of the 'Y'. Does it?"],
+      bones: ["Once alignment is assessed, look for associated impaction or rim fractures.", "Inspect the contour of the posterolateral humeral head and the anterior-inferior glenoid rim."],
+      cartilage: ["Comment on the congruity of the glenohumeral and acromioclavicular joints.", "Is the glenohumeral joint space visible in its normal position?"],
+      softTissues: ["Describe the soft tissues and remember the visible lung apex.", "Report relevant negatives in the soft tissues."],
+      impression: ["Combine alignment and any associated bony injury into one clear statement.", "What imaging would the referrer need after treatment?"],
+    },
+    relatedArticles: ["mechanisms-of-injury", "technical-adequacy", "clear-impression"],
+    whyItMatters: {
+      missedFinding: "Missing the Hill-Sachs or glenoid rim injury after recognising the dislocation.",
+      clinicalImpact: "Associated bony injuries increase the risk of recurrent instability and can change surgical management.",
+      remediationTip: "Satisfaction of search: after finding the dislocation, always look for the associated fracture.",
+    },
+  },
+  {
+    id: "chest-007",
+    code: "WXR-CHE-007",
+    title: "Chest — Sudden pleuritic chest pain",
+    subtitle: "Young adult with acute breathlessness",
+    region: "Chest",
+    modality: "X-Ray",
+    examination: "Chest radiograph — erect PA (single view)",
+    pathology: "Left pneumothorax",
+    difficulty: "Advanced",
+    caseType: "single",
+    views: [{ label: "PA" }],
+    access: "premium",
+    modes: ["coach", "exam"],
+    examMinutes: 10,
+    averageCompletionMinutes: 9,
+    targetProfessions: ["Radiography", "Medical"],
+    presentingQuestion: "Is there a cause for this patient's sudden chest pain and breathlessness?",
+    reportingTask: "Write a structured report for this single chest radiograph and finish with a clinical impression that communicates urgency appropriately.",
+    learningObjectives: [
+      "Systematically search the lung periphery and apices.",
+      "Describe a pleural abnormality by side and approximate size.",
+      "Recognise and report signs that would indicate tension.",
+    ],
+    patient: {
+      age: 19,
+      gender: "Male",
+      clinicalHistory: "19-year-old tall, thin male with sudden onset left pleuritic chest pain and breathlessness at rest that began while studying. No trauma.",
+      indication: "Query pneumothorax.",
+      referrer: "Emergency Department (sample referral)",
+    },
+    goldStandard: {
+      sections: {
+        adequacy: "Single erect PA chest radiograph. Adequate inspiration, not rotated and adequately exposed.",
+        alignment: "The trachea is central with no mediastinal shift to suggest tension.",
+        bones: "No rib fracture. The visualised osseous structures are unremarkable.",
+        cartilage: "The costophrenic angles are sharp with no pleural effusion.",
+        softTissues: "A visible left visceral pleural line with absent lung markings peripherally, measuring approximately 3 cm at the apex, in keeping with a left pneumothorax. The right lung is clear. Heart size is normal. No subcutaneous emphysema.",
+        impression: "Large left pneumothorax without radiographic signs of tension. Urgent clinical review is recommended.",
+      },
+      author: SAMPLE_AUTHOR,
+    },
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["erect PA chest", "adequate inspiration not rotated"] },
+      alignment: { maxPoints: 15, keyPoints: ["trachea central", "no mediastinal shift"] },
+      bones: { maxPoints: 10, keyPoints: ["no rib fracture"] },
+      cartilage: { maxPoints: 10, keyPoints: ["costophrenic angles sharp", "no pleural effusion"] },
+      softTissues: { maxPoints: 30, keyPoints: ["visceral pleural line", "absent lung markings", "no subcutaneous emphysema"] },
+      impression: { maxPoints: 25, keyPoints: ["left pneumothorax", "no tension", "urgent clinical review"] },
+    },
+    acceptedTerminology: ["Visceral pleural line", "Pneumothorax", "Mediastinal shift", "Tension", "Subcutaneous emphysema", "Lung markings"],
+    coachHints: {
+      adequacy: ["Comment on projection, inspiration, rotation and exposure.", "A single view limits assessment — is this one technically adequate?"],
+      alignment: ["Where are the trachea and mediastinum?", "Any shift away from one side could change the urgency of your report."],
+      bones: ["Trace the ribs carefully — trauma is not the only cause of chest pain, but check anyway.", "Report the bones even if they are normal."],
+      cartilage: ["Check both costophrenic angles.", "Is there any fluid in the pleural space?"],
+      softTissues: ["Follow the lung markings all the way out to the chest wall on both sides.", "Look closely at the apices for a thin white line with no markings beyond it."],
+      impression: ["Lead with the most urgent finding, including side and size.", "State whether there are signs of tension and what action is needed."],
+    },
+    relatedArticles: ["systematic-chest-review", "clear-impression", "technical-adequacy"],
+    whyItMatters: {
+      missedFinding: "Not tracing lung markings to the periphery at the apex.",
+      clinicalImpact: "An unrecognised pneumothorax can enlarge and progress to tension, a life-threatening emergency.",
+      remediationTip: "Always check the apices and lateral costophrenic regions for a visceral pleural line.",
+    },
+  },
+  {
+    id: "knee-008",
+    code: "WXR-KNE-008",
+    title: "Knee — Fall from a ladder",
+    subtitle: "Rapid swelling, unable to weight-bear",
+    region: "Knee",
+    modality: "X-Ray",
+    examination: "Right knee radiograph — horizontal-beam lateral (single view)",
+    pathology: "Lipohaemarthrosis with subtle tibial plateau fracture",
+    difficulty: "Advanced",
+    caseType: "single",
+    views: [{ label: "Horizontal-beam lateral" }],
+    access: "premium",
+    modes: ["coach", "exam"],
+    examMinutes: 10,
+    averageCompletionMinutes: 10,
+    targetProfessions: ["Radiography", "Medical"],
+    presentingQuestion: "Is there evidence of an intra-articular injury?",
+    reportingTask: "Write a structured report for this single projection, acknowledging its limitations, and finish with a clinical impression and recommendation.",
+    learningObjectives: [
+      "Explain why a horizontal-beam lateral is used after acute knee trauma.",
+      "Recognise soft-tissue signs of an intra-articular fracture.",
+      "Recommend further imaging when a single view is limited.",
+    ],
+    patient: {
+      age: 45,
+      gender: "Female",
+      clinicalHistory: "45-year-old female who fell approximately 1.5 m from a ladder, landing on an extended right leg. Rapid knee swelling and unable to weight-bear.",
+      indication: "Query fracture.",
+      referrer: "Emergency Department (sample referral)",
+    },
+    goldStandard: {
+      sections: {
+        adequacy: "Single horizontal-beam (cross-table) lateral projection of the right knee. Adequate exposure. Assessment is limited by the single view; AP and oblique projections would complete the series.",
+        alignment: "Patellofemoral alignment is maintained. No tibiofemoral subluxation.",
+        bones: "Subtle cortical irregularity of the anterior tibial plateau, suspicious for a tibial plateau fracture.",
+        cartilage: "Joint space assessment is limited on this single projection.",
+        softTissues: "A fat-fluid level within the suprapatellar bursa, in keeping with a lipohaemarthrosis.",
+        impression: "Lipohaemarthrosis indicating an intra-articular fracture, with a subtle tibial plateau fracture suspected. CT is recommended for characterisation.",
+      },
+      author: SAMPLE_AUTHOR,
+    },
+    rubric: {
+      adequacy: { maxPoints: 10, keyPoints: ["horizontal beam lateral", "single view limited"] },
+      alignment: { maxPoints: 10, keyPoints: ["patellofemoral alignment maintained", "no subluxation"] },
+      bones: { maxPoints: 25, keyPoints: ["tibial plateau fracture", "cortical irregularity"] },
+      cartilage: { maxPoints: 10, keyPoints: ["joint space assessment limited"] },
+      softTissues: { maxPoints: 25, keyPoints: ["fat-fluid level", "suprapatellar lipohaemarthrosis"] },
+      impression: { maxPoints: 20, keyPoints: ["lipohaemarthrosis", "intra-articular fracture", "CT recommended"] },
+    },
+    acceptedTerminology: ["Horizontal-beam lateral", "Lipohaemarthrosis", "Fat-fluid level", "Suprapatellar bursa", "Tibial plateau", "Intra-articular"],
+    coachHints: {
+      adequacy: ["What type of lateral projection is this, and why would it be chosen after trauma?", "What are the limitations of reporting from a single projection?"],
+      alignment: ["Assess patellofemoral and tibiofemoral alignment.", "Is the patella in a normal position relative to the femur?"],
+      bones: ["Trace the femoral condyles, patella and tibial plateau cortices.", "Look carefully at the tibial plateau for any subtle cortical irregularity."],
+      cartilage: ["How confidently can you assess the joint space on this projection?", "Say so if a single view limits your assessment."],
+      softTissues: ["The suprapatellar bursa is key on this projection.", "Look for a horizontal interface between two different densities within the bursa."],
+      impression: ["What does a soft-tissue sign in the joint tell you about the bones, even if no fracture is obvious?", "Is further imaging needed to answer the clinical question?"],
+    },
+    relatedArticles: ["mechanisms-of-injury", "technical-adequacy", "clear-impression"],
+    whyItMatters: {
+      missedFinding: "Missing the fat-fluid level in the suprapatellar bursa.",
+      clinicalImpact: "A lipohaemarthrosis implies an intra-articular fracture even when the fracture itself is occult on radiographs.",
+      remediationTip: "On every horizontal-beam lateral, look for a fat-fluid level before concluding there is no fracture.",
+    },
   },
 ];
+
+export function getCase(id: string) {
+  return demoCases.find((item) => item.id === id);
+}
+
+/** The first supplied image for a case, if any (thumbnails fall back to a labelled placeholder). */
+export function caseThumbnail(caseItem: Pick<CaseItem, "views">) {
+  return caseItem.views.find((view) => view.image)?.image;
+}
+
+export function caseTypeLabel(caseItem: Pick<CaseItem, "caseType" | "views">) {
+  return caseItem.caseType === "single" ? "Single view" : `Series · ${caseItem.views.length} views`;
+}
 
 export interface StudentProfile {
   id: string;
   name: string;
   email: string;
   role: "student" | "admin";
-  profession: "Radiography" | "Chiropractic" | "Podiatry" | "Medical";
+  profession: Profession;
   institution: string;
   studyYear: string;
-  avatarUrl?: string;
-  casesCompleted: number;
-  averageScore: number;
-  streakDays: number;
-  examReadinessScore: number;
-  competencyRadar: {
-    anatomy: number;
-    pathology: number;
-    terminology: number;
-    structure: number;
-    secondaryFindings: number;
-  };
 }
 
 export const demoStudentProfile: StudentProfile = {
@@ -343,17 +635,6 @@ export const demoStudentProfile: StudentProfile = {
   profession: "Radiography",
   institution: "University of Sydney (USYD)",
   studyYear: "3rd Year (B.Rad.Sci)",
-  casesCompleted: 18,
-  averageScore: 84,
-  streakDays: 5,
-  examReadinessScore: 88,
-  competencyRadar: {
-    anatomy: 88,
-    pathology: 78,
-    terminology: 85,
-    structure: 92,
-    secondaryFindings: 72,
-  },
 };
 
 export const demoAdminProfile: StudentProfile = {
@@ -364,148 +645,4 @@ export const demoAdminProfile: StudentProfile = {
   profession: "Radiography",
   institution: "Monash University / WriteXrayReports Examiner Board",
   studyYear: "Academic Coordinator",
-  casesCompleted: 142,
-  averageScore: 96,
-  streakDays: 42,
-  examReadinessScore: 100,
-  competencyRadar: {
-    anatomy: 98,
-    pathology: 96,
-    terminology: 98,
-    structure: 99,
-    secondaryFindings: 94,
-  },
 };
-
-export interface StudentReportSubmission {
-  id: string;
-  caseId: string;
-  caseTitle: string;
-  dateSubmitted: string;
-  score: number;
-  mode: "Coach" | "Examiner";
-  status: "Completed" | "In Progress" | "Draft";
-  mark: "High Distinction" | "Distinction" | "Credit" | null;
-  timeSubmitted: string;
-  region: string;
-  viewsLabel: string;
-  views: string[];
-  favourite: boolean;
-  feedbackReceived: boolean;
-  submittedText: {
-    clinicalDetails: string;
-    technique: string;
-    findings: string;
-    impression: string;
-  };
-  feedback: {
-    overallGrade: string;
-    strengths: string[];
-    weaknesses: string[];
-    missedFindings: string[];
-    whyItMatters: string;
-    suggestedTerminology: Array<{ original: string; suggested: string }>;
-    markingBreakdown: Array<{ criterion: string; score: number; maxScore: number }>;
-  };
-}
-
-export const demoReportHistory: StudentReportSubmission[] = [
-  {
-    id: "rep-001",
-    caseId: "chest-case-01",
-    caseTitle: "Chest – Case 01: Right Middle Lobe Consolidation",
-    dateSubmitted: "02 Sep 2026",
-    score: 86,
-    mode: "Coach",
-    status: "Completed",
-    mark: "High Distinction",
-    timeSubmitted: "11:15 am",
-    region: "Chest",
-    viewsLabel: "PA & Lateral (2 Views)",
-    views: ["PA View", "Lateral View"],
-    favourite: true,
-    feedbackReceived: true,
-    submittedText: {
-      clinicalDetails: "58-year-old male presenting with shortness of breath, fever and right sided pleuritic chest pain.",
-      technique: "PA and lateral chest radiograph. Adequate inspiration.",
-      findings: "There is an area of increased density in the right lung. It covers the middle zone and blurs out the right border of the heart. Air bronchograms are seen inside the opacity. Left lung is clear. Heart size is within normal limits. No pleural effusion or pneumothorax.",
-      impression: "Right middle lobe pneumonia. Recommend clinical correlation and follow up radiograph after treatment.",
-    },
-    feedback: {
-      overallGrade: "Grade A — High Pass (OSCE Exam Ready)",
-      strengths: [
-        "Accurately identified air bronchograms within the focal opacity.",
-        "Recognized the right cardiac border obscuration (silhouette sign).",
-        "Clear systematic structure with appropriate negative reporting.",
-      ],
-      weaknesses: [
-        "Used generic term 'density' instead of accepted radiographic term 'focal parenchymal opacity'.",
-      ],
-      missedFindings: [
-        "Minor elevation of the right hemidiaphragm secondary to volume loss.",
-      ],
-      whyItMatters:
-        "Subtle volume loss can indicate early bronchial occlusion or atelectasis. Noting diaphragmatic position ensures full evaluation of pulmonary mechanics.",
-      suggestedTerminology: [
-        { original: "increased density", suggested: "focal parenchymal opacity / consolidation" },
-        { original: "blurs out heart", suggested: "obscures right cardiac margin (positive silhouette sign)" },
-      ],
-      markingBreakdown: [
-        { criterion: "Identification of Right Middle Lobe Opacity", score: 32, maxScore: 35 },
-        { criterion: "Silhouette Sign Interpretation", score: 18, maxScore: 20 },
-        { criterion: "Evaluation of Negative Findings", score: 22, maxScore: 25 },
-        { criterion: "Radiographic Terminology & Structure", score: 14, maxScore: 20 },
-      ],
-    },
-  },
-  {
-    id: "rep-002",
-    caseId: "wrist-case-03",
-    caseTitle: "Wrist – Case 03: Distal Radius Colles' Fracture",
-    dateSubmitted: "29 Aug 2026",
-    score: 74,
-    mode: "Examiner",
-    status: "Completed",
-    mark: "Distinction",
-    timeSubmitted: "4:28 pm",
-    region: "Wrist",
-    viewsLabel: "AP & Lateral (2 Views)",
-    views: ["AP View", "Lateral View"],
-    favourite: false,
-    feedbackReceived: true,
-    submittedText: {
-      clinicalDetails: "64-year-old female post FOOSH fall with severe right wrist pain.",
-      technique: "AP and Lateral right wrist X-rays.",
-      findings: "Fracture line seen near the end of the radius bone. Distal piece is displaced dorsally. Soft tissue swelling present around wrist.",
-      impression: "Distal radius fracture, likely Colles fracture. Suggest orthopedic review.",
-    },
-    feedback: {
-      overallGrade: "Grade B — Pass (Requires Refinement)",
-      strengths: [
-        "Correctly recognized dorsal direction of fracture displacement.",
-        "Correct anatomical identification of distal radius.",
-      ],
-      weaknesses: [
-        "Omitted extra-articular vs intra-articular classification.",
-        "Did not evaluate or report the ulnar styloid process.",
-      ],
-      missedFindings: [
-        "Avulsion fracture of the ulnar styloid process.",
-        "Loss of normal radial inclination angle.",
-      ],
-      whyItMatters:
-        "An unaddressed ulnar styloid fracture or triangular fibrocartilage complex (TFCC) disruption can cause chronic radio-ulnar instability even after distal radius healing.",
-      suggestedTerminology: [
-        { original: "near the end of radius bone", suggested: "distal radial metaphysis" },
-        { original: "distal piece", suggested: "distal fracture fragment" },
-      ],
-      markingBreakdown: [
-        { criterion: "Fracture Localization & Classification", score: 28, maxScore: 35 },
-        { criterion: "Displacement & Angulation Direction", score: 22, maxScore: 25 },
-        { criterion: "Detection of Ulnar Styloid Avulsion", score: 8, maxScore: 20 },
-        { criterion: "Systematic Terminology", score: 16, maxScore: 20 },
-      ],
-    },
-  },
-];
-

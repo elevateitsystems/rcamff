@@ -1,0 +1,15 @@
+export interface Testimonial {
+  id: string;
+  quote: string;
+  name: string;
+  course: string;
+  rating: number;
+  status?: "published" | "draft";
+}
+
+// Sample submissions awaiting approval. Only testimonials an admin publishes appear on the home page.
+export const testimonialSubmissions: Testimonial[] = [
+  { id: "t-emily", quote: "The feedback is so detailed and easy to understand. It's helped me so much with my exams.", name: "Emily R.", course: "Bachelor of Radiography", rating: 5, status: "draft" },
+  { id: "t-liam", quote: "I love how it shows exactly what I missed and how to improve. My marks have gone up!", name: "Liam T.", course: "Bachelor of Radiography", rating: 5, status: "draft" },
+  { id: "t-sophie", quote: "Examiner Mode helped me practise under real exam conditions. I felt so much more prepared.", name: "Sophie M.", course: "Bachelor of Radiography", rating: 5, status: "draft" },
+];

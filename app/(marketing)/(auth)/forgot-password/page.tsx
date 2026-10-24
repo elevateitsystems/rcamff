@@ -1,80 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useActionState } from "react";
 import { AuthCard } from "../components/AuthCard";
 import { AuthSubmitButton } from "../components/AuthSubmitButton";
-import { CheckIcon, LoginIcon } from "@/app/components/icons";
-import Link from "next/link";
+import { FormMessage } from "../components/FormMessage";
+import { LoginIcon } from "@/app/components/icons";
+import { requestPasswordReset, type AuthActionState } from "@/lib/actions/auth";
+
+const initialState: AuthActionState = {};
 
 export default function ForgotPasswordPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [email, setEmail] = useState("");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+  const [state, formAction] = useActionState(requestPasswordReset, initialState);
 
   return (
     <AuthCard
-      title="Reset Your Password"
-      subtitle="Enter your student or university email to receive password recovery instructions."
-      footer={
-        <>
-          Remembered your password?{" "}
-          <Link
-            href="/reset-password"
-            className="font-semibold text-teal-400 hover:text-teal-300"
-          >
-            Back to Sign in
-          </Link>
-        </>
-      }
+      title="Reset your password"
+      subtitle="Enter the email you use for WriteXrayReports and we'll send you a reset link."
+      footer={<>Remembered your password?{" "}<Link href="/login" className="font-semibold text-brand-400 hover:text-brand-300">Back to log in</Link></>}
     >
-      {submitted ? (
-        <div className="rounded-2xl border border-teal-500/30 bg-teal-500/10 p-5 text-center space-y-3">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-teal-400 text-slate-950">
-            <CheckIcon className="h-6 w-6" />
-          </div>
-          <h3 className="text-sm font-bold text-white">Reset Link Sent</h3>
-          <p className="text-xs text-white/70">
-            We have sent password recovery instructions to <strong className="text-white">{email || "your email"}</strong>.
-          </p>
-          <Link
-            href="/login"
-            className="mt-3 inline-flex items-center justify-center rounded-xl bg-teal-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-teal-300"
-          >
-            Set a New Password
-          </Link>
+      {state?.message ? (
+        <div className="space-y-4">
+          <FormMessage type="success">{state.message}</FormMessage>
+          <p className="text-xs leading-5 text-white/60">In the live product you would open the emailed link to choose a new password. For this demo you can continue to the reset step directly.</p>
+          <Link href="/reset-password" className="inline-flex rounded-xl bg-brand-500 px-5 py-2.5 text-xs font-bold text-background">Continue to reset password (demo)</Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form action={formAction} className="flex flex-col gap-4">
+          {state?.error && <FormMessage type="error">{state.error}</FormMessage>}
           <div>
-            <label
-              htmlFor="email"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/80"
-            >
-              Email Address
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@writexray.edu.au"
-              required
-              className="w-full rounded-xl border border-white/10 bg-background px-4 py-2.5 text-xs text-white placeholder-white/40 outline-none transition-colors focus:border-teal-400"
-            />
+            <label htmlFor="email" className="mb-2 block text-xs font-bold text-white/80">Email</label>
+            <input id="email" name="email" type="email" autoComplete="email" placeholder="e.g. student@writexray.edu.au" required className="h-12 w-full rounded-xl border border-white/15 bg-background px-4 text-sm text-white placeholder-white/30 outline-none transition-colors focus:border-brand-400" />
           </div>
-
-          <AuthSubmitButton
-            pendingLabel="Sending reset link…"
-            icon={<LoginIcon className="h-4 w-4" />}
-            className="mt-2 text-slate-950 font-bold bg-teal-400 hover:bg-teal-300"
-          >
-            Send Reset Instructions
-          </AuthSubmitButton>
+          <AuthSubmitButton pendingLabel="Sending reset link…" icon={<LoginIcon className="h-4 w-4" />} className="h-12 text-sm">Send reset link</AuthSubmitButton>
         </form>
       )}
     </AuthCard>

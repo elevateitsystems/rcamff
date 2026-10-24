@@ -1,0 +1,62 @@
+// Phase 1 access options. Prices (AUD) and allowances mirror the Pricing page.
+// All purchases in this phase are simulated — no payment provider is connected.
+export type PlanId = "free" | "semester" | "annual";
+
+export interface PlanDefinition {
+  id: PlanId;
+  name: string;
+  price: string;
+  priceAud: number;
+  period: string;
+  durationDays: number | null;
+  /** Free access covers the two free cases only; paid passes unlock the full library. */
+  fullLibrary: boolean;
+  examinerAttempts: number;
+  summary: string;
+}
+
+export const plans: Record<PlanId, PlanDefinition> = {
+  free: { id: "free", name: "Free Access", price: "$0", priceAud: 0, period: "Elbow + Knee cases", durationDays: null, fullLibrary: false, examinerAttempts: 0, summary: "Two complete cases — Elbow and Knee — with the full reporting and feedback workflow." },
+  semester: { id: "semester", name: "Semester Pass", price: "AUD $99", priceAud: 99, period: "120 days", durationDays: 120, fullLibrary: true, examinerAttempts: 3, summary: "Unlimited Coach Mode across the full case library and 3 Examiner attempts." },
+  annual: { id: "annual", name: "Professional Annual", price: "AUD $149", priceAud: 149, period: "1 year", durationDays: 365, fullLibrary: true, examinerAttempts: 5, summary: "Unlimited Coach Mode for a year and 5 Examiner attempts." },
+};
+
+export const planIds = Object.keys(plans) as PlanId[];
+
+export function isPlanId(value: unknown): value is PlanId {
+  return typeof value === "string" && value in plans;
+}
+
+export function getPlan(id: PlanId | null | undefined): PlanDefinition {
+  return plans[id ?? "free"] ?? plans.free;
+}
+
+export type ProductId = "topup-1" | "topup-3" | "topup-5" | "exam-elite";
+
+export interface ProductDefinition {
+  id: ProductId;
+  name: string;
+  priceAud: number;
+  tokens: number;
+  description: string;
+  expires: boolean;
+}
+
+export const products: Record<ProductId, ProductDefinition> = {
+  "topup-1": { id: "topup-1", name: "Examiner Top-Up · 1 attempt", priceAud: 29, tokens: 1, description: "One additional Examiner attempt.", expires: false },
+  "topup-3": { id: "topup-3", name: "Examiner Top-Up · 3 attempts", priceAud: 79, tokens: 3, description: "Three additional Examiner attempts.", expires: false },
+  "topup-5": { id: "topup-5", name: "Examiner Top-Up · 5 attempts", priceAud: 119, tokens: 5, description: "Five additional Examiner attempts.", expires: false },
+  "exam-elite": { id: "exam-elite", name: "Exam Elite™", priceAud: 499, tokens: 50, description: "50 non-expiring Examiner/OSCE attempts with advanced exam features.", expires: false },
+};
+
+export const topUpIds: ProductId[] = ["topup-1", "topup-3", "topup-5"];
+
+export function isProductId(value: unknown): value is ProductId {
+  return typeof value === "string" && value in products;
+}
+
+export const formatAud = (amount: number) => (amount === 0 ? "$0" : `AUD $${amount.toLocaleString("en-AU")}`);
+
+/** Study Buddy referral rewards (simulated in Phase 1). */
+export const REFERRER_REWARD = 3;
+export const NEW_STUDENT_REWARD = 2;

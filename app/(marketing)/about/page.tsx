@@ -68,7 +68,7 @@ export default function AboutPage() {
 
         <div className="relative flex min-h-[380px] items-center px-6 py-10 sm:min-h-[420px] sm:px-10 lg:min-h-[460px] lg:px-14">
           <div className="max-w-lg">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.1]">
               Built by a Student Who Wanted a Better Way to Learn Reporting
             </h1>
             <p className="mt-5 text-base text-white/65 leading-relaxed">
@@ -175,7 +175,7 @@ export default function AboutPage() {
 
       {/* ========== WHY WRITEXRAYREPORTS EXISTS ========== */}
       <section className="mt-16 max-w-3xl mx-auto text-center">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-[1.15]">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-[1.15]">
           Why WriteXrayReports Exists
         </h2>
         <p className="mt-5 text-base text-white/65 leading-relaxed">

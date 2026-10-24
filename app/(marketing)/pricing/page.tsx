@@ -1,5 +1,18 @@
 import { CheckIcon } from "@/app/components/icons";
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/session";
+import { formatAud, products, topUpIds } from "@/lib/plans";
+import { PurchaseButton } from "@/app/components/ui/Purchase";
+import { PricingPlanCards } from "../components/PricingPlans";
+
+const comparison: Array<[string, string, string, string, string]> = [
+  ["Price (AUD)", "$0", "$99 / 120 days", "$149 / year", "$499 one-time"],
+  ["Case library", "Elbow + Knee", "Full library", "Full library", "Use with any pass"],
+  ["Coach Mode", "2 complete cases", "Unlimited", "Unlimited", "—"],
+  ["Examiner attempts", "Top-ups only", "3 included", "5 included", "50, non-expiring"],
+  ["Feedback & Gold Standard", "✓", "✓", "✓", "✓"],
+  ["Progress & learning intelligence", "✓", "✓", "✓", "Exam readiness tracking"],
+];
 
 /* ---------- Icons ---------- */
 const ClockIcon = ({ className = "h-5 w-5" }) => (
@@ -51,93 +64,6 @@ const GraduationIcon = ({ className = "h-5 w-5" }) => (
   </svg>
 );
 
-/* ---------- Data ---------- */
-const plans = [
-  {
-    id: "free",
-    badge: null,
-    name: "FREE",
-    subtitle: "Try WriteXrayReports",
-    description: "Experience the reporting and feedback process before you commit.",
-    price: "$0",
-    period: "2 complete reports",
-    note: null,
-    features: [
-      "1 Elbow reporting case",
-      "1 Knee reporting case",
-      "AI-powered feedback",
-      "Rubric breakdown",
-      "Gold Standard comparison",
-      "Progress saved to your account",
-    ],
-    cta: "Start Reporting Free",
-    ctaNote: "No credit card required",
-    href: "/signup",
-    style: "free",
-  },
-  {
-    id: "semester",
-    badge: "⭐ SEMESTER FAVOURITE",
-    name: "SEMESTER PASS",
-    subtitle: "Your semester reporting companion",
-    description:
-      "Build your reporting confidence throughout the semester, placement and exam preparation.",
-    price: "$99",
-    period: "/ 120 days",
-    note: "One-time payment",
-    features: [
-      "Unlimited Coach Mode",
-      "Full radiographic case library",
-      "Basic + Series cases",
-      "3 Examiner Attempts included",
-      "Full AI feedback",
-      "Gold Standard comparison",
-      "Rubric breakdown",
-      "Progress Dashboard",
-      "Learning Intelligence + Weakness Tracking",
-      "Reporting Toolkit",
-      "Full Glossary",
-      "Full Knowledge Base",
-      "Complete report history",
-    ],
-    cta: "Choose Semester Pass",
-    ctaNote: "120 days to learn, practise and build confidence.",
-    href: "/signup?plan=semester",
-    style: "semester",
-  },
-  {
-    id: "annual",
-    badge: "BEST LONG-TERM VALUE",
-    name: "PROFESSIONAL ANNUAL",
-    subtitle: "Keep building all year",
-    description:
-      "For students who want consistent reporting practice across their academic year.",
-    price: "$149",
-    period: "/ year",
-    note: "or 4 × $37.25 with Afterpay",
-    features: [
-      "Unlimited Coach Mode for 365 days",
-      "Full radiographic case library",
-      "Basic + Series cases",
-      "5 Examiner Attempts included",
-      "Full AI feedback",
-      "Gold Standard comparison",
-      "Rubric breakdown",
-      "Progress Dashboard",
-      "Learning Intelligence + Weakness Tracking",
-      "Reporting Toolkit",
-      "Full Glossary",
-      "Full Knowledge Base",
-      "Complete report history",
-      "Access to new standard cases and resources",
-    ],
-    cta: "Choose Annual",
-    ctaNote: "One year of reporting practice and progress.",
-    href: "/signup?plan=annual",
-    style: "annual",
-  },
-];
-
 const examEliteFeatures = [
   "50 complete Examiner Attempts",
   "Detailed clinical scenarios",
@@ -170,8 +96,8 @@ const trustItems = [
     icon: <RefreshIcon className="h-5 w-5" />,
   },
   {
-    title: "Secure Payments",
-    description: "Payments processed securely through approved payment providers.",
+    title: "Demo checkout",
+    description: "Purchases in this preview are simulated — no card details are collected and nothing is charged.",
     icon: <LockIcon className="h-5 w-5" />,
   },
   {
@@ -181,12 +107,14 @@ const trustItems = [
   },
 ];
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const user = await getCurrentUser();
+  const hrefFor = user ? (plan: string) => (plan === "free" ? "/cases?access=free" : `/checkout?plan=${plan}`) : undefined;
   return (
     <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       {/* ========== HEADER ========== */}
       <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-white leading-[1.15]">
+        <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-white leading-[1.15]">
           Become exam-ready in radiographic reporting.
         </h1>
         <p className="mt-4 text-base text-white/65 leading-relaxed">
@@ -194,102 +122,34 @@ export default function PricingPage() {
         </p>
         <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400">
           <CheckIcon className="h-4 w-4" />
-          Start with 2 complete reports free. No credit card required.
+          Start with two complete cases free — Elbow and Knee. No payment card required.
         </p>
       </div>
 
       {/* ========== PLAN CARDS ========== */}
-      <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {plans.map((plan) => {
-          const isFree = plan.style === "free";
-          const isSemester = plan.style === "semester";
-          const isAnnual = plan.style === "annual";
+      <PricingPlanCards hrefFor={hrefFor} currentPlan={user?.plan} />
 
-          return (
-            <article
-              key={plan.id}
-              className={`relative flex flex-col rounded-2xl border p-6 transition-all hover:-translate-y-1 ${
-                isFree
-                  ? "border-cyan-500/40 bg-[#0c1a1f]"
-                  : isSemester
-                  ? "border-teal-400/50 bg-[#0a1f1c]"
-                  : "border-amber-400/50 bg-[#1a160c]"
-              }`}
-            >
-              {plan.badge && (
-                <div
-                  className={`absolute z-10 -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                    isSemester
-                      ? "bg-brand-500 text-slate-950"
-                      : "bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950"
-                  }`}
-                >
-                  {plan.badge}
-                </div>
-              )}
-
-              <div className="mt-1">
-                <p
-                  className={`text-[11px] font-bold uppercase tracking-wider ${
-                    isFree
-                      ? "text-cyan-400/80"
-                      : isSemester
-                      ? "text-teal-400/80"
-                      : "text-amber-400/80"
-                  }`}
-                >
-                  {plan.name}
-                </p>
-                <h2 className="mt-1 text-[15px] font-bold text-white leading-snug">
-                  {plan.subtitle}
-                </h2>
-                <p className="mt-1.5 text-xs text-white/50 leading-relaxed">
-                  {plan.description}
-                </p>
-              </div>
-
-              <div className="mt-5">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-[2.5rem] font-extrabold text-white leading-none">
-                    {plan.price}
-                  </span>
-                  <span className="text-sm text-white/50">{plan.period}</span>
-                </div>
-                {plan.note && (
-                  <p className={`mt-1 text-xs font-medium ${isAnnual ? "text-amber-400" : "text-white/50"}`}>
-                    {plan.note}
-                  </p>
-                )}
-              </div>
-
-              <ul className="mt-6 flex-1 space-y-2.5">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2 text-[12px] text-white/70">
-                    <CheckIcon className="h-3.5 w-3.5 shrink-0 text-emerald-400 mt-0.5" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-7">
-                <Link
-                  href={plan.href}
-                  className={`flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
-                    isFree
-                      ? "bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/30"
-                      : isSemester
-                      ? "bg-teal-400 text-slate-950 hover:bg-teal-300 shadow-md shadow-teal-500/25"
-                      : "bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-md shadow-amber-500/25"
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
-                <p className="mt-2 text-center text-[11px] text-white/40">{plan.ctaNote}</p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      {/* ========== EXAMINER TOP-UPS ========== */}
+      <section className="mt-14 rounded-2xl border border-violet-500/30 bg-violet-950/20 p-6 sm:p-8" aria-labelledby="topups-title">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-violet-300">Examiner Top-Ups</p>
+            <h2 id="topups-title" className="mt-2 text-2xl font-bold text-white">Need more exam practice?</h2>
+            <p className="mt-2 max-w-xl text-sm text-white/60">Add Examiner attempts to any account. Each attempt is used only when you confirm the start of a timed Examiner session.</p>
+          </div>
+          <p className="text-xs text-white/45">Simulated purchase in this demo — no payment is processed.</p>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {topUpIds.map((id) => (
+            <div key={id} className="flex flex-col rounded-xl border border-white/10 bg-[#141a33] p-5">
+              <p className="text-sm font-semibold text-white/70">{products[id].tokens} Examiner attempt{products[id].tokens > 1 ? "s" : ""}</p>
+              <p className="mt-2 text-3xl font-bold text-white">{formatAud(products[id].priceAud)}</p>
+              <p className="mt-1 text-xs text-white/50">{(products[id].priceAud / products[id].tokens).toFixed(2)} per attempt · non-expiring</p>
+              <PurchaseButton productId={id} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl border border-violet-400/50 px-4 text-xs font-bold text-violet-100 transition hover:bg-violet-500/20">{user ? "Buy top-up (demo)" : "Log in to buy"}</PurchaseButton>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* ========== TRUST BAR ========== */}
       <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -316,7 +176,7 @@ export default function PricingPage() {
               <span className="text-sm font-bold tracking-wider uppercase">Exam Elite™</span>
             </div>
 
-            <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-white leading-tight">
               Ready to take exam preparation seriously?
               <br />
               <span className="text-violet-300">Train until you know you&apos;re ready.</span>
@@ -346,17 +206,13 @@ export default function PricingPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pt-4 border-t border-white/10">
               <div>
-                <p className="text-4xl font-extrabold text-white">$499</p>
-                <p className="text-sm text-white/50">one-time payment</p>
-                <p className="text-xs text-violet-300/80 mt-0.5">or 4 × $124.75 with Afterpay</p>
+                <p className="text-4xl font-bold text-white">AUD $499</p>
+                <p className="text-sm text-white/50">one-time payment · 50 non-expiring Examiner/OSCE attempts</p>
               </div>
               <div className="text-right">
-                <Link
-                  href="/exam-elite"
-                  className="inline-flex items-center justify-center rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold px-6 py-3 text-sm shadow-lg shadow-violet-500/30 transition-all"
-                >
-                  Get Exam Elite™
-                </Link>
+                <PurchaseButton productId="exam-elite" className="inline-flex items-center justify-center rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold px-6 py-3 text-sm shadow-lg shadow-violet-500/30 transition-all">
+                  {user ? "Get Exam Elite™ (demo)" : "Log in to get Exam Elite™"}
+                </PurchaseButton>
                 <p className="mt-2 text-[11px] text-white/40">
                   50 attempts. No expiry. Prepare at your pace.
                 </p>
@@ -426,21 +282,32 @@ export default function PricingPage() {
         </div>
       </section>
 
+      {/* ========== PLAN COMPARISON ========== */}
+      <section className="mt-16" aria-labelledby="compare-title">
+        <h3 id="compare-title" className="text-center text-xl sm:text-2xl font-bold text-white">Compare plans</h3>
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="bg-surface text-xs uppercase tracking-wider text-white/55"><tr><th className="px-4 py-3">Feature</th><th className="px-4 py-3">Free Access</th><th className="px-4 py-3 text-teal-300">Semester Pass</th><th className="px-4 py-3 text-amber-300">Professional Annual</th><th className="px-4 py-3 text-violet-300">Exam Elite™</th></tr></thead>
+            <tbody className="divide-y divide-white/10">{comparison.map(([feature, ...cells]) => <tr key={feature}><th scope="row" className="px-4 py-3 font-semibold text-white/80">{feature}</th>{cells.map((cell, index) => <td key={index} className="px-4 py-3 text-white/65">{cell}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
       {/* ========== Final CTA ========== */}
       <section className="mt-16 text-center">
-        <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
+        <h3 className="text-2xl sm:text-3xl font-bold text-white">
           Stop wondering if you&apos;re ready.
           <br />
           <span className="text-teal-300">Start building the reporting confidence to know you are.</span>
         </h3>
         <Link
-          href="/signup"
+          href={user ? "/cases?access=free" : "/signup"}
           className="mt-6 inline-flex items-center justify-center rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold px-8 py-3.5 text-sm shadow-lg shadow-teal-500/25 transition-all"
         >
-          Start Your 2 Free Reports
+          Start Free Practice
         </Link>
         <p className="mt-3 text-sm text-white/40">
-          No credit card. No time limit. Just start reporting.
+          No payment card. Elbow and Knee cases with the full feedback workflow.
         </p>
       </section>
     </main>

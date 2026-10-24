@@ -24,7 +24,7 @@ export function AiFeedbackCard({ className = "" }: { className?: string }) {
       <div className="mt-3 flex justify-center">
         <div className="relative flex items-center justify-center">
           <CircularProgress value={86} />
-          <span className="absolute text-lg font-extrabold text-white">86%</span>
+          <span className="absolute text-lg font-bold text-white">86%</span>
         </div>
       </div>
 
@@ -41,7 +41,7 @@ export function AiFeedbackCard({ className = "" }: { className?: string }) {
       </ul>
 
       <Link
-        href="/workspace/chest-case-01/feedback"
+        href="/how-it-works"
         className="mt-3 flex items-center justify-between rounded-lg bg-teal-500/10 px-3 py-1.5 text-xs font-semibold text-teal-300 transition-colors hover:bg-teal-500/20 border border-teal-500/20"
       >
         <span>View Full Assessment</span>

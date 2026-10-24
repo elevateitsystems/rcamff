@@ -1,0 +1,236 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowLeft, Eye, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { itemId, resetCollection, saveCollection, useCollection, type CollectionName, type ContentCollections } from "@/lib/store/content";
+import { useHydrated } from "@/lib/store/local";
+
+type Item = Record<string, unknown> & { status?: "published" | "draft" };
+
+export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows";
+
+export interface FieldConfig {
+  /** Dotted paths reach nested values, e.g. "patient.clinicalHistory". */
+  key: string;
+  label: string;
+  type: FieldType;
+  options?: string[];
+  required?: boolean;
+  help?: string;
+  wide?: boolean;
+  /** For "rows": the column names of each pipe-separated line. */
+  columns?: string[];
+}
+
+export interface Column {
+  header: string;
+  cell: (item: Item) => ReactNode;
+}
+
+interface AdminCollectionManagerProps {
+  collection: CollectionName;
+  title: string;
+  description: string;
+  itemLabel: string;
+  fields: FieldConfig[];
+  columns: Column[];
+  createItem: () => Item;
+  /** Derives the id/slug for a new item from its title field. */
+  idField: "id" | "slug";
+  titleField: string;
+  previewHref?: (item: Item) => string;
+  searchText: (item: Item) => string;
+}
+
+function getPath(item: Item, path: string): unknown {
+  return path.split(".").reduce<unknown>((value, key) => (value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined), item);
+}
+
+function setPath(item: Item, path: string, value: unknown): Item {
+  const [head, ...rest] = path.split(".");
+  if (!rest.length) return { ...item, [head]: value };
+  return { ...item, [head]: setPath(((item[head] as Item) ?? {}) as Item, rest.join("."), value) };
+}
+
+function toText(field: FieldConfig, value: unknown): string {
+  if (field.type === "list") return Array.isArray(value) ? value.join("\n") : "";
+  if (field.type === "rows") {
+    if (!Array.isArray(value)) return "";
+    const columns = field.columns ?? [];
+    return value.map((row) => columns.map((column) => {
+      const cell = (row as Record<string, unknown>)[column];
+      return Array.isArray(cell) ? cell.join("; ") : String(cell ?? "");
+    }).join(" | ")).join("\n");
+  }
+  return value === undefined || value === null ? "" : String(value);
+}
+
+function fromText(field: FieldConfig, text: string, previous: unknown): unknown {
+  if (field.type === "list") return text.split("\n").map((line) => line.trim()).filter(Boolean);
+  if (field.type === "number") return Number(text) || 0;
+  if (field.type === "rows") {
+    const columns = field.columns ?? [];
+    const sample = Array.isArray(previous) && previous[0] ? (previous[0] as Record<string, unknown>) : {};
+    return text.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+      const cells = line.split("|").map((cell) => cell.trim());
+      return Object.fromEntries(columns.map((column, index) => {
+        const raw = cells[index] ?? "";
+        if (Array.isArray(sample[column]) || column === "keyPoints") return [column, raw.split(";").map((part) => part.trim()).filter(Boolean)];
+        if (typeof sample[column] === "number" || column === "maxPoints") return [column, Number(raw) || 0];
+        return [column, raw];
+      }));
+    });
+  }
+  return text;
+}
+
+export function slugify(value: string) {
+  return value.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || `item-${Date.now().toString(36)}`;
+}
+
+export function AdminCollectionManager(props: AdminCollectionManagerProps) {
+  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, searchText } = props;
+  const hydrated = useHydrated();
+  const items = useCollection(collection) as unknown as Item[];
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [editing, setEditing] = useState<{ item: Item; isNew: boolean } | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const visible = useMemo(() => items.filter((item) => {
+    const status = item.status === "draft" ? "draft" : "published";
+    if (statusFilter !== "all" && status !== statusFilter) return false;
+    return !query.trim() || searchText(item).toLowerCase().includes(query.trim().toLowerCase());
+  }), [items, query, searchText, statusFilter]);
+
+  const persist = (next: Item[], message: string) => {
+    saveCollection(collection, next as unknown as ContentCollections[typeof collection]);
+    setNotice(message);
+  };
+
+  const openEditor = (item: Item, isNew: boolean) => {
+    setEditing({ item, isNew });
+    setForm(Object.fromEntries(fields.map((field) => [field.key, toText(field, getPath(item, field.key))])));
+    setError("");
+  };
+
+  const saveItem = (status: "published" | "draft") => {
+    if (!editing) return;
+    const missing = fields.find((field) => field.required && !form[field.key]?.trim());
+    if (missing) {
+      setError(`${missing.label} is required.`);
+      return;
+    }
+    let next: Item = { ...editing.item, status };
+    for (const field of fields) next = setPath(next, field.key, fromText(field, form[field.key] ?? "", getPath(editing.item, field.key)));
+    if (editing.isNew) {
+      let id = slugify(String(getPath(next, titleField) ?? itemLabel));
+      while (items.some((item) => itemId(collection, item as never) === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
+      next = { ...next, [idField]: id };
+      persist([next, ...items], `${itemLabel} created${status === "draft" ? " as a draft" : " and published"}.`);
+    } else {
+      const currentId = itemId(collection, editing.item as never);
+      persist(items.map((item) => (itemId(collection, item as never) === currentId ? next : item)), `${itemLabel} saved.`);
+    }
+    setEditing(null);
+  };
+
+  const toggleStatus = (item: Item) => {
+    const id = itemId(collection, item as never);
+    const status = item.status === "draft" ? "published" : "draft";
+    persist(items.map((entry) => (itemId(collection, entry as never) === id ? { ...entry, status } : entry)), status === "published" ? `${itemLabel} published.` : `${itemLabel} moved to drafts and hidden from students.`);
+  };
+
+  const removeItem = (item: Item) => {
+    if (!window.confirm(`Delete this ${itemLabel.toLowerCase()}? Students will no longer see it.`)) return;
+    const id = itemId(collection, item as never);
+    persist(items.filter((entry) => itemId(collection, entry as never) !== id), `${itemLabel} deleted.`);
+  };
+
+  const reset = () => {
+    if (!window.confirm(`Restore the original ${title.toLowerCase()}? Your edits in this browser will be discarded.`)) return;
+    resetCollection(collection);
+    setNotice("Original content restored.");
+  };
+
+  const fieldClass = "w-full rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400";
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 text-white sm:px-6 lg:px-8">
+      <Link href="/admin" className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
+      <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-400">Admin · Content management</p>
+          <h1 className="mt-2 text-3xl font-bold">{title}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-white/60">{description}</p>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold text-white/70 hover:text-white"><RotateCcw className="h-4 w-4" /> Restore defaults</button>
+          <button type="button" onClick={() => openEditor(createItem(), true)} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background hover:brightness-110"><Plus className="h-4 w-4" /> Add {itemLabel}</button>
+        </div>
+      </div>
+
+      {notice && <p role="status" className="mt-5 rounded-lg border border-brand-400/30 bg-brand-400/10 px-4 py-2.5 text-xs text-brand-300">{notice}</p>}
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <label className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label="Search" className={`${fieldClass} pl-9`} /></label>
+        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label="Filter by status" className={`${fieldClass} sm:w-48`}><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select>
+      </div>
+
+      <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead className="border-b border-border-subtle text-[10px] uppercase tracking-wider text-white/50"><tr>{columns.map((column) => <th key={column.header} className="px-4 py-3 font-semibold">{column.header}</th>)}<th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 text-right font-semibold">Actions</th></tr></thead>
+          <tbody className="divide-y divide-border-subtle">
+            {!hydrated ? <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-xs text-white/50">Loading…</td></tr> : visible.length === 0 ? (
+              <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-xs text-white/50">No {title.toLowerCase()} match.</td></tr>
+            ) : visible.map((item) => (
+              <tr key={itemId(collection, item as never)} className="align-top">
+                {columns.map((column) => <td key={column.header} className="px-4 py-3">{column.cell(item)}</td>)}
+                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${item.status === "draft" ? "bg-white/10 text-white/60" : "bg-brand-400/15 text-brand-300"}`}>{item.status === "draft" ? "Draft" : "Published"}</span></td>
+                <td className="px-4 py-3"><div className="flex justify-end gap-1">
+                  {previewHref && item.status !== "draft" && <Link href={previewHref(item)} target="_blank" aria-label="Preview" title="Preview" className="grid h-8 w-8 place-items-center rounded-md text-white/60 hover:bg-white/5 hover:text-white"><Eye className="h-4 w-4" /></Link>}
+                  <button type="button" onClick={() => openEditor(item, false)} aria-label="Edit" title="Edit" className="grid h-8 w-8 place-items-center rounded-md text-white/60 hover:bg-white/5 hover:text-white"><Pencil className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => toggleStatus(item)} className="rounded-md px-2 text-[11px] font-semibold text-brand-300 hover:bg-white/5">{item.status === "draft" ? "Publish" : "Unpublish"}</button>
+                  <button type="button" onClick={() => removeItem(item)} aria-label="Delete" title="Delete" className="grid h-8 w-8 place-items-center rounded-md text-red-300/80 hover:bg-red-500/10 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
+                </div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-[11px] text-white/45">{items.length} total · {items.filter((item) => item.status === "draft").length} drafts. Changes apply immediately to the student-facing pages.</p>
+
+      {editing && (
+        <div role="dialog" aria-modal="true" aria-label={`${editing.isNew ? "Add" : "Edit"} ${itemLabel}`} className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setEditing(null)}>
+          <div className="flex h-full w-full max-w-2xl flex-col border-l border-border-subtle bg-surface" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4"><h2 className="text-lg font-bold">{editing.isNew ? `Add ${itemLabel}` : `Edit ${itemLabel}`}</h2><button type="button" onClick={() => setEditing(null)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-md hover:bg-white/5"><X className="h-4 w-4" /></button></div>
+            <form className="flex-1 space-y-4 overflow-y-auto px-6 py-5" onSubmit={(event) => { event.preventDefault(); saveItem("published"); }}>
+              {error && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">{error}</p>}
+              {fields.map((field) => (
+                <label key={field.key} className="block">
+                  <span className="mb-1.5 block text-xs font-semibold text-white/80">{field.label}{field.required && <span className="text-brand-400"> *</span>}</span>
+                  {field.type === "select" ? (
+                    <select value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass}>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+                  ) : field.type === "text" || field.type === "number" ? (
+                    <input type={field.type === "number" ? "number" : "text"} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass} />
+                  ) : (
+                    <textarea rows={field.type === "rows" ? 6 : field.wide ? 5 : 3} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={`${fieldClass} font-[inherit] leading-6`} />
+                  )}
+                  {(field.help || field.type === "list" || field.type === "rows") && <span className="mt-1 block text-[11px] text-white/45">{field.help ?? (field.type === "list" ? "One item per line." : `One per line: ${field.columns?.join(" | ")}`)}</span>}
+                </label>
+              ))}
+            </form>
+            <div className="flex justify-end gap-2 border-t border-border-subtle px-6 py-4">
+              <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold">Cancel</button>
+              <button type="button" onClick={() => saveItem("draft")} className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold">Save as draft</button>
+              <button type="button" onClick={() => saveItem("published")} className="rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background">Save & publish</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,59 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Lightbulb, List, Tag, ThumbsUp, UserRound } from "lucide-react";
+import { use, useEffect, useMemo } from "react";
+import type { GlossaryRegion } from "@/lib/content/glossary";
+import { usePublished } from "@/lib/store/content";
+import { useHydrated } from "@/lib/store/local";
+import { recordLearning } from "@/lib/store/learning";
+import { useOptionalSessionUser } from "@/app/components/SessionProvider";
+import { BookmarkButton } from "@/app/components/ui/BookmarkButton";
+
+const regionImages: Record<GlossaryRegion, string> = {
+  Axial: "/assets/chest_xray.png", "Upper Limb": "/assets/chest_xray1.png", "Lower Limb": "/assets/xray_white.png",
+  Spine: "/assets/xray_black.png", Pelvis: "/assets/chest_xray1.png", Paediatric: "/assets/chest_xray.png", General: "/assets/xray_black.png",
+};
+
+export default function GlossaryTermPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
+  const hydrated = useHydrated();
+  const terms = usePublished("glossary");
+  const sorted = useMemo(() => [...terms].sort((a, b) => a.term.localeCompare(b.term)), [terms]);
+  const index = sorted.findIndex((item) => item.slug === slug);
+  const term = sorted[index];
+  const user = useOptionalSessionUser();
+
+  useEffect(() => {
+    if (user && term) recordLearning(user.id, { kind: "glossary", ref: term.slug, label: term.term });
+  }, [term, user]);
+
+  if (!term) {
+    return <div className="glossary-page"><div className="glossary-shell glossary-term-shell">
+      {hydrated && <div className="glossary-empty"><p>This term isn&apos;t in the glossary.</p><Link href="/glossary" className="mt-3 inline-flex text-brand-400">Browse all terms →</Link></div>}
+    </div></div>;
+  }
+
+  const previous = sorted[(index - 1 + sorted.length) % sorted.length];
+  const next = sorted[(index + 1) % sorted.length];
+  const related = term.related.map((relatedSlug) => sorted.find((item) => item.slug === relatedSlug)).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const image = regionImages[term.region];
+  const details: Array<[string, typeof Tag, string]> = [
+    ["Term", Tag, term.term],
+    ["Category", BookOpen, term.category],
+    ["Definition", BookOpen, term.definition],
+    ["Reporting Example", List, term.reportingExample],
+    ["Preferred Alternatives", ThumbsUp, term.alternatives.length ? term.alternatives.join(", ") : "—"],
+    ["Body Region", UserRound, term.region],
+  ];
+
+  return <div className="glossary-page"><div className="glossary-shell glossary-term-shell">
+    <nav className="glossary-breadcrumb" aria-label="Breadcrumb"><Link href="/glossary">Glossary</Link><ArrowRight size={11}/><span>{term.category}</span><ArrowRight size={11}/><span>{term.term}</span></nav>
+    <header className="glossary-term-header"><div><h1>{term.term}</h1><div className="glossary-tags"><i>{term.category}</i><i>{term.region}</i></div><div style={{ marginTop: 12 }}><BookmarkButton kind="glossary" slug={term.slug} label={term.term} /></div></div><div className="glossary-term-nav"><Link href={`/glossary/${previous.slug}`}><ArrowLeft size={12}/> Previous<small>{previous.term}</small></Link><Link href={`/glossary/${next.slug}`}>Next <ArrowRight size={12}/><small>{next.term}</small></Link></div></header>
+
+    {term.pearl && <section className="glossary-pearl"><div><h2><Lightbulb size={17}/> Clinical Pearl</h2><p>{term.pearl}</p></div><Link href={`/cases?search=${encodeURIComponent(term.term.replace(/[’']s\b/, "").split(" ")[0])}`}><ExternalLink size={14}/> Practise with a case</Link></section>}
+    <div className="glossary-detail-grid"><section className="glossary-detail-list">{details.map(([label, Icon, content]) => <div key={label}><div><Icon size={15}/><b>{label}</b></div><p>{content}</p></div>)}</section><section className="glossary-example"><h2>Example Image</h2><div><Image src={image} alt={`${term.region} radiograph`} fill sizes="360px"/></div><p>Decorative {term.region.toLowerCase()} image for orientation only — it does not demonstrate {term.term}.</p><a href={image} target="_blank" rel="noreferrer"><ExternalLink size={13}/> Enlarge Image</a></section></div>
+    {related.length > 0 && <section className="glossary-related"><BookOpen size={15}/><div><b>Related Learning</b><p>Continue building your knowledge with these related terms.</p></div>{related.map((item) => <Link href={`/glossary/${item.slug}`} key={item.slug}>{item.term}<small>→</small></Link>)}</section>}
+  </div></div>;
+}

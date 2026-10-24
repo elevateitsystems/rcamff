@@ -66,8 +66,14 @@ export async function createClient() {
     };
   }
 
+  return createSupabaseServerClient();
+}
+
+/** The real Supabase client. Only call this when Supabase environment variables are set. */
+export async function createSupabaseServerClient() {
+  const cookieStore = await cookies();
   const { createServerClient } = await import("@supabase/ssr");
-  return createServerClient(supabaseUrl, supabaseKey, {
+  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
