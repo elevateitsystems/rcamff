@@ -1,32 +1,38 @@
 "use client";
 
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useState } from "react";
 import { AuthSubmitButton } from "../../components/AuthSubmitButton";
 import { FormMessage } from "../../components/FormMessage";
 import { PasswordField } from "../../components/PasswordField";
 import { LoginIcon } from "@/app/components/icons";
-import { login, type AuthActionState } from "@/lib/actions/auth";
+import { login } from "@/lib/auth/store";
 import Link from "next/link";
-import { GoogleAuthButton } from "../../components/GoogleAuthButton";
-
-const initialState: AuthActionState = {};
 
 export function LoginForm() {
-  const [state, formAction] = useActionState(login, initialState);
-  const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
-
-  const [emailInput, setEmailInput] = useState("");
+  const params = useSearchParams();
+  const [emailInput, setEmailInput] = useState(params.get("email") ?? "");
   const [passwordInput, setPasswordInput] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  // On success the session changes and the guest-only layout redirects to the right page.
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPending(true);
+    setError("");
+    const result = await login(emailInput, passwordInput);
+    if (!result.ok) {
+      setError(result.error);
+      setPending(false);
+    }
+  };
 
   return (
     <div>
-      <GoogleAuthButton next={redirectTo} intent="signin" variant="auth-panel" />
-      <form action={formAction} className="flex flex-col gap-5">
-        {state?.error && <FormMessage type="error">{state.error}</FormMessage>}
-
-        <input type="hidden" name="redirectTo" value={redirectTo} />
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        {params.get("registered") === "1" && !error && <FormMessage type="success">Account created. Log in to continue.</FormMessage>}
+        {error && <FormMessage type="error">{error}</FormMessage>}
 
         <div>
           <label
@@ -42,7 +48,7 @@ export function LoginForm() {
             value={emailInput}
             onChange={(e) => setEmailInput(e.target.value)}
             autoComplete="email"
-            placeholder="e.g. student@writexray.edu.au"
+            placeholder="e.g. name@example.edu"
             required
             className="h-12 w-full rounded-xl border border-white/15 bg-[#101d2a] px-4 text-sm text-white placeholder-white/30 outline-none transition-colors hover:border-white/25 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/10"
           />
@@ -85,6 +91,7 @@ export function LoginForm() {
         </div>
 
         <AuthSubmitButton
+          pending={pending}
           pendingLabel="Signing in to WriteXrayReports…"
           icon={<LoginIcon className="h-4 w-4" />}
           className="h-12 text-sm font-bold text-slate-950 bg-teal-400 hover:bg-teal-300"

@@ -1,20 +1,18 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/session";
+import { useSessionUser } from "@/app/components/SessionProvider";
 import { getPlan } from "@/lib/plans";
 import { PricingPlanCards } from "@/app/(marketing)/components/PricingPlans";
 import { StepHeader } from "../StepHeader";
 
-export const metadata: Metadata = { title: "Choose your access | WriteXrayReports" };
-
-export default async function SubscriptionSelectionPage() {
-  const user = await getCurrentUser();
-  const changing = !!user?.onboarded;
+export default function SubscriptionSelectionPage() {
+  const user = useSessionUser();
   return (
     <>
-      <StepHeader step={2} title={changing ? "Change your access" : "Choose your access"} description={changing ? `You're currently on ${getPlan(user?.plan).name}. Choose the option that fits your study plan.` : "Start free, or choose the pass that fits your semester. You can change this at any time."} />
-      <PricingPlanCards className="mt-14" hrefFor={(plan) => `/checkout?plan=${plan}`} currentPlan={changing ? user?.plan : undefined} />
-      {changing && <p className="mt-8 text-center text-sm"><Link href="/profile?tab=billing" className="font-semibold text-brand-400 hover:text-brand-300">← Back to Billing & Payments</Link></p>}
+      <StepHeader title="Choose your access" description={`You're currently on ${getPlan(user.plan).name}. Choose the option that fits your study plan.`} />
+      <PricingPlanCards className="mt-14" hrefFor={(plan) => `/checkout?plan=${plan}`} currentPlan={user.plan} />
+      <p className="mt-8 text-center text-sm"><Link href="/profile?tab=billing" className="font-semibold text-brand-400 hover:text-brand-300">← Back to Billing & Payments</Link></p>
     </>
   );
 }

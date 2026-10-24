@@ -13,14 +13,9 @@ import {
   QuestionCircleIcon,
   UserPlusIcon,
 } from "./icons";
-import { logout } from "@/lib/actions/auth";
+import { useAuth, useLogout } from "./SessionProvider";
+import { homeFor } from "./RouteGuards";
 import { BookOpen, ClipboardCheck, LibraryBig } from "lucide-react";
-
-interface PublicHeaderProps {
-  isAuthenticated: boolean;
-  userName?: string;
-  dashboardHref?: string;
-}
 
 const publicNavItems = [
   { label: "How It Works", href: "/how-it-works", icon: RocketIcon },
@@ -31,7 +26,12 @@ const publicNavItems = [
   { label: "Support", href: "/support", icon: QuestionCircleIcon },
 ];
 
-export function PublicHeader({ isAuthenticated, userName, dashboardHref = "/dashboard" }: PublicHeaderProps) {
+export function PublicHeader() {
+  const { user } = useAuth();
+  const signOut = useLogout();
+  const isAuthenticated = !!user;
+  const userName = user?.name;
+  const dashboardHref = user ? homeFor(user) : "/dashboard";
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -81,15 +81,16 @@ export function PublicHeader({ isAuthenticated, userName, dashboardHref = "/dash
                   {(userName || "User").charAt(0).toUpperCase()}
                 </span>
                 <span className="font-medium truncate max-w-[100px]">{userName || "User"}</span>
-                <form action={logout}>
+                <div>
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={signOut}
                     title="Log out"
                     className="p-1 text-white/40 hover:text-red-400 transition-colors"
                   >
                     <LogoutIcon className="h-3.5 w-3.5" />
                   </button>
-                </form>
+                </div>
               </div>
             </div>
           ) : (
@@ -171,16 +172,17 @@ export function PublicHeader({ isAuthenticated, userName, dashboardHref = "/dash
                       </span>
                       <span className="font-medium truncate">{userName}</span>
                     </div>
-                    <form action={logout}>
+                    <div>
                       <button
-                        type="submit"
+                        type="button"
+                        onClick={signOut}
                         title="Log out"
                         className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-white/50 hover:text-red-400 transition-colors"
                       >
                         <LogoutIcon className="h-4 w-4" />
                         <span>Log out</span>
                       </button>
-                    </form>
+                    </div>
                   </div>
                 )}
               </div>

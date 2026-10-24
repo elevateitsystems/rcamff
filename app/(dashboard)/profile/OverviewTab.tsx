@@ -1,25 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Activity, ArrowRight, BarChart3, CalendarDays, Coins, FileText, FlaskConical, Mail, Save, Settings2, Target, UserRound, WalletCards } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { initials } from "@/app/components/SidebarContent";
 import { ResetDemoDataButton } from "@/app/components/ui/Demo";
-import { updateProfile, type AuthActionState } from "@/lib/actions/auth";
+import { updateUser } from "@/lib/auth/store";
 import { formatDate, summariseProgress } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { useReports } from "@/lib/store/reports";
 import { Card, CardHead, Stat } from "./ProfileCard";
 
-const initialState: AuthActionState = {};
 const accountTypeLabel = { student: "Student", educator: "Educator", professional: "Healthcare Professional" } as const;
 
 export function OverviewTab() {
   const user = useSessionUser();
   const reports = useReports(user.id);
   const entitlements = useEntitlements(user);
-  const [state, formAction, pending] = useActionState(updateProfile, initialState);
+  const [state, setState] = useState<{ error?: string; message?: string }>({});
+  const save = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const text = (name: string) => String(data.get(name) ?? "").trim();
+    if (!text("name")) return setState({ error: "Please enter your name." });
+    updateUser(user.id, { name: text("name"), profession: text("profession"), institution: text("institution"), studyYear: text("studyYear") });
+    setState({ message: "Your details have been saved." });
+  };
   const progress = useMemo(() => summariseProgress(reports), [reports]);
   const isStudent = user.accountType === "student";
 
@@ -28,7 +35,7 @@ export function OverviewTab() {
       <Card>
         <CardHead icon={UserRound} title="Account details" hint="Shown on your dashboard and reports." />
         <div className="pf-body pf-person"><div className="pf-avatar" aria-hidden="true">{initials(user.name)}</div><div><h3>{user.name}</h3><span className="pf-badge">{user.role === "admin" ? "Educator / Admin" : accountTypeLabel[user.accountType]}</span></div></div>
-        <form action={formAction} className="pf-form">
+        <form onSubmit={save} className="pf-form">
           {state?.error && <p role="alert" className="pf-alert error">{state.error}</p>}
           {state?.message && <p role="status" className="pf-alert">{state.message}</p>}
           <label className="pf-field"><span>Full name</span><input name="name" defaultValue={user.name} required autoComplete="name" className="pf-control" /></label>
@@ -39,7 +46,7 @@ export function OverviewTab() {
             {isStudent ? <label className="pf-field"><span>Year of study</span><input name="studyYear" defaultValue={user.studyYear} placeholder="e.g. Year 3" className="pf-control" /></label> : <input type="hidden" name="studyYear" value={user.studyYear} />}
           </div>
           <label className="pf-field"><span>{user.accountType === "professional" ? "Workplace / organisation" : "Institution"}</span><input name="institution" defaultValue={user.institution} className="pf-control" /></label>
-          <div className="pf-actions"><button type="submit" disabled={pending} className="pf-btn primary"><Save size={16} /> {pending ? "Saving…" : "Save details"}</button><Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link></div>
+          <div className="pf-actions"><button type="submit" className="pf-btn primary"><Save size={16} /> Save details</button><Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link></div>
         </form>
       </Card>
       <Card>

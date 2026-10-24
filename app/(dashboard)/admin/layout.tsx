@@ -1,8 +1,7 @@
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/session";
+"use client";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser();
-  if (user?.role !== "admin") redirect("/dashboard");
-  return children;
+import { RequireAuth } from "@/app/components/RouteGuards";
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <RequireAuth role="admin">{() => children}</RequireAuth>;
 }

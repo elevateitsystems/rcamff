@@ -1,6 +1,8 @@
+"use client";
+
 import { CheckIcon } from "@/app/components/icons";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/session";
+import { useOptionalSessionUser } from "@/app/components/SessionProvider";
 import { formatAud, products, topUpIds } from "@/lib/plans";
 import { PurchaseButton } from "@/app/components/ui/Purchase";
 import { PricingPlanCards } from "../components/PricingPlans";
@@ -107,8 +109,8 @@ const trustItems = [
   },
 ];
 
-export default async function PricingPage() {
-  const user = await getCurrentUser();
+export default function PricingPage() {
+  const user = useOptionalSessionUser();
   const hrefFor = user ? (plan: string) => (plan === "free" ? "/cases?access=free" : `/checkout?plan=${plan}`) : undefined;
   return (
     <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
