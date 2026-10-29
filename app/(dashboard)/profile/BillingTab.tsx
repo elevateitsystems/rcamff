@@ -6,7 +6,8 @@ import { ArrowRight, Coins, FlaskConical, GraduationCap, ReceiptText, Sparkles, 
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { Dialog } from "@/app/components/ui/Dialog";
 import { PurchaseDialog } from "@/app/components/ui/Purchase";
-import { formatAud, products, topUpIds, type ProductId } from "@/lib/plans";
+import { topUpIds, type ProductId } from "@/lib/plans";
+import { formatAud, usePricing } from "@/lib/store/pricing";
 import { formatDate, formatDateTime } from "@/lib/progress";
 import { useEntitlements, type Payment } from "@/lib/store/account";
 import { usePublished } from "@/lib/store/content";
@@ -16,6 +17,7 @@ export function BillingTab({ updated }: { updated: boolean }) {
   const user = useSessionUser();
   const entitlements = useEntitlements(user);
   const cases = usePublished("cases");
+  const products = usePricing().products;
   const { account, examiner, plan } = entitlements;
   const [buying, setBuying] = useState<ProductId | null>(null);
   const [receipt, setReceipt] = useState<Payment | null>(null);
@@ -75,7 +77,7 @@ export function BillingTab({ updated }: { updated: boolean }) {
             ))}
             <div className="pf-offer elite">
               <b><Sparkles size={15} /> Exam Elite™</b>
-              <span>50 attempts · {formatAud(products["exam-elite"].priceAud)} one-time</span>
+              <span>{products["exam-elite"].tokens} attempts · {formatAud(products["exam-elite"].priceAud)} one-time</span>
               <button type="button" onClick={() => setBuying("exam-elite")} className="pf-btn violet sm">Buy (demo)</button>
             </div>
           </div>

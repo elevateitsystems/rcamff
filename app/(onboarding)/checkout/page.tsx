@@ -6,12 +6,14 @@ import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { CheckoutForm } from "./CheckoutForm";
-import { getPlan, isPlanId } from "@/lib/plans";
+import { isPlanId } from "@/lib/plans";
+import { usePricing } from "@/lib/store/pricing";
 import { StepHeader } from "../StepHeader";
 
 function Checkout() {
   const requested = useSearchParams().get("plan");
-  const plan = getPlan(isPlanId(requested) ? requested : "free");
+  const { plans } = usePricing();
+  const plan = plans[isPlanId(requested) ? requested : "free"];
   const paid = plan.id !== "free";
   const user = useSessionUser();
   const includes = [

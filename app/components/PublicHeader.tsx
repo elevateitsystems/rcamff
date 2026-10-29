@@ -31,7 +31,7 @@ export function PublicHeader() {
   const signOut = useLogout();
   const isAuthenticated = !!user;
   const userName = user?.name;
-  const dashboardHref = user ? homeFor(user) : "/dashboard";
+  const dashboardHref = user ? homeFor(user) : "/student/dashboard";
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

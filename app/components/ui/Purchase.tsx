@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ShieldCheck, Sparkles } from "lucide-react";
-import { formatAud, products, type ProductId } from "@/lib/plans";
+import type { ProductId } from "@/lib/plans";
+import { formatAud, usePricing } from "@/lib/store/pricing";
 import { purchaseProduct } from "@/lib/store/account";
 import { useOptionalSessionUser } from "@/app/components/SessionProvider";
 import { ConfirmDialog } from "./Dialog";
@@ -11,7 +12,7 @@ import { toast } from "./Toast";
 
 /** Simulated checkout for top-ups and Exam Elite™. No card details are collected and nothing is charged. */
 export function PurchaseDialog({ productId, userId, open, onClose, onPurchased }: { productId: ProductId; userId: string; open: boolean; onClose: () => void; onPurchased?: () => void }) {
-  const product = products[productId];
+  const product = usePricing().products[productId];
   const [busy, setBusy] = useState(false);
   const elite = productId === "exam-elite";
   return (

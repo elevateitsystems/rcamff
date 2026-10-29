@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
-import { ArrowLeft, Eye, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Eye, ImagePlus, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import { itemId, resetCollection, saveCollection, useCollection, type CollectionName, type ContentCollections } from "@/lib/store/content";
 import { useHydrated } from "@/lib/store/local";
+import { fileToDataUrl } from "@/lib/image";
+import { XrayImage } from "@/app/components/ui/XrayImage";
 
 type Item = Record<string, unknown> & { status?: "published" | "draft" };
 
-export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows";
+export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows" | "views" | "image";
 
 export interface FieldConfig {
   /** Dotted paths reach nested values, e.g. "patient.clinicalHistory". */
@@ -41,6 +43,8 @@ interface AdminCollectionManagerProps {
   titleField: string;
   previewHref?: (item: Item) => string;
   searchText: (item: Item) => string;
+  /** Adjusts an item just before it is saved (e.g. derive one field from another). */
+  transform?: (item: Item) => Item;
 }
 
 function getPath(item: Item, path: string): unknown {
@@ -54,6 +58,7 @@ function setPath(item: Item, path: string, value: unknown): Item {
 }
 
 function toText(field: FieldConfig, value: unknown): string {
+  if (field.type === "views") return JSON.stringify(Array.isArray(value) ? value : []);
   if (field.type === "list") return Array.isArray(value) ? value.join("\n") : "";
   if (field.type === "rows") {
     if (!Array.isArray(value)) return "";
@@ -67,6 +72,9 @@ function toText(field: FieldConfig, value: unknown): string {
 }
 
 function fromText(field: FieldConfig, text: string, previous: unknown): unknown {
+  if (field.type === "views") {
+    try { return JSON.parse(text); } catch { return previous; }
+  }
   if (field.type === "list") return text.split("\n").map((line) => line.trim()).filter(Boolean);
   if (field.type === "number") return Number(text) || 0;
   if (field.type === "rows") {
@@ -85,12 +93,92 @@ function fromText(field: FieldConfig, text: string, previous: unknown): unknown 
   return text;
 }
 
+function Field({ as: Tag, children }: { as: "div" | "label"; children: ReactNode }) {
+  return <Tag className="block">{children}</Tag>;
+}
+
 export function slugify(value: string) {
   return value.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || `item-${Date.now().toString(36)}`;
 }
 
+/** Edits a single image: shows the current picture and lets the admin upload a replacement. */
+function ImageField({ value, label, onChange, onError }: { value: string; label: string; onChange: (next: string) => void; onError: (message: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      onChange(await fileToDataUrl(file, 1200));
+      onError("");
+    } catch (reason) {
+      onError(reason instanceof Error ? reason.message : "That image couldn't be added.");
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+  return (
+    <div className="flex gap-3 rounded-lg border border-border-subtle bg-background p-3" role="group" aria-label={label}>
+      <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-md bg-black"><XrayImage src={value || undefined} alt={label} label="No image" sizes="144px" fit="cover" compact /></div>
+      <div className="min-w-0 flex-1 space-y-2">
+        <p className="text-[11px] text-white/55">{value ? (value.startsWith("data:") ? "Custom image uploaded by an administrator." : "Current image (bundled with the site).") : "No image yet."}</p>
+        <input ref={input} type="file" accept="image/*" className="sr-only" aria-label={`Upload ${label.toLowerCase()}`} onChange={(event) => upload(event.target.files?.[0])} />
+        <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60"><ImagePlus className="h-3.5 w-3.5" />{busy ? "Processing…" : value ? "Replace image" : "Upload image"}</button>
+      </div>
+    </div>
+  );
+}
+
+interface ViewValue { label: string; image?: string }
+
+/** Edits a case's image views: rename, upload or replace a photo, remove the photo, add or remove views. */
+function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (next: string) => void; onError: (message: string) => void }) {
+  const views: ViewValue[] = (() => { try { return JSON.parse(value) as ViewValue[]; } catch { return []; } })();
+  const [busy, setBusy] = useState<number | null>(null);
+  const inputs = useRef<Array<HTMLInputElement | null>>([]);
+  const update = (next: ViewValue[]) => onChange(JSON.stringify(next));
+  const change = (index: number, changes: Partial<ViewValue>) => update(views.map((view, i) => (i === index ? { ...view, ...changes } : view)));
+
+  const upload = async (index: number, file: File | undefined) => {
+    if (!file) return;
+    setBusy(index);
+    try {
+      change(index, { image: await fileToDataUrl(file) });
+      onError("");
+    } catch (reason) {
+      onError(reason instanceof Error ? reason.message : "That image couldn't be added.");
+    } finally {
+      setBusy(null);
+      if (inputs.current[index]) inputs.current[index]!.value = "";
+    }
+  };
+
+  return (
+    <div className="space-y-3" role="group" aria-label="Case images">
+      {views.length === 0 && <p className="rounded-lg border border-dashed border-border-subtle p-4 text-xs text-white/55">No views yet. Add at least one view for the case.</p>}
+      {views.map((view, index) => (
+        <div key={index} className="flex gap-3 rounded-lg border border-border-subtle bg-background p-3">
+          <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-md bg-black"><XrayImage src={view.image} alt={`${view.label} photo`} label={view.label || "No image"} sizes="128px" fit="cover" compact /></div>
+          <div className="min-w-0 flex-1 space-y-2">
+            <input value={view.label} onChange={(event) => change(index, { label: event.target.value })} placeholder="View name, e.g. AP" aria-label={`View ${index + 1} name`} className="w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-400" />
+            <div className="flex flex-wrap gap-2">
+              <input ref={(node) => { inputs.current[index] = node; }} type="file" accept="image/*" className="sr-only" aria-label={`Upload photo for view ${index + 1}`} onChange={(event) => upload(index, event.target.files?.[0])} />
+              <button type="button" onClick={() => inputs.current[index]?.click()} disabled={busy === index} className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60"><ImagePlus className="h-3.5 w-3.5" />{busy === index ? "Processing…" : view.image ? "Replace photo" : "Upload photo"}</button>
+              {view.image && <button type="button" onClick={() => change(index, { image: undefined })} className="rounded-md px-3 py-1.5 text-[11px] font-semibold text-white/60 hover:text-white">Remove photo</button>}
+              <button type="button" onClick={() => update(views.filter((_, i) => i !== index))} disabled={views.length < 2} className="ml-auto inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-[11px] font-semibold text-red-300/90 hover:bg-red-500/10 disabled:opacity-40" title={views.length < 2 ? "A case needs at least one view" : "Remove this view"}><Trash2 className="h-3.5 w-3.5" /> Remove view</button>
+            </div>
+          </div>
+        </div>
+      ))}
+      <button type="button" onClick={() => update([...views, { label: `View ${views.length + 1}` }])} className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-border-subtle px-3 py-2 text-xs font-semibold text-brand-300 hover:border-brand-400"><Plus className="h-3.5 w-3.5" /> Add view</button>
+      <p className="text-[11px] text-white/45">Photos are compressed and stored in this browser. A case with more than one view is shown as an image series.</p>
+    </div>
+  );
+}
+
 export function AdminCollectionManager(props: AdminCollectionManagerProps) {
-  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, searchText } = props;
+  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, searchText, transform } = props;
   const hydrated = useHydrated();
   const items = useCollection(collection) as unknown as Item[];
   const [query, setQuery] = useState("");
@@ -107,8 +195,13 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
   }), [items, query, searchText, statusFilter]);
 
   const persist = (next: Item[], message: string) => {
-    saveCollection(collection, next as unknown as ContentCollections[typeof collection]);
+    const saved = saveCollection(collection, next as unknown as ContentCollections[typeof collection]);
+    if (!saved) {
+      setError("Your browser couldn't store these changes — the uploaded images are probably too large in total. Remove or replace some images and try again.");
+      return false;
+    }
     setNotice(message);
+    return true;
   };
 
   const openEditor = (item: Item, isNew: boolean) => {
@@ -126,14 +219,15 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
     }
     let next: Item = { ...editing.item, status };
     for (const field of fields) next = setPath(next, field.key, fromText(field, form[field.key] ?? "", getPath(editing.item, field.key)));
+    if (transform) next = transform(next);
     if (editing.isNew) {
       let id = slugify(String(getPath(next, titleField) ?? itemLabel));
       while (items.some((item) => itemId(collection, item as never) === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
       next = { ...next, [idField]: id };
-      persist([next, ...items], `${itemLabel} created${status === "draft" ? " as a draft" : " and published"}.`);
+      if (!persist([next, ...items], `${itemLabel} created${status === "draft" ? " as a draft" : " and published"}.`)) return;
     } else {
       const currentId = itemId(collection, editing.item as never);
-      persist(items.map((item) => (itemId(collection, item as never) === currentId ? next : item)), `${itemLabel} saved.`);
+      if (!persist(items.map((item) => (itemId(collection, item as never) === currentId ? next : item)), `${itemLabel} saved.`)) return;
     }
     setEditing(null);
   };
@@ -159,8 +253,8 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
   const fieldClass = "w-full rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400";
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 text-white sm:px-6 lg:px-8">
-      <Link href="/admin" className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 text-white sm:px-6 lg:px-8">
+      <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
       <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-brand-400">Admin · Content management</p>
@@ -210,9 +304,13 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
             <form className="flex-1 space-y-4 overflow-y-auto px-6 py-5" onSubmit={(event) => { event.preventDefault(); saveItem("published"); }}>
               {error && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">{error}</p>}
               {fields.map((field) => (
-                <label key={field.key} className="block">
+                <Field key={field.key} as={field.type === "views" || field.type === "image" ? "div" : "label"}>
                   <span className="mb-1.5 block text-xs font-semibold text-white/80">{field.label}{field.required && <span className="text-brand-400"> *</span>}</span>
-                  {field.type === "select" ? (
+                  {field.type === "image" ? (
+                    <ImageField value={form[field.key] ?? ""} label={field.label} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
+                  ) : field.type === "views" ? (
+                    <ViewsEditor value={form[field.key] ?? "[]"} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
+                  ) : field.type === "select" ? (
                     <select value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass}>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select>
                   ) : field.type === "text" || field.type === "number" ? (
                     <input type={field.type === "number" ? "number" : "text"} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass} />
@@ -220,7 +318,7 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
                     <textarea rows={field.type === "rows" ? 6 : field.wide ? 5 : 3} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={`${fieldClass} font-[inherit] leading-6`} />
                   )}
                   {(field.help || field.type === "list" || field.type === "rows") && <span className="mt-1 block text-[11px] text-white/45">{field.help ?? (field.type === "list" ? "One item per line." : `One per line: ${field.columns?.join(" | ")}`)}</span>}
-                </label>
+                </Field>
               ))}
             </form>
             <div className="flex justify-end gap-2 border-t border-border-subtle px-6 py-4">

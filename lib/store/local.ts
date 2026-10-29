@@ -33,13 +33,17 @@ export function readValue<T>(key: string, fallback: T): T {
   return value;
 }
 
-export function writeValue<T>(key: string, value: T) {
+/** Saves a value. Returns false when the browser refused it (storage full or disabled). */
+export function writeValue<T>(key: string, value: T): boolean {
+  let saved = true;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage can be full or disabled (private mode); the in-memory UI state still updates.
+    // Storage can be full or disabled (private mode).
+    saved = false;
   }
-  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }));
+  if (saved) window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }));
+  return saved;
 }
 
 export function removeValue(key: string) {
