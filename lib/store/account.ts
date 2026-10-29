@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { getEntitlements, type Entitlements } from "@/lib/entitlements";
-import { NEW_STUDENT_REWARD, REFERRER_REWARD, products, type PlanId, type ProductId } from "@/lib/plans";
+import { NEW_STUDENT_REWARD, REFERRER_REWARD, type PlanId, type ProductId } from "@/lib/plans";
+import { readPricing, usePricing } from "./pricing";
 import { sampleAccount } from "@/lib/seed";
 import { createId, readValue, useStoredValue, writeValue } from "./local";
 import { userPrefix } from "./reports";
@@ -88,7 +89,7 @@ export function recordPayment(userId: string, item: string, amountAud: number) {
 
 /** Simulated purchase of Examiner top-ups or Exam Elite™: adds a demo receipt and the tokens. */
 export function purchaseProduct(userId: string, productId: ProductId) {
-  const product = products[productId];
+  const product = readPricing().products[productId];
   const payment = recordPayment(userId, product.name, product.priceAud);
   const grant: TokenGrant = { id: createId("grt"), source: productId === "exam-elite" ? "exam-elite" : "top-up", amount: product.tokens, label: product.name, createdAt: payment.createdAt };
   writeAccount(userId, { grants: [grant, ...readAccount(userId).grants] });
@@ -163,5 +164,6 @@ export function simulateBuddyJoin(userId: string, referralId: string, plan: Plan
 export function useEntitlements(user: { id: string; plan: PlanId; planStartedAt: string | null }): Entitlements & { account: AccountState } {
   const account = useAccount(user.id);
   const [now] = useState(() => Date.now());
-  return useMemo(() => ({ ...getEntitlements(user, account, now), account }), [user, account, now]);
+  const { plans } = usePricing();
+  return useMemo(() => ({ ...getEntitlements(user, account, now, plans[user.plan] ?? plans.free), account }), [user, account, now, plans]);
 }

@@ -33,7 +33,7 @@ const studentGroups: NavGroup[] = [
   {
     title: "Navigation",
     items: [
-      { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
+      { label: "Dashboard", href: "/student/dashboard", icon: HouseIcon },
       { label: "Case Library", href: "/cases", icon: GraduationCapIcon },
       { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
       { label: "Progress", href: "/progress", icon: BarChartIcon },
@@ -57,23 +57,27 @@ const studentGroups: NavGroup[] = [
   },
 ];
 
-const adminGroup: NavGroup = {
-  title: "Admin",
-  items: [
-    { label: "Admin Dashboard", href: "/admin", icon: BarChartIcon },
-    { label: "Case Management", href: "/admin/cases", icon: FileTextIcon },
-    { label: "Knowledge Base", href: "/admin/knowledge-base", icon: LibraryIcon },
-    { label: "Glossary", href: "/admin/glossary", icon: BookIcon },
-    { label: "Reporting Toolkit", href: "/admin/toolkit", icon: ShieldCheckIcon },
-    { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareTextIcon },
-    { label: "Users", href: "/admin/users", icon: UsersIcon },
-  ],
-};
+// Administrators only manage the site: no practice, report, progress or billing items.
+const adminGroups: NavGroup[] = [
+  {
+    title: "Admin",
+    items: [
+      { label: "Admin Dashboard", href: "/admin/dashboard", icon: BarChartIcon },
+      { label: "Case Management", href: "/admin/cases", icon: FileTextIcon },
+      { label: "Knowledge Base Management", href: "/admin/knowledge-base", icon: LibraryIcon },
+      { label: "Glossary Management", href: "/admin/glossary", icon: BookIcon },
+      { label: "Reporting Toolkit Management", href: "/admin/toolkit", icon: ShieldCheckIcon },
+      { label: "Testimonial Management", href: "/admin/testimonials", icon: MessageSquareTextIcon },
+      { label: "Pricing Management", href: "/admin/pricing", icon: DollarCircleIcon },
+      { label: "User Management", href: "/admin/users", icon: UsersIcon },
+    ],
+  },
+  { title: "Account", items: [{ label: "Profile", href: "/profile", icon: UserRoundIcon }] },
+];
 
-/** Sidebar groups for the signed-in app. Admins also see the student experience they manage. */
+/** Sidebar groups for the signed-in app. */
 export function getNavGroups(role: "student" | "admin"): NavGroup[] {
-  if (role !== "admin") return studentGroups;
-  return [adminGroup, { title: "Student Experience", items: [...studentGroups[0].items, ...studentGroups[1].items] }, studentGroups[2]];
+  return role === "admin" ? adminGroups : studentGroups;
 }
 
 export const startReportingHref = "/cases";

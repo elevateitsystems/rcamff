@@ -3,18 +3,24 @@
 import { CheckIcon } from "@/app/components/icons";
 import Link from "next/link";
 import { useOptionalSessionUser } from "@/app/components/SessionProvider";
-import { formatAud, products, topUpIds } from "@/lib/plans";
+import { topUpIds } from "@/lib/plans";
+import { formatAud, usePricing } from "@/lib/store/pricing";
 import { PurchaseButton } from "@/app/components/ui/Purchase";
 import { PricingPlanCards } from "../components/PricingPlans";
 
-const comparison: Array<[string, string, string, string, string]> = [
-  ["Price (AUD)", "$0", "$99 / 120 days", "$149 / year", "$499 one-time"],
-  ["Case library", "Elbow + Knee", "Full library", "Full library", "Use with any pass"],
-  ["Coach Mode", "2 complete cases", "Unlimited", "Unlimited", "—"],
-  ["Examiner attempts", "Top-ups only", "3 included", "5 included", "50, non-expiring"],
-  ["Feedback & Gold Standard", "✓", "✓", "✓", "✓"],
-  ["Progress & learning intelligence", "✓", "✓", "✓", "Exam readiness tracking"],
-];
+function buildComparison(pricing: ReturnType<typeof usePricing>): Array<[string, string, string, string, string]> {
+  const { free, semester, annual } = pricing.plans;
+  const elite = pricing.products["exam-elite"];
+  const attempts = (count: number) => (count ? `${count} included` : "Top-ups only");
+  return [
+    ["Price (AUD)", "$0", `${formatAud(semester.priceAud)} / ${semester.period}`, `${formatAud(annual.priceAud)} / ${annual.period}`, `${formatAud(elite.priceAud)} one-time`],
+    ["Case library", "Elbow + Knee", "Full library", "Full library", "Use with any pass"],
+    ["Coach Mode", "2 complete cases", "Unlimited", "Unlimited", "—"],
+    ["Examiner attempts", attempts(free.examinerAttempts), attempts(semester.examinerAttempts), attempts(annual.examinerAttempts), `${elite.tokens}, non-expiring`],
+    ["Feedback & Gold Standard", "✓", "✓", "✓", "✓"],
+    ["Progress & learning intelligence", "✓", "✓", "✓", "Exam readiness tracking"],
+  ];
+}
 
 /* ---------- Icons ---------- */
 const ClockIcon = ({ className = "h-5 w-5" }) => (
@@ -67,7 +73,7 @@ const GraduationIcon = ({ className = "h-5 w-5" }) => (
 );
 
 const examEliteFeatures = [
-  "50 complete Examiner Attempts",
+  "Fifty complete Examiner Attempts",
   "Detailed clinical scenarios",
   "Timed reporting examinations",
   "AI-led OSCE / Viva questioning",
@@ -111,6 +117,9 @@ const trustItems = [
 
 export default function PricingPage() {
   const user = useOptionalSessionUser();
+  const pricing = usePricing();
+  const products = pricing.products;
+  const comparison = buildComparison(pricing);
   const hrefFor = user ? (plan: string) => (plan === "free" ? "/cases?access=free" : `/checkout?plan=${plan}`) : undefined;
   return (
     <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -185,7 +194,7 @@ export default function PricingPage() {
             </h2>
 
             <p className="mt-4 text-sm text-white/60 leading-relaxed max-w-md">
-              Exam Elite™ gives you 50 complete Examiner Attempts for intensive reporting, OSCE and Viva preparation.
+              Exam Elite™ gives you {products["exam-elite"].tokens} complete Examiner Attempts for intensive reporting, OSCE and Viva preparation.
             </p>
 
             <p className="mt-3 text-sm font-medium text-white/80">
@@ -208,15 +217,15 @@ export default function PricingPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pt-4 border-t border-white/10">
               <div>
-                <p className="text-4xl font-bold text-white">AUD $499</p>
-                <p className="text-sm text-white/50">one-time payment · 50 non-expiring Examiner/OSCE attempts</p>
+                <p className="text-4xl font-bold text-white">{formatAud(products["exam-elite"].priceAud)}</p>
+                <p className="text-sm text-white/50">one-time payment · {products["exam-elite"].tokens} non-expiring Examiner/OSCE attempts</p>
               </div>
               <div className="text-right">
                 <PurchaseButton productId="exam-elite" className="inline-flex items-center justify-center rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold px-6 py-3 text-sm shadow-lg shadow-violet-500/30 transition-all">
                   {user ? "Get Exam Elite™ (demo)" : "Log in to get Exam Elite™"}
                 </PurchaseButton>
                 <p className="mt-2 text-[11px] text-white/40">
-                  50 attempts. No expiry. Prepare at your pace.
+                  {products["exam-elite"].tokens} attempts. No expiry. Prepare at your pace.
                 </p>
               </div>
             </div>

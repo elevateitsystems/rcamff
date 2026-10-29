@@ -14,7 +14,7 @@ import { Card, CardHead, Stat } from "./ProfileCard";
 
 const accountTypeLabel = { student: "Student", educator: "Educator", professional: "Healthcare Professional" } as const;
 
-export function OverviewTab() {
+export function OverviewTab({ adminOnly = false }: { adminOnly?: boolean }) {
   const user = useSessionUser();
   const reports = useReports(user.id);
   const entitlements = useEntitlements(user);
@@ -33,7 +33,7 @@ export function OverviewTab() {
   return (
     <div className="pf-grid pf-overview"><div className="pf-col">
       <Card>
-        <CardHead icon={UserRound} title="Account details" hint="Shown on your dashboard and reports." />
+        <CardHead icon={UserRound} title="Account details" hint={adminOnly ? "Your administrator account." : "Shown on your dashboard and reports."} />
         <div className="pf-body pf-person"><div className="pf-avatar" aria-hidden="true">{initials(user.name)}</div><div><h3>{user.name}</h3><span className="pf-badge">{user.role === "admin" ? "Educator / Admin" : accountTypeLabel[user.accountType]}</span></div></div>
         <form onSubmit={save} className="pf-form">
           {state?.error && <p role="alert" className="pf-alert error">{state.error}</p>}
@@ -46,14 +46,16 @@ export function OverviewTab() {
             {isStudent ? <label className="pf-field"><span>Year of study</span><input name="studyYear" defaultValue={user.studyYear} placeholder="e.g. Year 3" className="pf-control" /></label> : <input type="hidden" name="studyYear" value={user.studyYear} />}
           </div>
           <label className="pf-field"><span>{user.accountType === "professional" ? "Workplace / organisation" : "Institution"}</span><input name="institution" defaultValue={user.institution} className="pf-control" /></label>
-          <div className="pf-actions"><button type="submit" className="pf-btn primary"><Save size={16} /> Save details</button><Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link></div>
+          <div className="pf-actions"><button type="submit" className="pf-btn primary"><Save size={16} /> Save details</button>{!adminOnly && <Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link>}</div>
         </form>
       </Card>
+      {!adminOnly && <>
       <Card>
         <CardHead icon={BarChart3} title="Quick stats" action={<Link href="/progress" className="pf-link">Progress <ArrowRight size={14} /></Link>} />
         <div className="pf-stats"><Stat icon={FileText} value={String(progress.totalReports)} label="Reports completed" /><Stat icon={Target} value={progress.averageScore === null ? "–" : `${progress.averageScore}%`} label="Average score" tone="purple" /><Stat icon={Activity} value={String(progress.casesCompleted)} label="Cases completed" tone="blue" /><Stat icon={CalendarDays} value={`${progress.streakDays} day${progress.streakDays === 1 ? "" : "s"}`} label="Current streak" tone="amber" /></div>
       </Card>
-    </div><div className="pf-col">
+      </>}
+    </div>{!adminOnly && <div className="pf-col">
       <Card>
         <CardHead icon={WalletCards} title="Current access" action={<span className="pf-badge">{entitlements.planActive ? "Active" : "Expired"}</span>} />
         <dl className="pf-details">
@@ -70,6 +72,6 @@ export function OverviewTab() {
         <p className="pf-note" style={{ marginTop: 16 }}>Sign-in, marking, coaching, payments and referrals are simulated. Built-in demo accounts start with clearly labelled sample history. Resetting restores that starting point and removes anything you have added.</p>
         <div className="pf-actions"><ResetDemoDataButton userId={user.id} /></div>
       </Card>
-    </div></div>
+    </div>}</div>
   );
 }

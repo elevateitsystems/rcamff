@@ -1,13 +1,6 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { StudentDashboard } from "./StudentDashboard";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Dashboard | WriteXrayReports" };
-
-export default function StudentDashboardPage() {
-  return (
-    <Suspense fallback={null}>
-      <StudentDashboard />
-    </Suspense>
-  );
+// The student dashboard now lives at /student/dashboard; keep old links and bookmarks working.
+export default function LegacyDashboardRedirect() {
+  redirect("/student/dashboard");
 }

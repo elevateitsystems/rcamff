@@ -6,7 +6,7 @@ import type { SessionUser } from "@/lib/session";
 import { useAuth } from "./SessionProvider";
 
 export function homeFor(user: SessionUser) {
-  return user.role === "admin" ? "/admin" : "/dashboard";
+  return user.role === "admin" ? "/admin/dashboard" : "/student/dashboard";
 }
 
 /** Set while signing out so the guard does not bounce the visitor to the login page. */
@@ -19,7 +19,7 @@ export function RequireAuth({ children, role }: { children: (user: SessionUser) 
   const { user, ready } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const redirect = !ready ? null : !user ? `/login?redirectTo=${encodeURIComponent(pathname)}` : role && user.role !== role ? "/dashboard" : null;
+  const redirect = !ready ? null : !user ? `/login?redirectTo=${encodeURIComponent(pathname)}` : role && user.role !== role ? "/student/dashboard" : null;
 
   useEffect(() => {
     if (user) signOutState.active = false;

@@ -1,6 +1,6 @@
 import type { CaseItem } from "@/lib/demo-data";
 import type { ReportMode } from "@/lib/feedback/engine";
-import { getPlan, type PlanDefinition, type PlanId } from "@/lib/plans";
+import type { PlanDefinition, PlanId } from "@/lib/plans";
 
 interface AccountLike {
   grants: Array<{ amount: number }>;
@@ -25,8 +25,7 @@ export interface Entitlements {
 
 const DAY = 86_400_000;
 
-export function getEntitlements(user: { plan: PlanId; planStartedAt: string | null }, account: AccountLike, now: number): Entitlements {
-  const plan = getPlan(user.plan);
+export function getEntitlements(user: { plan: PlanId; planStartedAt: string | null }, account: AccountLike, now: number, plan: PlanDefinition): Entitlements {
   const started = user.planStartedAt ? Date.parse(user.planStartedAt) : null;
   const ends = started !== null && plan.durationDays ? started + plan.durationDays * DAY : null;
   const planActive = ends === null || ends > now;

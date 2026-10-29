@@ -41,6 +41,7 @@ function AccessSummary({ user, onNavigate }: { user: SessionUser; onNavigate?: (
 export function SidebarContent({ user, onNavigate, headerExtra }: SidebarContentProps) {
   const router = useRouter();
   const signOut = useLogout();
+  const isAdmin = user.role === "admin";
 
   return (
     <div className="flex h-full flex-col">
@@ -49,6 +50,7 @@ export function SidebarContent({ user, onNavigate, headerExtra }: SidebarContent
         {headerExtra}
       </div>
 
+      {!isAdmin && <>
       <form className="relative mt-6 block" role="search" onSubmit={(event) => {
         event.preventDefault();
         const query = new FormData(event.currentTarget).get("sidebar-search");
@@ -69,8 +71,9 @@ export function SidebarContent({ user, onNavigate, headerExtra }: SidebarContent
         Start Report
       </Button>
       <AccessSummary user={user} onNavigate={onNavigate} />
+      </>}
 
-      <div className="mt-6 border-t border-white/10 pt-5">
+      <div className={`mt-6 border-t border-white/10 ${isAdmin ? "pt-6" : "pt-5"}`}>
         <Suspense fallback={null}>
           <NavList role={user.role} onNavigate={onNavigate} />
         </Suspense>
@@ -103,7 +106,7 @@ export function SidebarContent({ user, onNavigate, headerExtra }: SidebarContent
 
         <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-2 text-[11px] text-white/35">
           <p className="leading-tight">© 2026 WriteXrayReports.</p>
-          <Link href="/support" onClick={onNavigate} className="shrink-0 font-semibold text-white/45 hover:text-white">Help & Support</Link>
+          {!isAdmin && <Link href="/support" onClick={onNavigate} className="shrink-0 font-semibold text-white/45 hover:text-white">Help & Support</Link>}
         </div>
       </div>
     </div>

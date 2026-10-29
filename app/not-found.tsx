@@ -10,7 +10,7 @@ export default function NotFound() {
         <h1 className="mt-3 text-3xl font-bold">We couldn&apos;t find that page.</h1>
         <p className="mt-3 text-sm leading-6 text-white/60">It may have moved or been removed. Here are some places to continue.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/dashboard" className="rounded-xl bg-brand-500 px-5 py-3 text-xs font-bold text-background">Go to Dashboard</Link>
+          <Link href="/student/dashboard" className="rounded-xl bg-brand-500 px-5 py-3 text-xs font-bold text-background">Go to Dashboard</Link>
           <Link href="/" className="rounded-xl border border-border-subtle px-5 py-3 text-xs font-semibold">Home</Link>
           <Link href="/support" className="rounded-xl border border-border-subtle px-5 py-3 text-xs font-semibold">Help & Support</Link>
         </div>

@@ -56,8 +56,9 @@ export function usePublished<N extends CollectionName>(name: N): ContentCollecti
   return useMemo(() => items.filter(isPublished) as ContentCollections[N], [items]);
 }
 
+/** Returns false when the browser couldn't store the collection (e.g. uploaded images are too large). */
 export function saveCollection<N extends CollectionName>(name: N, items: ContentCollections[N]) {
-  writeValue(storageKey(name), items);
+  return writeValue(storageKey(name), items);
 }
 
 export function resetCollection(name: CollectionName) {

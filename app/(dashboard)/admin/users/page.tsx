@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
-import { getPlan } from "@/lib/plans";
+import { usePricing } from "@/lib/store/pricing";
 import { formatDate } from "@/lib/progress";
 import { useHydrated } from "@/lib/store/local";
 import { saveUsers, useUsers } from "@/lib/store/users";
@@ -13,6 +13,7 @@ export default function AdminUsersPage() {
   const currentUser = useSessionUser();
   const hydrated = useHydrated();
   const users = useUsers();
+  const { plans } = usePricing();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "student" | "admin" | "suspended">("all");
   const [notice, setNotice] = useState("");
@@ -34,8 +35,8 @@ export default function AdminUsersPage() {
   const fieldClass = "w-full rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400";
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 text-white sm:px-6 lg:px-8">
-      <Link href="/admin" className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 text-white sm:px-6 lg:px-8">
+      <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
       <p className="mt-4 text-xs font-bold uppercase tracking-wider text-brand-400">Admin · Users</p>
       <h1 className="mt-2 text-3xl font-bold">User Management</h1>
       <p className="mt-2 max-w-2xl text-sm text-white/60">Review members, their access and activity. Suspended members are blocked from the platform until reactivated.</p>
@@ -54,7 +55,7 @@ export default function AdminUsersPage() {
               <tr key={user.id}>
                 <td className="px-4 py-3"><p className="font-semibold">{user.name}</p><p className="text-[11px] text-white/55">{user.email}</p></td>
                 <td className="px-4 py-3 text-xs capitalize text-white/70">{user.role}</td>
-                <td className="px-4 py-3 text-xs text-white/70">{getPlan(user.plan).name}</td>
+                <td className="px-4 py-3 text-xs text-white/70">{(plans[user.plan] ?? plans.free).name}</td>
                 <td className="px-4 py-3 text-xs text-white/70">{formatDate(user.joinedAt)}</td>
                 <td className="px-4 py-3 text-xs text-white/70">{formatDate(user.lastActiveAt)}</td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${user.status === "active" ? "bg-brand-400/15 text-brand-300" : "bg-red-500/15 text-red-300"}`}>{user.status === "active" ? "Active" : "Suspended"}</span></td>

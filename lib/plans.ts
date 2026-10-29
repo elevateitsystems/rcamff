@@ -60,3 +60,10 @@ export const formatAud = (amount: number) => (amount === 0 ? "$0" : `AUD $${amou
 /** Study Buddy referral rewards (simulated in Phase 1). */
 export const REFERRER_REWARD = 3;
 export const NEW_STUDENT_REWARD = 2;
+
+/** Default marketing feature lists shown on the pricing cards (editable by administrators). */
+export const defaultPlanFeatures: Record<PlanId, string[]> = {
+  free: ["Elbow case (WXR-ELB-001)", "Knee case (WXR-KNE-002)", "Full Coach Mode reporting workflow", "Structured feedback & marking breakdown", "Gold Standard comparison", "Free Reporting Toolkit, Glossary & Knowledge Base"],
+  semester: ["Unlimited Coach Mode", "Full radiographic case library", "Basic + Series cases", "Full educational feedback", "Gold Standard comparison", "Rubric breakdown", "Progress Dashboard", "Learning Intelligence + Weakness Tracking", "Reporting Toolkit", "Full Glossary", "Full Knowledge Base", "Complete report history"],
+  annual: ["Unlimited Coach Mode for 365 days", "Full radiographic case library", "Basic + Series cases", "Full educational feedback", "Gold Standard comparison", "Rubric breakdown", "Progress Dashboard", "Learning Intelligence + Weakness Tracking", "Reporting Toolkit", "Full Glossary", "Full Knowledge Base", "Complete report history", "Access to new standard cases and resources"],
+};

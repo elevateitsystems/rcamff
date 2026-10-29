@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckIcon } from "@/app/components/icons";
 import type { PlanId } from "@/lib/plans";
+import { usePricing } from "@/lib/store/pricing";
 
 /* Shared by the Pricing page and the home page so both render identical tier cards:
    Free (blue), Semester Pass (teal) and Professional Annual (yellow). */
@@ -92,9 +93,19 @@ const plans = [
 
 
 export function PricingPlanCards({ className = "mt-12", hrefFor, currentPlan }: { className?: string; hrefFor?: (plan: PlanId) => string; currentPlan?: PlanId }) {
+  const pricing = usePricing();
   return (
       <div className={`${className} grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3`}>
-        {plans.map((plan) => {
+        {plans.map((base) => {
+          const live = pricing.plans[base.id as PlanId];
+          const plan = {
+            ...base,
+            name: live.name.toUpperCase(),
+            price: live.priceAud === 0 ? "$0" : live.price,
+            period: live.durationDays === null ? base.period : `/ ${live.period}`,
+            description: live.summary,
+            features: live.features,
+          };
           const isFree = plan.style === "free";
           const isSemester = plan.style === "semester";
           const isAnnual = plan.style === "annual";
