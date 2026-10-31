@@ -23,6 +23,10 @@ export interface FieldConfig {
   wide?: boolean;
   /** For "rows": the column names of each pipe-separated line. */
   columns?: string[];
+  /** Cannot be changed once the item exists (e.g. a permanent ID). */
+  lockAfterCreate?: boolean;
+  /** Must be different from every other item's value. */
+  unique?: boolean;
 }
 
 export interface Column {
@@ -84,7 +88,7 @@ function fromText(field: FieldConfig, text: string, previous: unknown): unknown 
       const cells = line.split("|").map((cell) => cell.trim());
       return Object.fromEntries(columns.map((column, index) => {
         const raw = cells[index] ?? "";
-        if (Array.isArray(sample[column]) || column === "keyPoints") return [column, raw.split(";").map((part) => part.trim()).filter(Boolean)];
+        if (Array.isArray(sample[column]) || column === "keyPoints" || column === "points") return [column, raw.split(";").map((part) => part.trim()).filter(Boolean)];
         if (typeof sample[column] === "number" || column === "maxPoints") return [column, Number(raw) || 0];
         return [column, raw];
       }));
@@ -217,6 +221,12 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
       setError(`${missing.label} is required.`);
       return;
     }
+    const currentId = itemId(collection, editing.item as never);
+    const duplicate = fields.find((field) => field.unique && items.some((other) => itemId(collection, other as never) !== currentId && String(getPath(other, field.key) ?? "").trim().toLowerCase() === (form[field.key] ?? "").trim().toLowerCase()));
+    if (duplicate) {
+      setError(`${duplicate.label} must be unique — another item already uses it.`);
+      return;
+    }
     let next: Item = { ...editing.item, status };
     for (const field of fields) next = setPath(next, field.key, fromText(field, form[field.key] ?? "", getPath(editing.item, field.key)));
     if (transform) next = transform(next);
@@ -226,7 +236,6 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
       next = { ...next, [idField]: id };
       if (!persist([next, ...items], `${itemLabel} created${status === "draft" ? " as a draft" : " and published"}.`)) return;
     } else {
-      const currentId = itemId(collection, editing.item as never);
       if (!persist(items.map((item) => (itemId(collection, item as never) === currentId ? next : item)), `${itemLabel} saved.`)) return;
     }
     setEditing(null);
@@ -313,7 +322,7 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
                   ) : field.type === "select" ? (
                     <select value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass}>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select>
                   ) : field.type === "text" || field.type === "number" ? (
-                    <input type={field.type === "number" ? "number" : "text"} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass} />
+                    <input type={field.type === "number" ? "number" : "text"} disabled={!!field.lockAfterCreate && !editing.isNew} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass} />
                   ) : (
                     <textarea rows={field.type === "rows" ? 6 : field.wide ? 5 : 3} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={`${fieldClass} font-[inherit] leading-6`} />
                   )}

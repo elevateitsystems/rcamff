@@ -34,7 +34,8 @@ const seeds: ContentCollections = {
 
 // v2: the case, toolkit and feedback structures changed in Phase 1; older local copies are ignored.
 export const contentPrefix = "wxr:content:v2:";
-const storageKey = (name: CollectionName) => `${contentPrefix}${name}`;
+// The Knowledge Base and Glossary data models changed, so they use their own newer keys.
+const storageKey = (name: CollectionName) => (name === "articles" ? `${contentPrefix}articles:v2` : name === "glossary" ? `${contentPrefix}glossary:v2` : name === "toolkit" ? `${contentPrefix}toolkit:v2` : `${contentPrefix}${name}`);
 
 export function itemId(name: CollectionName, item: ContentCollections[CollectionName][number]): string {
   if (name === "articles" || name === "glossary") return (item as KnowledgeArticle | GlossaryTerm).slug;

@@ -39,7 +39,7 @@ export function SavedTab() {
         {savedTerms.length ? (
           <ul className="pf-list">{savedTerms.map((term) => (
             <li key={term.slug} className="pf-row" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-              <Link href={`/glossary/${term.slug}`} style={{ minWidth: 0 }}><b>{term.term}</b><small>{term.category} · {term.region}</small></Link>
+              <Link href={`/glossary/${term.slug}`} style={{ minWidth: 0 }}><b>{term.term}</b><small>{term.category} · {term.bodyRegion}</small></Link>
               <button type="button" onClick={() => unsave("glossary", term.slug, term.term)} className="pf-btn secondary sm" aria-label={`Remove ${term.term} from saved`}><BookmarkX size={14} /> Remove</button>
             </li>
           ))}</ul>

@@ -10,7 +10,7 @@ export type GlossaryCategory =
 
 export type GlossaryRegion = "Axial" | "Upper Limb" | "Lower Limb" | "Spine" | "Pelvis" | "Paediatric" | "General";
 
-export interface GlossaryTerm {
+interface LegacyTerm {
   slug: string;
   term: string;
   category: GlossaryCategory;
@@ -26,7 +26,7 @@ export interface GlossaryTerm {
 export const glossaryCategories: GlossaryCategory[] = ["Anatomy", "Pathology", "Measurements", "Lines of Mensuration", "Reporting Terms", "Imaging Technique", "Positioning", "Descriptive Terminology"];
 export const glossaryRegions: GlossaryRegion[] = ["Axial", "Upper Limb", "Lower Limb", "Spine", "Pelvis", "Paediatric"];
 
-export const glossaryTerms: GlossaryTerm[] = [
+const legacyTerms: LegacyTerm[] = [
   { slug: "shentons-line", term: "Shenton's Line", category: "Lines of Mensuration", region: "Pelvis", definition: "An imaginary smooth curve formed by the inferior border of the superior pubic ramus continuing along the medial aspect of the femoral neck.", reportingExample: "Shenton's line is smooth and continuous bilaterally.\nThere is disruption of Shenton's line on the left, suspicious for a femoral neck fracture.", alternatives: ["Shenton line"], pearl: "On a normal hip the curve is unbroken. Any step or interruption should prompt a careful search for a femoral neck fracture or hip dislocation.", related: ["femoral-neck-fracture", "cortical-breach"] },
   { slug: "osteophyte", term: "Osteophyte", category: "Pathology", region: "General", definition: "A bony outgrowth arising at the margin of a joint or vertebral body, typically associated with degenerative change.", reportingExample: "Marginal osteophytes are present at the medial tibiofemoral compartment.", alternatives: ["Bone spur", "Osteophytosis (multiple)"], pearl: "Report the location and, in the spine, whether posterior osteophytes narrow the canal or neural foramina.", related: ["joint-space-narrowing", "subchondral-sclerosis", "neural-foraminal-stenosis"] },
   { slug: "scaphoid", term: "Scaphoid", category: "Anatomy", region: "Upper Limb", definition: "The largest bone of the proximal carpal row, bridging the proximal and distal rows on the radial side of the wrist.", reportingExample: "The scaphoid is intact with no cortical breach or lucent fracture line.", alternatives: ["Carpal navicular (historical)"], pearl: "Scaphoid waist fractures can be occult on initial radiographs. Recommend dedicated scaphoid views or follow-up when clinical suspicion is high.", related: ["cortical-breach", "colles-fracture"] },
@@ -62,8 +62,111 @@ export const glossaryTerms: GlossaryTerm[] = [
   { slug: "weber-classification", term: "Weber Classification", category: "Reporting Terms", region: "Lower Limb", definition: "A classification of lateral malleolar fractures by level relative to the tibiofibular syndesmosis: A below, B at, and C above the syndesmosis.", reportingExample: "Oblique fracture of the distal fibula at the level of the syndesmosis (Weber B).", alternatives: ["Danis–Weber classification"], pearl: "Higher fractures are more likely to involve the syndesmosis and be unstable.", related: ["medial-clear-space"] },
   { slug: "hill-sachs-lesion", term: "Hill-Sachs Lesion", category: "Pathology", region: "Upper Limb", definition: "An impaction fracture of the posterolateral humeral head caused by impact against the anterior glenoid rim during anterior shoulder dislocation.", reportingExample: "Wedge-shaped impaction defect of the posterolateral humeral head, in keeping with a Hill-Sachs lesion.", alternatives: [], pearl: "After identifying a dislocation, look for a Hill-Sachs lesion and a bony Bankart lesion of the glenoid rim.", related: ["avulsion-fracture"] },
   { slug: "varus-valgus", term: "Varus / Valgus", category: "Descriptive Terminology", region: "General", definition: "Varus describes angulation of the distal part of a limb towards the midline; valgus describes angulation away from the midline.", reportingExample: "Mild varus alignment of the knee with medial compartment narrowing.", alternatives: [], pearl: "Varus knees typically load the medial compartment — correlate alignment with the compartment most affected.", related: ["joint-space-narrowing"] },
+  { slug: "spondylosis", term: "Spondylosis", category: "Pathology", region: "Spine", definition: "Age-related degenerative change of the spine, typically involving disc height loss, marginal osteophytes and facet joint degeneration.", reportingExample: "Multilevel spondylosis, most marked at the lower cervical levels, with preserved alignment.", alternatives: ["Spinal degenerative change"], pearl: "Spondylosis is common with increasing age and is often seen without symptoms — describe the level and distribution rather than only naming it.", related: ["osteophyte", "joint-space-narrowing", "cervical-lordosis"] },
 ];
+
+// ---------------------------------------------------------------------------------------------
+// The single local demo dataset for the Glossary. The main Glossary page, the term detail page and
+// the Coach Mode Quick Search all read from here (via usePublished("glossary") / the helpers below).
+// DEMONSTRATION CONTENT: static entries written for the demo, pending clinical review. The shape
+// mirrors what a future REST API would return, so only the data source needs to change later.
+// ---------------------------------------------------------------------------------------------
+
+export interface GlossaryTerm {
+  slug: string;
+  term: string;
+  category: GlossaryCategory;
+  bodyRegion: GlossaryRegion;
+  definition: string;
+  reportingExample: string;
+  /** Wording to use in a report. */
+  preferredAlternatives: string[];
+  /** Wording to avoid in a report. */
+  avoidUsing: string[];
+  /** Slugs of related terms. */
+  relatedTerms: string[];
+  clinicalPearl: string;
+  /** Other names students may search for. Used by search only; not prominently displayed. */
+  searchSynonyms: string[];
+  status?: "published" | "draft";
+}
+
+/** Reporting wording guidance layered onto the original entries. */
+const wording: Record<string, { preferred?: string[]; avoid?: string[] }> = {
+  osteophyte: { preferred: ["Marginal osteophyte", "Osteophytosis (multiple)"], avoid: ["Bone spur", "Wear and tear"] },
+  consolidation: { preferred: ["Airspace opacity", "Focal opacity"], avoid: ["Shadow", "White-out"] },
+  "silhouette-sign": { preferred: ["Loss of the right heart border", "Obscured hemidiaphragm"], avoid: ["Blurred heart"] },
+  pneumothorax: { preferred: ["Pneumothorax (state side and size)"], avoid: ["Collapsed lung"] },
+  "cortical-breach": { preferred: ["Cortical breach", "Lucent fracture line"], avoid: ["Crack", "Break"] },
+  "joint-space-narrowing": { preferred: ["Joint space narrowing (state the compartment)"], avoid: ["Arthritis (without description)", "Wear and tear"] },
+  "colles-fracture": { preferred: ["Dorsally angulated distal radial fracture"], avoid: ["Broken wrist"] },
+  "fat-pad-sign": { preferred: ["Joint effusion", "Elevated anterior fat pad"], avoid: ["Swelling at the elbow"] },
+  spondylosis: { preferred: ["Degenerative change (state level and distribution)"], avoid: ["Wear and tear", "Arthritis of the spine"] },
+  "air-bronchogram": { preferred: ["Air bronchograms within the opacity"], avoid: ["Black lines in the lung"] },
+  "avulsion-fracture": { preferred: ["Avulsion fracture of the (site)"], avoid: ["Chip fracture"] },
+  "femoral-neck-fracture": { preferred: ["Subcapital / transcervical / basicervical fracture"], avoid: ["Broken hip"] },
+  "subchondral-sclerosis": { preferred: ["Subchondral sclerosis"], avoid: ["White bone under the joint"] },
+};
+
+function adapt(entry: LegacyTerm): GlossaryTerm {
+  const guidance = wording[entry.slug] ?? {};
+  return {
+    slug: entry.slug, term: entry.term, category: entry.category, bodyRegion: entry.region, definition: entry.definition, reportingExample: entry.reportingExample,
+    preferredAlternatives: guidance.preferred ?? [], avoidUsing: guidance.avoid ?? [], relatedTerms: entry.related, clinicalPearl: entry.pearl, searchSynonyms: entry.alternatives, status: entry.status,
+  };
+}
+
+const additionalTerms: GlossaryTerm[] = [
+  { slug: "lucency", term: "Lucency", category: "Descriptive Terminology", bodyRegion: "General", definition: "An area that appears darker than its surroundings because less of the X-ray beam is absorbed there.", reportingExample: "A linear lucency crosses the radial neck, in keeping with a fracture line.", preferredAlternatives: ["Lucent line", "Lucent lesion"], avoidUsing: ["Black spot", "Hole in the bone"], relatedTerms: ["sclerosis", "cortical-breach"], clinicalPearl: "Always describe the margin of a lucent lesion — a sharp, sclerotic edge and an ill-defined edge suggest different processes.", searchSynonyms: ["radiolucency", "radiolucent", "dark area"] },
+  { slug: "sclerosis", term: "Sclerosis", category: "Descriptive Terminology", bodyRegion: "General", definition: "An increase in bone density, seen as a whiter area on the radiograph.", reportingExample: "There is sclerosis of the medial tibial plateau.", preferredAlternatives: ["Increased bone density"], avoidUsing: ["White patch", "Hard bone"], relatedTerms: ["subchondral-sclerosis", "lucency"], clinicalPearl: "State where the sclerosis is and whether it is focal or diffuse.", searchSynonyms: ["sclerotic", "increased density", "bone density"] },
+  { slug: "periosteal-reaction", term: "Periosteal Reaction", category: "Pathology", bodyRegion: "General", definition: "New bone laid down along the surface of a bone in response to irritation of the periosteum, which can follow trauma, infection or other disease.", reportingExample: "There is a thin, continuous periosteal reaction along the medial femoral shaft.", preferredAlternatives: ["Periosteal new bone formation"], avoidUsing: ["Bone growth", "Extra bone"], relatedTerms: ["cortical-breach", "sclerosis"], clinicalPearl: "Describe the pattern (thin, thick, lamellated, spiculated) rather than assuming a cause.", searchSynonyms: ["periostitis", "periosteal new bone", "periosteal elevation"] },
+  { slug: "displacement", term: "Displacement", category: "Reporting Terms", bodyRegion: "General", definition: "Movement of a fracture fragment away from its normal anatomical position, described by direction and degree.", reportingExample: "The distal fragment is displaced dorsally by approximately half a shaft width.", preferredAlternatives: ["Displaced by (direction and amount)"], avoidUsing: ["Moved", "Out of place"], relatedTerms: ["angulation", "colles-fracture"], clinicalPearl: "Name the position of the distal fragment relative to the proximal one.", searchSynonyms: ["displaced", "translation", "offset"] },
+  { slug: "angulation", term: "Angulation", category: "Descriptive Terminology", bodyRegion: "General", definition: "The angle between the long axes of the two main fracture fragments, described by the direction in which the apex points or the distal fragment tilts.", reportingExample: "There is 15 degrees of dorsal angulation at the fracture site.", preferredAlternatives: ["Angulated (direction and degrees)"], avoidUsing: ["Bent", "Crooked"], relatedTerms: ["displacement", "colles-fracture"], clinicalPearl: "Give the direction of tilt as well as the angle — it influences how the fracture is managed.", searchSynonyms: ["angulated", "tilt", "apex"] },
+  { slug: "weight-bearing-projection", term: "Weight-Bearing Projection", category: "Positioning", bodyRegion: "Lower Limb", definition: "A radiograph taken with the patient standing so that the joint is loaded, which shows the true joint space and alignment under load.", reportingExample: "Weight-bearing AP and lateral projections of the left knee.", preferredAlternatives: ["Weight-bearing AP"], avoidUsing: ["Standing film"], relatedTerms: ["joint-space-narrowing", "varus-valgus", "projection"], clinicalPearl: "Joint space narrowing can be under-estimated on non-weight-bearing views — always state the loading status.", searchSynonyms: ["standing view", "weight bearing", "erect knee"] },
+  { slug: "oblique-projection", term: "Oblique Projection", category: "Positioning", bodyRegion: "General", definition: "A view taken with the body part rotated relative to the X-ray beam, used to separate overlapping structures or to show a region in profile.", reportingExample: "AP, lateral and oblique projections of the right foot.", preferredAlternatives: ["Medial oblique", "Lateral oblique"], avoidUsing: ["Angled view"], relatedTerms: ["projection", "rotation"], clinicalPearl: "Name the degree and direction of obliquity where relevant to the question.", searchSynonyms: ["oblique view", "angled projection", "rotated view"] },
+  { slug: "collimation", term: "Collimation", category: "Imaging Technique", bodyRegion: "General", definition: "Limiting the X-ray beam to the area of clinical interest, which reduces patient dose and improves image quality.", reportingExample: "The study is adequately collimated to the region of interest.", preferredAlternatives: ["Collimated to the area of interest"], avoidUsing: ["Cut off"], relatedTerms: ["projection", "rotation"], clinicalPearl: "Check that collimation has not cut off the area the clinical question concerns.", searchSynonyms: ["beam limitation", "field size", "coning"] },
+  { slug: "cobb-angle", term: "Cobb Angle", category: "Measurements", bodyRegion: "Spine", definition: "A measurement of spinal curvature in the coronal plane, taken between lines along the endplates of the most tilted vertebrae at the ends of the curve.", reportingExample: "The thoracic curve measures 24 degrees (Cobb), convex to the right.", preferredAlternatives: ["Cobb angle of (degrees)"], avoidUsing: ["Curve of about"], relatedTerms: ["cervical-lordosis", "spondylolisthesis"], clinicalPearl: "State the levels of the end vertebrae and the side of the curve convexity as well as the angle.", searchSynonyms: ["scoliosis angle", "curve measurement", "spinal curvature angle"] },
+  { slug: "insall-salvati-ratio", term: "Insall–Salvati Ratio", category: "Measurements", bodyRegion: "Lower Limb", definition: "The ratio of patellar tendon length to patellar length on a lateral knee view, used to judge patellar height.", reportingExample: "The Insall–Salvati ratio is within normal limits.", preferredAlternatives: ["Patellar height (Insall–Salvati ratio)"], avoidUsing: ["High-riding patella (without measurement)"], relatedTerms: ["varus-valgus", "horizontal-beam-lateral"], clinicalPearl: "Measure on a true lateral with the knee in the position described by the method used.", searchSynonyms: ["patella height", "patella alta", "patella baja"] },
+  { slug: "gilulas-arcs", term: "Gilula's Arcs", category: "Lines of Mensuration", bodyRegion: "Upper Limb", definition: "Three smooth arcs traced along the proximal and distal surfaces of the carpal rows on a PA wrist radiograph. A break in an arc suggests carpal malalignment.", reportingExample: "Gilula's arcs are smooth and continuous.", preferredAlternatives: ["Carpal arcs"], avoidUsing: ["Wrist lines"], relatedTerms: ["scaphoid", "colles-fracture"], clinicalPearl: "A step in an arc is a prompt to look for ligament injury or dislocation even when no fracture is seen.", searchSynonyms: ["carpal arcs", "gilula lines", "wrist arcs"] },
+  { slug: "acetabulum", term: "Acetabulum", category: "Anatomy", bodyRegion: "Pelvis", definition: "The cup-shaped socket of the pelvis that receives the femoral head to form the hip joint.", reportingExample: "The acetabulum and femoral head are congruent with no fracture.", preferredAlternatives: ["Acetabular roof", "Acetabular rim"], avoidUsing: ["Hip socket"], relatedTerms: ["shentons-line", "femoral-neck-fracture"], clinicalPearl: "Trace the iliopectineal and ilioischial lines when assessing for acetabular fracture.", searchSynonyms: ["hip socket", "acetabular", "pelvic cup"] },
+  { slug: "growth-plate", term: "Growth Plate", category: "Anatomy", bodyRegion: "Paediatric", definition: "The cartilaginous zone near the ends of a child's long bones where lengthwise growth occurs. It appears as a lucent line until fusion.", reportingExample: "The growth plates are open and normally aligned.", preferredAlternatives: ["Physis", "Epiphyseal plate"], avoidUsing: ["Growth line"], relatedTerms: ["salter-harris-classification", "greenstick-fracture"], clinicalPearl: "Compare with the opposite side when you are unsure whether a lucent line is a normal physis or a fracture.", searchSynonyms: ["physis", "epiphyseal plate", "physeal line", "epiphyseal line"] },
+  { slug: "salter-harris-classification", term: "Salter–Harris Classification", category: "Reporting Terms", bodyRegion: "Paediatric", definition: "A system that classifies growth plate fractures into types I to V according to how the fracture relates to the physis, epiphysis and metaphysis.", reportingExample: "Salter–Harris II fracture of the distal radius with a metaphyseal fragment.", preferredAlternatives: ["Salter–Harris type (I–V)"], avoidUsing: ["Growth plate break"], relatedTerms: ["growth-plate", "greenstick-fracture"], clinicalPearl: "Report the type and whether the fracture crosses the growth plate; it affects follow-up.", searchSynonyms: ["salter harris", "physeal fracture", "growth plate fracture"] },
+  { slug: "greenstick-fracture", term: "Greenstick Fracture", category: "Pathology", bodyRegion: "Paediatric", definition: "An incomplete fracture in a child in which one cortex is broken and the other is bent, like a young green twig.", reportingExample: "There is a greenstick fracture of the distal radial metaphysis with dorsal angulation.", preferredAlternatives: ["Incomplete fracture", "Buckle fracture (if cortex buckled only)"], avoidUsing: ["Partial break"], relatedTerms: ["growth-plate", "angulation"], clinicalPearl: "Look for a subtle cortical buckle or bend; it may be the only sign on one view.", searchSynonyms: ["incomplete fracture", "buckle", "torus fracture"] },
+];
+
+export const glossaryTerms: GlossaryTerm[] = [...legacyTerms.map(adapt), ...additionalTerms];
 
 export function getGlossaryTerm(terms: GlossaryTerm[], slug: string) {
   return terms.find((term) => term.slug === slug);
 }
+
+// ---- Search and browse helpers (shared by the Glossary page and Coach Mode Quick Search) ----
+
+const collator = new Intl.Collator("en", { sensitivity: "base" });
+
+/** Alphabetical (A–Z) copy of the terms. */
+export function sortAlphabetically<T extends { term: string }>(terms: T[]): T[] {
+  return [...terms].sort((a, b) => collator.compare(a.term, b.term));
+}
+
+const normalise = (value: string) => value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[–—-]/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Case-insensitive partial search. By default it matches the term and its search synonyms; with
+ * `deep` it also matches the definition, reporting example and preferred wording (used by the
+ * Coach Mode quick search so students can search by a reporting word). Results are A–Z.
+ */
+export function searchGlossary(terms: GlossaryTerm[], query: string, options: { deep?: boolean } = {}): GlossaryTerm[] {
+  const needle = normalise(query);
+  if (!needle) return sortAlphabetically(terms);
+  const parts = needle.split(" ");
+  const matches = terms.filter((entry) => {
+    const direct = normalise([entry.term, ...entry.searchSynonyms].join(" | "));
+    const haystack = options.deep ? `${direct} ${normalise([entry.definition, entry.reportingExample, ...entry.preferredAlternatives].join(" | "))}` : direct;
+    return parts.every((part) => haystack.includes(part));
+  });
+  return sortAlphabetically(matches);
+}
+
+export const filterByCategory = (terms: GlossaryTerm[], category: GlossaryCategory) => sortAlphabetically(terms.filter((entry) => entry.category === category));
+export const filterByBodyRegion = (terms: GlossaryTerm[], region: GlossaryRegion) => sortAlphabetically(terms.filter((entry) => entry.bodyRegion === region));

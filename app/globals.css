@@ -402,3 +402,15 @@ html[data-reduced-motion="true"] *::after {
   body:has(.toolkit-print) .toolkit-print, body:has(.toolkit-print) .toolkit-print * { visibility: visible; }
   body:has(.toolkit-print) .toolkit-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
 }
+
+/* Glossary pagination */
+.glossary-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
+.glossary-pagination p { margin:0; color:#a9c4ca; font-size:12px; }
+.glossary-pagination div { display:flex; align-items:center; gap:6px; }
+.glossary-pagination button { display:grid; min-width:36px; height:36px; place-items:center; padding:0 10px; border:1px solid #304456; border-radius:8px; color:#d9eff1; background:#1c3040; font-size:13px; font-weight:600; cursor:pointer; }
+.glossary-pagination button:hover:not(:disabled) { border-color:#2eb5a1; }
+.glossary-pagination button:focus-visible { outline:2px solid #2eb5a1; outline-offset:2px; }
+.glossary-pagination button:disabled { opacity:.4; cursor:not-allowed; }
+.glossary-pagination button.is-active { border-color:#2eb5a1; color:#172738; background:#2eb5a1; }
+.glossary-pagination span { color:#a9c4ca; padding:0 2px; }
+@media (max-width: 560px) { .glossary-pagination { justify-content:center; } .glossary-pagination p { width:100%; text-align:center; } }

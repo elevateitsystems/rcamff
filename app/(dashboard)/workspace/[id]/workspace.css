@@ -281,3 +281,15 @@
   .wk-coach-actions { grid-template-columns: 1fr; }
   .wk-gate-grid { grid-template-columns: 1fr; }
 }
+
+/* Glossary Quick Search (Coach Mode) */
+.wk-suggestions { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.wk-suggestions button { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; padding: 9px 12px; border: 1px solid var(--wk-line-soft); border-radius: 6px; color: #f3f7fc; background: var(--wk-field); text-align: left; font-size: 13px; cursor: pointer; }
+.wk-suggestions button:hover, .wk-suggestions button:focus-visible { border-color: var(--wk-accent); }
+.wk-suggestions small { flex: none; color: var(--wk-muted); font-size: 11px; }
+.wk-example { padding-left: 10px; border-left: 2px solid var(--wk-accent); }
+.wk-def-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.wk-def-actions .wk-inline-link { margin-top: 0; }
+.wk-link-btn { color: var(--wk-muted); font-size: 11px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.wk-link-btn:hover { color: #fff; }
+.wk-definition strong { color: #f3f7fc; }

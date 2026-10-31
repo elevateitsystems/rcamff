@@ -53,8 +53,8 @@ export default function AboutPage() {
         {/* The reference uses a photographic panel on the right, fading into the copy. */}
         <div className="absolute inset-y-0 right-0 -z-10 w-full lg:w-[72%]">
           <Image
-            src="/assets/about1.jpg"
-            alt="Radiography student at desk"
+            src="/assets/about-hero.png"
+            alt="Smiling clinician in dark scrubs seated at a desk beside a spine model"
             fill
             className="object-cover object-[66%_center]"
             sizes="(max-width: 1024px) 100vw, 72vw"
