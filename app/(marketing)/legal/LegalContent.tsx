@@ -4,8 +4,8 @@ import Link from "next/link";
 
 export function LegalPageShell({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-      <header className="max-w-3xl">
+    <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+      <header className="max-w-4xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-400">{eyebrow}</p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">{title}</h1>
         <p className="mt-4 text-sm leading-7 text-white/70">{intro}</p>

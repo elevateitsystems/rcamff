@@ -18,8 +18,7 @@ const footerGroups = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Contact & Support", href: "/support" },
-      { label: "Terms of Use", href: "/terms" },
-      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Legal", href: "/legal" },
     ],
   },
 ];

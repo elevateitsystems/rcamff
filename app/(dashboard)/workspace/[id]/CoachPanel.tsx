@@ -6,6 +6,7 @@ import { BookOpen, ClipboardCheck, ExternalLink, Eye, EyeOff, GraduationCap, Lan
 import type { CaseItem } from "@/lib/demo-data";
 import { coachAnswer, coachAssist, coachCheck, coachStages, coachSuggestedQuestions, coachTerminology, type CoachMessage } from "@/lib/coach";
 import { reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
+import { searchGlossary } from "@/lib/content/glossary";
 import { usePublished } from "@/lib/store/content";
 
 type Threads = Partial<Record<ReportDomain, CoachMessage[]>>;
@@ -106,27 +107,40 @@ export function CoachPanel({ caseData, activeDomain, onSelectDomain, sections, e
   );
 }
 
+/** Compact glossary lookup for Coach Mode. Uses the same dataset and search helper as the Glossary page. */
 export function QuickGlossary() {
   const terms = usePublished("glossary");
   const [query, setQuery] = useState("");
-  const matches = useMemo(() => {
-    const text = query.trim().toLowerCase();
-    if (!text) return [];
-    return terms.filter((item) => `${item.term} ${item.alternatives.join(" ")}`.toLowerCase().includes(text)).slice(0, 3);
-  }, [query, terms]);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const suggestions = useMemo(() => (query.trim() ? searchGlossary(terms, query, { deep: true }).slice(0, 5) : []), [query, terms]);
+  const selected = selectedSlug ? terms.find((item) => item.slug === selectedSlug) ?? null : null;
 
   return (
-    <section className="wk-card" aria-label="Quick Glossary">
-      <div className="wk-card-title"><BookOpen size={22} /><h2>Quick Glossary</h2></div>
-      <label className="wk-search" htmlFor="glossary-search"><Search size={16} /><input id="glossary-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search terms (e.g. osteophyte)" /></label>
-      {matches.length ? matches.map((item) => (
-        <div key={item.slug} className="wk-definition">
-          <b>{item.term}</b>
-          <p>{item.definition}</p>
-          <Link href={`/glossary/${item.slug}`} target="_blank" rel="noopener" className="wk-inline-link">Open in Glossary <ExternalLink size={11} /></Link>
+    <section className="wk-card" aria-label="Glossary Quick Search">
+      <div className="wk-card-title"><BookOpen size={22} /><h2>Glossary Quick Search</h2></div>
+      <label className="wk-search" htmlFor="glossary-search"><Search size={16} /><input id="glossary-search" value={query} onChange={(event) => { setQuery(event.target.value); setSelectedSlug(null); }} placeholder="Search a term, synonym or reporting word…" autoComplete="off" /></label>
+
+      {!selected && suggestions.length > 0 && (
+        <ul className="wk-suggestions" aria-label="Matching glossary terms">
+          {suggestions.map((item) => <li key={item.slug}><button type="button" onClick={() => setSelectedSlug(item.slug)}><b>{item.term}</b><small>{item.category}</small></button></li>)}
+        </ul>
+      )}
+      {!selected && query.trim() && suggestions.length === 0 && (
+        <div className="wk-definition"><p>No matching term. Try another word or browse the full Glossary.</p><Link href={`/glossary?q=${encodeURIComponent(query.trim())}`} target="_blank" rel="noopener" className="wk-inline-link">Search the Glossary <ExternalLink size={11} /></Link></div>
+      )}
+      {!selected && !query.trim() && <div className="wk-definition"><p>Look up terminology without leaving your report.</p></div>}
+
+      {selected && (
+        <div className="wk-definition" aria-live="polite">
+          <b>{selected.term}</b>
+          <p>{selected.definition}</p>
+          {selected.preferredAlternatives.length > 0 && <p><strong>Preferred alternatives:</strong> {selected.preferredAlternatives.join(", ")}</p>}
+          {selected.reportingExample && <p className="wk-example"><strong>Reporting example:</strong> {selected.reportingExample}</p>}
+          <div className="wk-def-actions">
+            <Link href={`/glossary/${selected.slug}`} target="_blank" rel="noopener" className="wk-inline-link">View Full Glossary Entry → <ExternalLink size={11} /></Link>
+            <button type="button" onClick={() => setSelectedSlug(null)} className="wk-link-btn">Back to results</button>
+          </div>
         </div>
-      )) : (
-        <div className="wk-definition"><p>{query.trim() ? "No matching term. Try another word or browse the full Glossary." : "Look up terminology without leaving your report."}</p>{query.trim() && <Link href={`/glossary?q=${encodeURIComponent(query.trim())}`} target="_blank" rel="noopener" className="wk-inline-link">Search the Glossary <ExternalLink size={11} /></Link>}</div>
       )}
     </section>
   );

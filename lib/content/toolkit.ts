@@ -1,104 +1,63 @@
-export type ToolkitCategory = "Axial" | "Upper Limb" | "Lower Limb" | "Paediatric" | "Special";
+export type ToolkitCategory = "Axial" | "Upper Limb" | "Lower Limb" | "Paediatric" | "Special Examinations" | "Fracture";
 
-export interface ChecklistSection {
-  heading: string;
-  items: string[];
-}
+export const toolkitCategories: ToolkitCategory[] = ["Axial", "Upper Limb", "Lower Limb", "Paediatric", "Special Examinations", "Fracture"];
+
+/**
+ * Reporting Toolkit = a library of the client's completed PDF checklists. Nothing is generated here.
+ *
+ * Connecting the real files later:
+ *  1. Put each supplied PDF in /public/toolkit using the file name in its `pdf` path (or change the
+ *     path / use a full URL, e.g. a Google Drive link or the future API's file URL).
+ *  2. Set that checklist's `pdfStatus` to "ready".
+ * The PDFs themselves must never be edited or re-created by the app.
+ */
+export const TOOLKIT_PDF_FOLDER = "/toolkit";
+const pdfPath = (id: string) => `${TOOLKIT_PDF_FOLDER}/${id}.pdf`;
 
 export interface ToolkitResource {
   id: string;
   title: string;
-  region: string;
   category: ToolkitCategory;
-  copy: string;
-  image: string;
-  /** Downloadable file, when a final client-approved checklist has been supplied. */
-  pdf?: string;
-  /** In-page AABCS checklist (sample content pending the client-approved versions). */
-  checklist: ChecklistSection[];
-  tips: string[];
+  /** Where the client's PDF lives (path in /public or a full URL). */
+  pdf: string;
+  /** "placeholder" until the client's real PDF has been added. */
+  pdfStatus: "placeholder" | "ready";
+  /** Optional preview image of the PDF's first page. */
+  thumbnail?: string;
   status?: "published" | "draft";
 }
 
-export const toolkitCategories: ToolkitCategory[] = ["Axial", "Upper Limb", "Lower Limb", "Paediatric", "Special"];
-
 export const toolkitResources: ToolkitResource[] = [
-  {
-    id: "chest-checklist", title: "Chest Reporting Checklist", region: "Chest", category: "Axial", image: "/assets/chest_xray.png",
-    copy: "A quick-reference guide to systematically report chest radiographs.",
-    checklist: [
-      { heading: "Adequacy", items: ["Projection: PA or AP, erect or supine", "Inspiration: 6 anterior / 10 posterior ribs", "Rotation: clavicular heads equidistant from spinous processes", "Exposure: vertebrae just visible behind the heart"] },
-      { heading: "Alignment", items: ["Trachea central", "Mediastinal contour and position", "Signs of volume loss or shift"] },
-      { heading: "Bones", items: ["Ribs — trace each one", "Clavicles, scapulae and humeri", "Visible thoracic spine"] },
-      { heading: "Cartilage / Joints", items: ["Costophrenic angles", "Visible shoulder and acromioclavicular joints"] },
-      { heading: "Soft Tissues", items: ["Lungs zone by zone — compare left and right", "Heart borders and hemidiaphragms (silhouette sign)", "Heart size (CTR on PA)", "Hila, pleura, below the diaphragm"] },
-      { heading: "Clinical Impression", items: ["Localise any abnormality", "Answer the clinical question", "Recommend follow-up only when it changes management"] },
-    ],
-    tips: ["Check the review areas: apices, behind the heart, below the diaphragm.", "Never apply the CTR threshold to an AP film."],
-  },
-  {
-    id: "elbow-checklist", title: "Elbow Reporting Checklist", region: "Elbow", category: "Upper Limb", image: "/assets/chest_xray1.png",
-    copy: "A systematic approach to elbow radiographs, including fat pads and alignment lines.",
-    checklist: [
-      { heading: "Adequacy", items: ["AP and true lateral (elbow flexed ~90°)", "Condyles superimposed on the lateral", "Exposure adequate for the fat pads"] },
-      { heading: "Alignment", items: ["Anterior humeral line through the middle third of the capitellum", "Radiocapitellar line through the capitellum on every view"] },
-      { heading: "Bones", items: ["Distal humerus and epicondyles", "Radial head and neck", "Olecranon and coronoid process"] },
-      { heading: "Cartilage / Joints", items: ["Ulnohumeral and radiocapitellar joint spaces", "Articular congruity"] },
-      { heading: "Soft Tissues", items: ["Anterior fat pad — normal or elevated?", "Posterior fat pad — visible?", "Supinator fat line and swelling"] },
-      { heading: "Clinical Impression", items: ["Answer the trauma question", "Comment on soft-tissue signs of occult injury"] },
-    ],
-    tips: ["A visible posterior fat pad after trauma warrants a careful search for fracture."],
-  },
-  {
-    id: "hand-wrist-checklist", title: "Hand & Wrist Reporting Checklist", region: "Wrist", category: "Upper Limb", image: "/assets/xray_white.png",
-    copy: "A structured approach to hand and wrist radiographic assessment.",
-    checklist: [
-      { heading: "Adequacy", items: ["PA and true lateral (± oblique / scaphoid views)", "Positioning and exposure"] },
-      { heading: "Alignment", items: ["Radial inclination and volar tilt", "Carpal arcs (Gilula)", "Scapholunate interval"] },
-      { heading: "Bones", items: ["Distal radius and ulna, including both styloids", "Every carpal bone — especially the scaphoid", "Metacarpals and phalanges"] },
-      { heading: "Cartilage / Joints", items: ["Radiocarpal and distal radioulnar joints", "Intercarpal and carpometacarpal spaces"] },
-      { heading: "Soft Tissues", items: ["Pronator quadratus fat plane", "Scaphoid fat stripe", "Swelling and foreign bodies"] },
-      { heading: "Clinical Impression", items: ["Location, pattern, articular involvement and displacement", "Associated injuries"] },
-    ],
-    tips: ["After finding a distal radius fracture, deliberately check the ulnar styloid and carpus."],
-  },
-  {
-    id: "knee-checklist", title: "Knee Reporting Checklist", region: "Knee", category: "Lower Limb", image: "/assets/xray_black.png",
-    copy: "A consistent checklist for systematic knee radiograph reporting.",
-    checklist: [
-      { heading: "Adequacy", items: ["Weight-bearing status", "AP, lateral (± skyline / horizontal-beam lateral)", "Rotation and exposure"] },
-      { heading: "Alignment", items: ["Varus / valgus", "Patellar position and height", "Tibiofemoral subluxation"] },
-      { heading: "Bones", items: ["Femoral condyles and tibial plateau", "Patella and fibular head", "Bone density"] },
-      { heading: "Cartilage / Joints", items: ["Medial, lateral and patellofemoral compartments separately", "Osteophytes and subchondral sclerosis"] },
-      { heading: "Soft Tissues", items: ["Suprapatellar effusion", "Fat-fluid level on horizontal-beam views", "Calcification"] },
-      { heading: "Clinical Impression", items: ["Summarise by compartment or injury", "State whether an acute abnormality is present"] },
-    ],
-    tips: ["A lipohaemarthrosis implies an intra-articular fracture even if none is visible."],
-  },
-  {
-    id: "ankle-checklist", title: "Ankle Reporting Checklist", region: "Ankle", category: "Lower Limb", image: "/assets/xray_white.png",
-    copy: "Assess the mortise, malleoli and talar dome in a consistent order.",
-    checklist: [
-      { heading: "Adequacy", items: ["AP, mortise and lateral", "Mortise shows the joint space all around the talus"] },
-      { heading: "Alignment", items: ["Talus centred under the tibial plafond", "Medial clear space", "Tibiofibular overlap"] },
-      { heading: "Bones", items: ["Medial, lateral and posterior malleoli", "Talar dome", "Base of fifth metatarsal and calcaneus"] },
-      { heading: "Cartilage / Joints", items: ["Uniform tibiotalar joint space", "Talar dome articular surface"] },
-      { heading: "Soft Tissues", items: ["Site of swelling", "Anterior effusion on the lateral"] },
-      { heading: "Clinical Impression", items: ["Injury and mortise congruity", "Stability considerations"] },
-    ],
-    tips: ["When you find a fibular fracture, always check the medial side of the ankle."],
-  },
-  {
-    id: "shoulder-checklist", title: "Shoulder Reporting Checklist", region: "Shoulder", category: "Upper Limb", image: "/assets/xray_black.png",
-    copy: "A practical checklist for systematic shoulder radiograph interpretation.",
-    checklist: [
-      { heading: "Adequacy", items: ["Two orthogonal projections (AP + Y or axial)", "Positioning limitations", "Exposure"] },
-      { heading: "Alignment", items: ["Humeral head relative to the glenoid on each view", "Acromioclavicular joint", "Acromiohumeral interval"] },
-      { heading: "Bones", items: ["Humeral head contour", "Glenoid rim", "Clavicle, acromion, coracoid and scapula"] },
-      { heading: "Cartilage / Joints", items: ["Glenohumeral congruity", "AC joint space"] },
-      { heading: "Soft Tissues", items: ["Swelling", "Calcific tendinopathy", "Visible lung apex"] },
-      { heading: "Clinical Impression", items: ["Alignment plus any associated bony injury", "Post-reduction imaging when relevant"] },
-    ],
-    tips: ["A single AP can miss a posterior dislocation — insist on a second projection."],
-  },
+  { id: "chest-reporting-checklist", title: "Chest Reporting Checklist", category: "Axial", pdf: pdfPath("chest-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "cervical-spine-reporting-checklist", title: "Cervical Spine Reporting Checklist", category: "Axial", pdf: pdfPath("cervical-spine-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "thoracic-spine-reporting-checklist", title: "Thoracic Spine Reporting Checklist", category: "Axial", pdf: pdfPath("thoracic-spine-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "lumbar-spine-reporting-checklist", title: "Lumbar Spine Reporting Checklist", category: "Axial", pdf: pdfPath("lumbar-spine-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "sacrum-and-coccyx-reporting-checklist", title: "Sacrum & Coccyx Reporting Checklist", category: "Axial", pdf: pdfPath("sacrum-and-coccyx-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "pelvis-reporting-checklist", title: "Pelvis Reporting Checklist", category: "Axial", pdf: pdfPath("pelvis-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "shoulder-reporting-checklist", title: "Shoulder Reporting Checklist", category: "Upper Limb", pdf: pdfPath("shoulder-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "clavicle-reporting-checklist", title: "Clavicle Reporting Checklist", category: "Upper Limb", pdf: pdfPath("clavicle-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "ac-joint-reporting-checklist", title: "AC Joint Reporting Checklist", category: "Upper Limb", pdf: pdfPath("ac-joint-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "scapula-reporting-checklist", title: "Scapula Reporting Checklist", category: "Upper Limb", pdf: pdfPath("scapula-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "humerus-reporting-checklist", title: "Humerus Reporting Checklist", category: "Upper Limb", pdf: pdfPath("humerus-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "elbow-reporting-checklist", title: "Elbow Reporting Checklist", category: "Upper Limb", pdf: pdfPath("elbow-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "forearm-reporting-checklist", title: "Forearm Reporting Checklist", category: "Upper Limb", pdf: pdfPath("forearm-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "wrist-reporting-checklist", title: "Wrist Reporting Checklist", category: "Upper Limb", pdf: pdfPath("wrist-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "hand-reporting-checklist", title: "Hand Reporting Checklist", category: "Upper Limb", pdf: pdfPath("hand-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "hip-reporting-checklist", title: "Hip Reporting Checklist", category: "Lower Limb", pdf: pdfPath("hip-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "femur-reporting-checklist", title: "Femur Reporting Checklist", category: "Lower Limb", pdf: pdfPath("femur-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "knee-reporting-checklist", title: "Knee Reporting Checklist", category: "Lower Limb", pdf: pdfPath("knee-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "tibia-and-fibula-reporting-checklist", title: "Tibia & Fibula Reporting Checklist", category: "Lower Limb", pdf: pdfPath("tibia-and-fibula-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "ankle-reporting-checklist", title: "Ankle Reporting Checklist", category: "Lower Limb", pdf: pdfPath("ankle-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "foot-reporting-checklist", title: "Foot Reporting Checklist", category: "Lower Limb", pdf: pdfPath("foot-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "paediatric-hip-reporting-checklist", title: "Paediatric Hip Reporting Checklist", category: "Paediatric", pdf: pdfPath("paediatric-hip-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "paediatric-elbow-reporting-checklist", title: "Paediatric Elbow Reporting Checklist", category: "Paediatric", pdf: pdfPath("paediatric-elbow-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "paediatric-knee-reporting-checklist", title: "Paediatric Knee Reporting Checklist", category: "Paediatric", pdf: pdfPath("paediatric-knee-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "paediatric-foot-reporting-checklist", title: "Paediatric Foot Reporting Checklist", category: "Paediatric", pdf: pdfPath("paediatric-foot-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "paediatric-growth-plate-reporting-checklist", title: "Paediatric Growth Plate Reporting Checklist", category: "Paediatric", pdf: pdfPath("paediatric-growth-plate-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "scoliosis-reporting-checklist", title: "Scoliosis Reporting Checklist", category: "Special Examinations", pdf: pdfPath("scoliosis-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "leg-length-reporting-checklist", title: "Leg Length Reporting Checklist", category: "Special Examinations", pdf: pdfPath("leg-length-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "bone-age-reporting-checklist", title: "Bone Age Reporting Checklist", category: "Special Examinations", pdf: pdfPath("bone-age-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "long-bone-survey-reporting-checklist", title: "Long Bone Survey Reporting Checklist", category: "Special Examinations", pdf: pdfPath("long-bone-survey-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "trauma-series-reporting-checklist", title: "Trauma Series Reporting Checklist", category: "Special Examinations", pdf: pdfPath("trauma-series-reporting-checklist"), pdfStatus: "placeholder" },
+  { id: "fracture-reporting-checklist", title: "Fracture Reporting Checklist", category: "Fracture", pdf: pdfPath("fracture-reporting-checklist"), pdfStatus: "placeholder" },
 ];
