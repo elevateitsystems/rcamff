@@ -2,13 +2,13 @@ import Link from "next/link";
 
 // Client-approved legal text (Effective 17 September 2026), shared by /terms and /privacy.
 
-export function LegalPageShell({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: React.ReactNode }) {
+export function LegalPageShell({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <header className="max-w-4xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-400">{eyebrow}</p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">{title}</h1>
-        <p className="mt-4 text-sm leading-7 text-white/70">{intro}</p>
+        {typeof intro === "string" ? <p className="mt-4 text-sm leading-7 text-white/70">{intro}</p> : <div className="mt-4 space-y-3 text-sm leading-7 text-white/70">{intro}</div>}
         <p className="mt-3 text-xs text-white/45">Last updated: 17 September 2026 · <Link href="/terms" className="text-brand-400 hover:text-brand-300">Terms of Use</Link> · <Link href="/privacy" className="text-brand-400 hover:text-brand-300">Privacy Policy</Link></p>
       </header>
       <div className="mt-10 space-y-10">{children}</div>
@@ -16,11 +16,9 @@ export function LegalPageShell({ eyebrow, title, intro, children }: { eyebrow: s
   );
 }
 
-export function TermsSections() {
+export function TermsOfUseSection() {
   return (
-    <>
-        {/* ─────────────────────── 1. TERMS OF USE ─────────────────────── */}
-        <LegalSection number="1" title="Terms of Use">
+    <LegalSection number="1" title="Terms of Use">
           <Subsection id="1.1" title="About WriteXrayReports">
             <p>
               WriteXrayReports is an educational platform designed to help students develop
@@ -238,9 +236,12 @@ export function TermsSections() {
             </p>
           </Subsection>
         </LegalSection>
+  );
+}
 
-        {/* ─────────────────────── 2. REFUND POLICY ─────────────────────── */}
-        <LegalSection number="2" title="Refund Policy">
+export function RefundPolicySection() {
+  return (
+    <LegalSection number="2" title="Refund Policy">
           <Subsection id="2.1" title="Australian Consumer Law">
             <p>
               Our services come with rights and consumer guarantees that cannot be excluded under
@@ -304,244 +305,12 @@ export function TermsSections() {
             </p>
           </Subsection>
         </LegalSection>
-
-        {/* ─────────────────────── 4. EDUCATIONAL DISCLAIMER ─────────────────────── */}
-        <LegalSection number="4" title="Educational Disclaimer">
-          <Subsection id="" title="Educational Use Only">
-            <p>
-              WriteXrayReports is an educational and examination-preparation platform. It is not a
-              medical device, diagnostic service, clinical reporting service or substitute for
-              professional healthcare judgement.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Not for Patient Care">
-            <p>WriteXrayReports must not be used to:</p>
-            <ul className="mt-3 space-y-2">
-              {[
-                "Diagnose a real patient",
-                "Provide patient-specific medical advice",
-                "Replace formal radiological interpretation",
-                "Make treatment decisions",
-                "Replace clinical supervision",
-                "Replace university or professional training",
-                "Determine whether urgent medical care is required",
-              ].map((item) => (
-                <BulletItem key={item}>{item}</BulletItem>
-              ))}
-            </ul>
-            <p className="mt-3">
-              If you are involved in real patient care, follow the policies, supervision requirements
-              and professional standards applicable to your role and jurisdiction.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Educational Cases">
-            <p>
-              Cases, images, histories and examination scenarios provided through WriteXrayReports
-              are supplied for educational purposes. Clinical information may be de-identified,
-              adapted or constructed for teaching purposes.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="AI Limitations">
-            <p>
-              AI coaching, assessment and feedback may occasionally be incomplete or incorrect.
-              Scores and Exam Readiness information are educational indicators only. They do not
-              guarantee:
-            </p>
-            <ul className="mt-3 space-y-2">
-              {[
-                "A particular university grade",
-                "Passing an examination",
-                "Successful placement performance",
-                "Professional registration",
-                "Employment",
-                "Clinical competency",
-              ].map((item) => (
-                <BulletItem key={item}>{item}</BulletItem>
-              ))}
-            </ul>
-            <p className="mt-3">
-              Students remain responsible for their own learning, judgement and compliance with
-              university and professional requirements.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Academic Integrity">
-            <p>
-              WriteXrayReports is designed to help students learn. Students are responsible for
-              complying with their university or institution&apos;s academic integrity rules. Do not use
-              WriteXrayReports during an examination, assignment or assessment where external
-              assistance is prohibited.
-            </p>
-          </Subsection>
-        </LegalSection>
-
-        {/* ─────────────────────── 5. COPYRIGHT & IP ─────────────────────── */}
-        <LegalSection number="5" title="Copyright &amp; Intellectual Property">
-          <Subsection id="" title="Copyright Notice">
-            <p className="font-semibold text-white/90">
-              © 2026 WRITEXRAYREPORTS. All rights reserved.
-            </p>
-            <p className="mt-3">
-              Unless otherwise stated, the WriteXrayReports website and platform, including its
-              original:
-            </p>
-            <ul className="mt-3 space-y-2">
-              {[
-                "Written educational content",
-                "Reporting frameworks and presentation",
-                "Case materials",
-                "Gold Standard reports",
-                "Rubrics",
-                "Knowledge Base content",
-                "Reporting Toolkit resources",
-                "Glossary content",
-                "Graphics and interface content",
-                "Branding",
-                "Logos",
-                "Examination materials",
-                "AI teaching structures",
-              ].map((item) => (
-                <BulletItem key={item}>{item}</BulletItem>
-              ))}
-            </ul>
-            <p className="mt-3">
-              are owned by or licensed to WRITEXRAYREPORTS and are protected by applicable
-              intellectual property laws.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Personal Educational Use">
-            <p>
-              Your subscription gives you a limited right to access WriteXrayReports content for
-              your own personal educational use. It does not transfer ownership of the content to
-              you. Unless expressly permitted, you may not:
-            </p>
-            <ul className="mt-3 space-y-2">
-              {[
-                "Reproduce substantial platform content",
-                "Redistribute cases or educational resources",
-                "Sell or sublicense materials",
-                "Upload paid materials to file-sharing services",
-                "Publish Gold Standard reports or examination questions",
-                "Create competing educational products using WriteXrayReports content",
-                "Systematically scrape, extract or reproduce the database",
-              ].map((item) => (
-                <BulletItem key={item}>{item}</BulletItem>
-              ))}
-            </ul>
-          </Subsection>
-
-          <Subsection id="" title="Student Work">
-            <p>
-              You retain ownership of original reports and responses that you create. By submitting
-              content to the platform, you permit WriteXrayReports to process that content as
-              reasonably necessary to provide assessment, feedback, progress tracking and related
-              platform functionality.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Third-Party Material">
-            <p>
-              Some radiographic images or other materials may be used under licence, permission or
-              another lawful basis. Copyright in third-party material remains with its respective
-              owner.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Reporting Copyright Concerns">
-            <p>
-              If you believe material on WriteXrayReports infringes your intellectual property
-              rights, contact{" "}
-              <a
-                href="mailto:help@writexrayreports.com"
-                className="text-brand-300 hover:text-brand-400 transition-colors"
-              >
-                help@writexrayreports.com
-              </a>{" "}
-              and please identify the material and explain the basis of your concern.
-            </p>
-          </Subsection>
-        </LegalSection>
-
-        {/* ─────────────────────── 6. COOKIE POLICY ─────────────────────── */}
-        <LegalSection number="6" title="Cookie Policy">
-          <Subsection id="" title="What Are Cookies?">
-            <p>
-              Cookies are small files or pieces of information used by websites to remember
-              information about a browser or user session. WriteXrayReports may also use similar
-              technologies for security, analytics and platform functionality.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="How We Use Cookies">
-            <div className="space-y-4">
-              <div>
-                <p className="font-semibold text-white/90">Essential Cookies</p>
-                <p className="mt-1">Required for functions such as:</p>
-                <ul className="mt-2 space-y-1">
-                  {["Login", "Authentication", "Account security", "Session management", "Checkout", "Remembering essential platform settings"].map((item) => (
-                    <BulletItem key={item}>{item}</BulletItem>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p className="font-semibold text-white/90">Preference Cookies</p>
-                <p className="mt-1">Used to remember choices that improve your experience.</p>
-              </div>
-              <div>
-                <p className="font-semibold text-white/90">Analytics Cookies</p>
-                <p className="mt-1">
-                  Used to understand how visitors and students use the website so we can improve the
-                  platform.
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-white/90">Marketing Cookies and Similar Technologies</p>
-                <p className="mt-1">
-                  Where implemented, these may help measure advertising performance or provide more
-                  relevant communications.
-                </p>
-              </div>
-            </div>
-          </Subsection>
-
-          <Subsection id="" title="Tracking Technologies">
-            <p>
-              WriteXrayReports may use technologies such as analytics tags or tracking pixels. Where
-              these technologies collect personal information, their use will be disclosed and managed
-              in accordance with applicable privacy requirements.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Your Choices">
-            <p>
-              Where available, you can manage non-essential cookie preferences through the website&apos;s
-              cookie controls. You can also control or delete cookies through your browser settings.
-              Disabling essential cookies may prevent some platform functionality from working
-              correctly.
-            </p>
-          </Subsection>
-
-          <Subsection id="" title="Changes to This Policy">
-            <p>
-              We may update our use of cookies and tracking technologies as the platform evolves. The
-              current version of this Cookie Policy will be available on this page.
-            </p>
-          </Subsection>
-        </LegalSection>
-
-    </>
   );
 }
 
-export function PrivacySections() {
+export function PrivacyPolicySection() {
   return (
-    <>
-        {/* ─────────────────────── 3. PRIVACY POLICY ─────────────────────── */}
-        <LegalSection number="3" title="Privacy Policy">
+    <LegalSection number="3" title="Privacy Policy">
           <Subsection id="3.1" title="Our Approach">
             <p>
               WriteXrayReports respects your privacy and aims to collect and use personal information
@@ -698,7 +467,275 @@ export function PrivacySections() {
             </p>
           </Subsection>
         </LegalSection>
+  );
+}
 
+export function EducationalDisclaimerSection() {
+  return (
+    <LegalSection number="4" title="Educational Disclaimer">
+          <Subsection id="4.1" title="Educational Use Only">
+            <p>
+              WriteXrayReports is an educational and examination-preparation platform. It is not a
+              medical device, diagnostic service, clinical reporting service or substitute for
+              professional healthcare judgement.
+            </p>
+          </Subsection>
+
+          <Subsection id="4.2" title="Not for Patient Care">
+            <p>WriteXrayReports must not be used to:</p>
+            <ul className="mt-3 space-y-2">
+              {[
+                "Diagnose a real patient",
+                "Provide patient-specific medical advice",
+                "Replace formal radiological interpretation",
+                "Make treatment decisions",
+                "Replace clinical supervision",
+                "Replace university or professional training",
+                "Determine whether urgent medical care is required",
+              ].map((item) => (
+                <BulletItem key={item}>{item}</BulletItem>
+              ))}
+            </ul>
+            <p className="mt-3">
+              If you are involved in real patient care, follow the policies, supervision requirements
+              and professional standards applicable to your role and jurisdiction.
+            </p>
+          </Subsection>
+
+          <Subsection id="4.3" title="Educational Cases">
+            <p>
+              Cases, images, histories and examination scenarios provided through WriteXrayReports
+              are supplied for educational purposes. Clinical information may be de-identified,
+              adapted or constructed for teaching purposes.
+            </p>
+          </Subsection>
+
+          <Subsection id="4.4" title="AI Limitations">
+            <p>
+              AI coaching, assessment and feedback may occasionally be incomplete or incorrect.
+              Scores and Exam Readiness information are educational indicators only. They do not
+              guarantee:
+            </p>
+            <ul className="mt-3 space-y-2">
+              {[
+                "A particular university grade",
+                "Passing an examination",
+                "Successful placement performance",
+                "Professional registration",
+                "Employment",
+                "Clinical competency",
+              ].map((item) => (
+                <BulletItem key={item}>{item}</BulletItem>
+              ))}
+            </ul>
+            <p className="mt-3">
+              Students remain responsible for their own learning, judgement and compliance with
+              university and professional requirements.
+            </p>
+          </Subsection>
+
+          <Subsection id="4.5" title="Academic Integrity">
+            <p>
+              WriteXrayReports is designed to help students learn. Students are responsible for
+              complying with their university or institution&apos;s academic integrity rules. Do not use
+              WriteXrayReports during an examination, assignment or assessment where external
+              assistance is prohibited.
+            </p>
+          </Subsection>
+        </LegalSection>
+  );
+}
+
+export function CopyrightSection() {
+  return (
+    <LegalSection number="5" title="Copyright &amp; Intellectual Property">
+          <Subsection id="5.1" title="Copyright Notice">
+            <p className="font-semibold text-white/90">
+              © 2026 WRITEXRAYREPORTS. All rights reserved.
+            </p>
+            <p className="mt-3">
+              Unless otherwise stated, the WriteXrayReports website and platform, including its
+              original:
+            </p>
+            <ul className="mt-3 space-y-2">
+              {[
+                "Written educational content",
+                "Reporting frameworks and presentation",
+                "Case materials",
+                "Gold Standard reports",
+                "Rubrics",
+                "Knowledge Base content",
+                "Reporting Toolkit resources",
+                "Glossary content",
+                "Graphics and interface content",
+                "Branding",
+                "Logos",
+                "Examination materials",
+                "AI teaching structures",
+              ].map((item) => (
+                <BulletItem key={item}>{item}</BulletItem>
+              ))}
+            </ul>
+            <p className="mt-3">
+              are owned by or licensed to WRITEXRAYREPORTS and are protected by applicable
+              intellectual property laws.
+            </p>
+          </Subsection>
+
+          <Subsection id="5.2" title="Personal Educational Use">
+            <p>
+              Your subscription gives you a limited right to access WriteXrayReports content for
+              your own personal educational use. It does not transfer ownership of the content to
+              you. Unless expressly permitted, you may not:
+            </p>
+            <ul className="mt-3 space-y-2">
+              {[
+                "Reproduce substantial platform content",
+                "Redistribute cases or educational resources",
+                "Sell or sublicense materials",
+                "Upload paid materials to file-sharing services",
+                "Publish Gold Standard reports or examination questions",
+                "Create competing educational products using WriteXrayReports content",
+                "Systematically scrape, extract or reproduce the database",
+              ].map((item) => (
+                <BulletItem key={item}>{item}</BulletItem>
+              ))}
+            </ul>
+          </Subsection>
+
+          <Subsection id="5.3" title="Student Work">
+            <p>
+              You retain ownership of original reports and responses that you create. By submitting
+              content to the platform, you permit WriteXrayReports to process that content as
+              reasonably necessary to provide assessment, feedback, progress tracking and related
+              platform functionality.
+            </p>
+          </Subsection>
+
+          <Subsection id="5.4" title="Third-Party Material">
+            <p>
+              Some radiographic images or other materials may be used under licence, permission or
+              another lawful basis. Copyright in third-party material remains with its respective
+              owner.
+            </p>
+          </Subsection>
+
+          <Subsection id="5.5" title="Reporting Copyright Concerns">
+            <p>
+              If you believe material on WriteXrayReports infringes your intellectual property
+              rights, contact{" "}
+              <a
+                href="mailto:help@writexrayreports.com"
+                className="text-brand-300 hover:text-brand-400 transition-colors"
+              >
+                help@writexrayreports.com
+              </a>{" "}
+              and please identify the material and explain the basis of your concern.
+            </p>
+          </Subsection>
+        </LegalSection>
+  );
+}
+
+export function CookiePolicySection() {
+  return (
+    <LegalSection number="6" title="Cookie Policy">
+          <Subsection id="6.1" title="What Are Cookies?">
+            <p>
+              Cookies are small files or pieces of information used by websites to remember
+              information about a browser or user session. WriteXrayReports may also use similar
+              technologies for security, analytics and platform functionality.
+            </p>
+          </Subsection>
+
+          <Subsection id="6.2" title="How We Use Cookies">
+            <p>We may use cookies for:</p>
+            <div className="mt-4 space-y-4">
+              <div>
+                <p className="font-semibold text-white/90">Essential Cookies</p>
+                <p className="mt-1">Required for functions such as:</p>
+                <ul className="mt-2 space-y-1">
+                  {["Login", "Authentication", "Account security", "Session management", "Checkout", "Remembering essential platform settings"].map((item) => (
+                    <BulletItem key={item}>{item}</BulletItem>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="font-semibold text-white/90">Preference Cookies</p>
+                <p className="mt-1">Used to remember choices that improve your experience.</p>
+              </div>
+              <div>
+                <p className="font-semibold text-white/90">Analytics Cookies</p>
+                <p className="mt-1">
+                  Used to understand how visitors and students use the website so we can improve the
+                  platform.
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-white/90">Marketing Cookies and Similar Technologies</p>
+                <p className="mt-1">
+                  Where implemented, these may help measure advertising performance or provide more
+                  relevant communications.
+                </p>
+              </div>
+            </div>
+          </Subsection>
+
+          <Subsection id="6.3" title="Tracking Technologies">
+            <p>
+              WriteXrayReports may use technologies such as analytics tags or tracking pixels. Where
+              these technologies collect personal information, their use will be disclosed and managed
+              in accordance with applicable privacy requirements.
+            </p>
+          </Subsection>
+
+          <Subsection id="6.4" title="Your Choices">
+            <p>
+              Where available, you can manage non-essential cookie preferences through the website&apos;s
+              cookie controls. You can also control or delete cookies through your browser settings.
+              Disabling essential cookies may prevent some platform functionality from working
+              correctly.
+            </p>
+          </Subsection>
+
+          <Subsection id="6.5" title="Changes to This Policy">
+            <p>
+              We may update our use of cookies and tracking technologies as the platform evolves. The
+              current version of this Cookie Policy will be available on this page.
+            </p>
+          </Subsection>
+        </LegalSection>
+  );
+}
+
+/** Terms of Use page: sections 1, 2 and 4–6. */
+export function TermsSections() {
+  return (
+    <>
+      <TermsOfUseSection />
+      <RefundPolicySection />
+      <EducationalDisclaimerSection />
+      <CopyrightSection />
+      <CookiePolicySection />
+    </>
+  );
+}
+
+/** Privacy Policy page: section 3. */
+export function PrivacySections() {
+  return <PrivacyPolicySection />;
+}
+
+/** The complete Legal page: sections 1–6 in order. */
+export function AllLegalSections() {
+  return (
+    <>
+      <TermsOfUseSection />
+      <RefundPolicySection />
+      <PrivacyPolicySection />
+      <EducationalDisclaimerSection />
+      <CopyrightSection />
+      <CookiePolicySection />
     </>
   );
 }
@@ -719,7 +756,7 @@ export function LegalContact() {
             </a>
           </address>
           <p className="mt-4 text-xs text-white/40">
-            Effective: 17 September 2026 &nbsp;·&nbsp; Last Updated: 17 September 2026
+            Effective: 17 September 2026 &nbsp;·&nbsp; Last Updated: 25 October 2026
           </p>
         </section>
   );
