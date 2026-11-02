@@ -40,6 +40,8 @@ const fields: FieldConfig[] = [
   { key: "comparison.rows", label: "Comparison — rows", type: "rows", columns: ["feature", "left", "right"], help: "One row per line: Feature | Left text | Right text" },
   { key: "assessment", label: "Radiographic Assessment (steps)", type: "rows", columns: ["title", "detail"], help: "One step per line: Step title | Detail" },
   { key: "reportingExamples", label: "Professional Reporting Examples", type: "rows", columns: ["label", "text"], help: "One example per line: Label | Example wording" },
+  { key: "keyPoints", label: "Key Concepts — key points", type: "list", help: "Shown under “Key Concepts”. One point per line." },
+  { key: "sections", label: "Key Concepts — concept cards", type: "rows", columns: ["title", "description", "example", "takeaway"], help: "One card per line: Title | Description | Example | Key point" },
   { key: "commonErrors", label: "Common Student Errors", type: "list" },
   { key: "pearl", label: "Radiographic Pearl", type: "textarea" },
   { key: "practice", label: "Put This Into Practice", type: "textarea" },
@@ -62,6 +64,11 @@ export default function AdminKnowledgeBasePage() {
       idField="slug"
       titleField="title"
       fields={fields}
+      filters={[
+        { label: "Categories", value: (item) => String(item.category ?? "") },
+        { label: "Regions", options: kbRegions, value: (item) => String(item.region ?? "") },
+        { label: "Types", options: knowledgeTypes, value: (item) => String(item.knowledgeType ?? "") },
+      ]}
       previewHref={(item) => `/knowledge-base/${item.slug}`}
       searchText={(item) => `${item.kbId} ${item.title} ${item.category} ${item.region} ${item.summary}`}
       columns={[
@@ -72,7 +79,7 @@ export default function AdminKnowledgeBasePage() {
       ]}
       createItem={() => ({
         kbId: "KB-NEW-000", title: "", cardTitle: "", category: "Reporting Skills", subcategory: "", region: "General", knowledgeType: "Concept", examRelevance: "Medium",
-        summary: "", description: "", readTime: "5 min read", image: contentImages[0], imageAlt: "", keywords: [], keyTerms: [], learningObjective: [], coreConcept: "", definition: "",
+        summary: "", description: "", readTime: "5 min read", image: contentImages[0], imageAlt: "", keywords: [], keyTerms: [], keyPoints: [], sections: [], learningObjective: [], coreConcept: "", definition: "",
         causes: { intro: "", points: [] }, normalAppearance: [], regionInfo: [], comparison: { title: "", leftLabel: "", rightLabel: "", rows: [] }, assessment: [], reportingExamples: [],
         commonErrors: [], pearl: "", practice: "", relatedCases: [], relatedArticles: [], relatedGlossary: [], references: [],
         ai: { teachingFocus: "", feedbackTemplate: "", reviewNotes: "" },

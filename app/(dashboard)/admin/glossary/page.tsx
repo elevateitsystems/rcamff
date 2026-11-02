@@ -4,7 +4,7 @@ import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin
 import { glossaryCategories, glossaryRegions } from "@/lib/content/glossary";
 
 const fields: FieldConfig[] = [
-  { key: "term", label: "Term", type: "text", required: true },
+  { key: "term", label: "Term", type: "text", required: true, unique: true },
   { key: "category", label: "Category", type: "select", options: glossaryCategories },
   { key: "bodyRegion", label: "Body region", type: "select", options: [...glossaryRegions, "General"] },
   { key: "definition", label: "Definition", type: "textarea", required: true },
@@ -26,10 +26,15 @@ export default function AdminGlossaryPage() {
       idField="slug"
       titleField="term"
       fields={fields}
+      filters={[
+        { label: "Categories", options: glossaryCategories, value: (item) => String(item.category ?? "") },
+        { label: "Regions", options: [...glossaryRegions, "General"], value: (item) => String(item.bodyRegion ?? "") },
+      ]}
       previewHref={(item) => `/glossary/${item.slug}`}
-      searchText={(item) => `${item.term} ${item.category} ${item.definition}`}
+      searchText={(item) => `${item.term} ${item.category} ${item.definition} ${(item.searchSynonyms as string[] | undefined)?.join(" ") ?? ""}`}
       columns={[
         { header: "Term", cell: (item) => <><p className="font-semibold">{String(item.term)}</p><p className="line-clamp-1 text-[11px] text-white/55">{String(item.definition)}</p></> },
+        { header: "Use / avoid", cell: (item) => { const use = (item.preferredAlternatives as string[] | undefined) ?? []; const avoid = (item.avoidUsing as string[] | undefined) ?? []; return use.length || avoid.length ? <div className="space-y-0.5 text-[11px]">{use.length > 0 && <p className="line-clamp-1 text-brand-300">Use: {use.join(", ")}</p>}{avoid.length > 0 && <p className="line-clamp-1 text-red-300/80">Avoid: {avoid.join(", ")}</p>}</div> : <span className="text-[11px] text-white/35">—</span>; } },
         { header: "Category", cell: (item) => <span className="text-xs text-white/70">{String(item.category)}</span> },
         { header: "Region", cell: (item) => <span className="text-xs text-white/70">{String(item.bodyRegion)}</span> },
       ]}
