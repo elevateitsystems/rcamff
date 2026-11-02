@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Eye, ImagePlus, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Eye, ImagePlus, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import { itemId, resetCollection, saveCollection, useCollection, type CollectionName, type ContentCollections } from "@/lib/store/content";
 import { useHydrated } from "@/lib/store/local";
 import { fileToDataUrl } from "@/lib/image";
@@ -34,6 +34,16 @@ export interface Column {
   cell: (item: Item) => ReactNode;
 }
 
+/** A dropdown that narrows the list by one attribute of each item (e.g. category). */
+export interface ListFilter {
+  label: string;
+  /** Leave out to list every value found in the items. */
+  options?: string[];
+  value: (item: Item) => string;
+}
+
+const PAGE_SIZE = 12;
+
 interface AdminCollectionManagerProps {
   collection: CollectionName;
   title: string;
@@ -46,6 +56,10 @@ interface AdminCollectionManagerProps {
   idField: "id" | "slug";
   titleField: string;
   previewHref?: (item: Item) => string;
+  /** Extra dropdown filters shown beside the search box. */
+  filters?: ListFilter[];
+  /** Extra per-row buttons shown before Edit (e.g. open a file). */
+  rowActions?: (item: Item) => ReactNode;
   searchText: (item: Item) => string;
   /** Adjusts an item just before it is saved (e.g. derive one field from another). */
   transform?: (item: Item) => Item;
@@ -182,11 +196,13 @@ function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (n
 }
 
 export function AdminCollectionManager(props: AdminCollectionManagerProps) {
-  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, searchText, transform } = props;
+  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, filters = [], rowActions, searchText, transform } = props;
   const hydrated = useHydrated();
   const items = useCollection(collection) as unknown as Item[];
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [filterValues, setFilterValues] = useState<string[]>([]);
+  const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<{ item: Item; isNew: boolean } | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -195,8 +211,13 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
   const visible = useMemo(() => items.filter((item) => {
     const status = item.status === "draft" ? "draft" : "published";
     if (statusFilter !== "all" && status !== statusFilter) return false;
+    if (filters.some((filter, index) => filterValues[index] && filter.value(item) !== filterValues[index])) return false;
     return !query.trim() || searchText(item).toLowerCase().includes(query.trim().toLowerCase());
-  }), [items, query, searchText, statusFilter]);
+  }), [items, query, searchText, statusFilter, filters, filterValues]);
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageItems = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const publishedCount = items.filter((item) => item.status !== "draft").length;
 
   const persist = (next: Item[], message: string) => {
     const saved = saveCollection(collection, next as unknown as ContentCollections[typeof collection]);
@@ -279,8 +300,14 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
       {notice && <p role="status" className="mt-5 rounded-lg border border-brand-400/30 bg-brand-400/10 px-4 py-2.5 text-xs text-brand-300">{notice}</p>}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <label className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label="Search" className={`${fieldClass} pl-9`} /></label>
-        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label="Filter by status" className={`${fieldClass} sm:w-48`}><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select>
+        <label className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={`Search ${title.toLowerCase()}…`} aria-label="Search" className={`${fieldClass} pl-9`} /></label>
+        <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); setPage(1); }} aria-label="Filter by status" className={`${fieldClass} sm:w-48`}><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select>
+        {filters.map((filter, index) => (
+          <select key={filter.label} value={filterValues[index] ?? ""} onChange={(event) => { setFilterValues((current) => { const next = [...current]; next[index] = event.target.value; return next; }); setPage(1); }} aria-label={`Filter by ${filter.label.toLowerCase()}`} className={`${fieldClass} sm:w-48`}>
+            <option value="">All {filter.label.toLowerCase()}</option>
+            {(filter.options ?? [...new Set(items.map(filter.value).filter(Boolean))].sort()).map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+        ))}
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
@@ -289,11 +316,12 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
           <tbody className="divide-y divide-border-subtle">
             {!hydrated ? <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-xs text-white/50">Loading…</td></tr> : visible.length === 0 ? (
               <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-xs text-white/50">No {title.toLowerCase()} match.</td></tr>
-            ) : visible.map((item) => (
+            ) : pageItems.map((item) => (
               <tr key={itemId(collection, item as never)} className="align-top">
                 {columns.map((column) => <td key={column.header} className="px-4 py-3">{column.cell(item)}</td>)}
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${item.status === "draft" ? "bg-white/10 text-white/60" : "bg-brand-400/15 text-brand-300"}`}>{item.status === "draft" ? "Draft" : "Published"}</span></td>
                 <td className="px-4 py-3"><div className="flex justify-end gap-1">
+                  {rowActions?.(item)}
                   {previewHref && item.status !== "draft" && <Link href={previewHref(item)} target="_blank" aria-label="Preview" title="Preview" className="grid h-8 w-8 place-items-center rounded-md text-white/60 hover:bg-white/5 hover:text-white"><Eye className="h-4 w-4" /></Link>}
                   <button type="button" onClick={() => openEditor(item, false)} aria-label="Edit" title="Edit" className="grid h-8 w-8 place-items-center rounded-md text-white/60 hover:bg-white/5 hover:text-white"><Pencil className="h-4 w-4" /></button>
                   <button type="button" onClick={() => toggleStatus(item)} className="rounded-md px-2 text-[11px] font-semibold text-brand-300 hover:bg-white/5">{item.status === "draft" ? "Publish" : "Unpublish"}</button>
@@ -304,7 +332,16 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-[11px] text-white/45">{items.length} total · {items.filter((item) => item.status === "draft").length} drafts. Changes apply immediately to the student-facing pages.</p>
+      <div className="mt-3 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+        <p className="text-[11px] text-white/45">{items.length} total · {publishedCount} published · {items.length - publishedCount} drafts · showing {visible.length}. Changes apply immediately to the student-facing pages.</p>
+        {pageCount > 1 && (
+          <nav aria-label="Pagination" className="flex items-center gap-2 text-xs text-white/70">
+            <button type="button" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page" className="grid h-8 w-8 place-items-center rounded-md border border-border-subtle hover:border-brand-400 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
+            <span>Page {currentPage} of {pageCount}</span>
+            <button type="button" onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Next page" className="grid h-8 w-8 place-items-center rounded-md border border-border-subtle hover:border-brand-400 disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
+          </nav>
+        )}
+      </div>
 
       {editing && (
         <div role="dialog" aria-modal="true" aria-label={`${editing.isNew ? "Add" : "Edit"} ${itemLabel}`} className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setEditing(null)}>

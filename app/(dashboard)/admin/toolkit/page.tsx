@@ -1,11 +1,12 @@
 "use client";
 
 import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin/AdminCollectionManager";
+import { FileText } from "lucide-react";
 import { XrayImage } from "@/app/components/ui/XrayImage";
 import { toolkitCategories, TOOLKIT_PDF_FOLDER } from "@/lib/content/toolkit";
 
 const fields: FieldConfig[] = [
-  { key: "title", label: "Checklist title", type: "text", required: true },
+  { key: "title", label: "Checklist title", type: "text", required: true, unique: true },
   { key: "category", label: "Category", type: "select", options: toolkitCategories },
   { key: "pdf", label: "PDF path or URL", type: "text", required: true, help: `Where the client's PDF lives, e.g. ${TOOLKIT_PDF_FOLDER}/chest-reporting-checklist.pdf or a full https:// link.` },
   { key: "pdfStatus", label: "PDF status", type: "select", options: ["placeholder", "ready"], help: "Set to “ready” once the client's real PDF is available at the path above." },
@@ -22,6 +23,11 @@ export default function AdminToolkitPage() {
       idField="id"
       titleField="title"
       fields={fields}
+      filters={[
+        { label: "Categories", options: toolkitCategories, value: (item) => String(item.category ?? "") },
+        { label: "PDF status", options: ["ready", "placeholder"], value: (item) => String(item.pdfStatus ?? "") },
+      ]}
+      rowActions={(item) => item.pdfStatus === "ready" ? <a href={String(item.pdf)} target="_blank" rel="noreferrer" aria-label={`Open ${String(item.title)} PDF`} title="Open PDF" className="grid h-8 w-8 place-items-center rounded-md text-white/60 hover:bg-white/5 hover:text-white"><FileText className="h-4 w-4" /></a> : null}
       previewHref={() => "/toolkit"}
       searchText={(item) => `${item.title} ${item.category}`}
       columns={[
