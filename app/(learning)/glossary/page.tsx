@@ -75,7 +75,7 @@ function GlossaryBrowser() {
     <section className="glossary-hero">
       <Image src="/assets/glossary-hero-student.jpg" alt="Radiography student writing a report beside a laptop" fill priority sizes="(max-width: 1152px) 100vw, 1152px" className="glossary-hero-image" />
       <div className="glossary-hero-fade" />
-      <div className="glossary-hero-copy"><h1>Glossary</h1><h2>Radiographic Reporting Dictionary</h2><p>Search {terms.length} radiographic reporting terms covering anatomy, pathology, measurements and the reporting language used by professionals.</p>
+      <div className="glossary-hero-copy"><span className="kb-eyebrow">GLOSSARY</span><h1>Radiographic Reporting Dictionary</h1><p>Search {terms.length} radiographic reporting terms covering anatomy, pathology, measurements and the reporting language used by professionals.</p>
         <form onSubmit={(event) => { event.preventDefault(); document.getElementById("glossary-results")?.scrollIntoView({ behavior: "smooth" }); }} className="glossary-search" role="search"><Search size={15}/><input value={query} onChange={(event) => search(event.target.value)} placeholder="Search for a term, phrase or concept..." aria-label="Search the glossary"/><button>Search</button></form>
         <div className="glossary-popular"><span>Popular:</span>{popular.map((term) => <button type="button" key={term} onClick={() => search(term.replace(/[’']s\b/, "").split(" ")[0])}>{term}</button>)}</div>
       </div>
