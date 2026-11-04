@@ -30,6 +30,8 @@
   --font-montserrat: var(--font-montserrat-loaded), "Montserrat", Arial, Helvetica, sans-serif;
 }
 
+html { background: #172738; }
+
 body {
   background: var(--color-background);
   color: #f5f5f6;
@@ -414,3 +416,30 @@ html[data-reduced-motion="true"] *::after {
 .glossary-pagination button.is-active { border-color:#2eb5a1; color:#172738; background:#2eb5a1; }
 .glossary-pagination span { color:#a9c4ca; padding:0 2px; }
 @media (max-width: 560px) { .glossary-pagination { justify-content:center; } .glossary-pagination p { width:100%; text-align:center; } }
+
+/* Glossary and Knowledge Base: shared hero heading and rounded corners. */
+.glossary-hero .glossary-hero-copy h1 { margin: 7px 0 5px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.7px; color: #f4fbfc; }
+.glossary-hero .glossary-hero-copy p { margin: 12px 0 18px; color: #c2d5da; font-size: 14px; line-height: 1.5; }
+.kb-hero,
+.glossary-hero { border-radius: 16px; }
+.glossary-category,
+.glossary-region,
+.glossary-detail-list,
+.glossary-example,
+.glossary-related,
+.glossary-pearl,
+.glossary-results a,
+.glossary-empty { border-radius: 12px; }
+.glossary-example > div { border-radius: 10px; }
+.glossary-search,
+.glossary-term-nav a,
+.glossary-term-nav button,
+.glossary-pagination button { border-radius: 10px; }
+.glossary-search button { border-radius: 8px; }
+.glossary-popular a,
+.glossary-popular button,
+.glossary-tags i,
+.glossary-related a,
+.glossary-pearl a,
+.glossary-example a,
+.glossary-example button { border-radius: 10px; }
