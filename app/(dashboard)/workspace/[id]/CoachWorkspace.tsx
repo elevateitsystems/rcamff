@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRight, FileText, Lock, Pencil, Trash2 } from "lucide-react";
-import type { CaseItem } from "@/lib/demo-data";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, ClipboardList, CloudCheck, FileText, Layers, Lock, NotebookPen, Pencil, Save, ScanEye, Trash2, UserRound } from "lucide-react";
+import { caseTypeLabel, type CaseItem } from "@/lib/demo-data";
 import { coachBlocker } from "@/lib/entitlements";
 import { assessReport, countWords, reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
 import { useEntitlements } from "@/lib/store/account";
@@ -14,8 +14,8 @@ import type { SessionUser } from "@/lib/session";
 import { ConfirmDialog } from "@/app/components/ui/Dialog";
 import { toast } from "@/app/components/ui/Toast";
 import { XrayViewer } from "@/app/components/ui/XrayViewer";
-import { CoachPanel, QuickGlossary } from "./CoachPanel";
-import { CaseContextCard, WorkspaceHeader, WorkspaceLink } from "./WorkspaceChrome";
+import { CoachDock } from "./CoachPanel";
+import "./coach-workspace.css";
 
 type SaveState = "idle" | "pending" | "saved";
 
@@ -49,6 +49,7 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submitted = useRef(false);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const blocker = coachBlocker(entitlements, caseData, reports);
   const completed = reportDomains.filter((domain) => sections[domain.key]?.trim()).length;
@@ -66,6 +67,17 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
     }, 700);
     return () => window.clearTimeout(timeout);
   }, [caseData.id, dirty, draftId, sections, user.id]);
+
+  const domainIndex = reportDomains.findIndex((domain) => domain.key === activeDomain);
+  const current = reportDomains[domainIndex];
+  const previous = reportDomains[domainIndex - 1];
+  const next = reportDomains[domainIndex + 1];
+
+  // Moves the report editor and the coach to another AABCS section.
+  const selectDomain = (domain: ReportDomain) => {
+    setActiveDomain(domain);
+    window.requestAnimationFrame(() => editorRef.current?.focus({ preventScroll: true }));
+  };
 
   const edit = (key: ReportDomain, value: string) => {
     setSections((current) => ({ ...current, [key]: value }));
@@ -114,68 +126,110 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
 
   if (blocker && !hasContent) {
     return (
-      <div className="wk-page wk-coach grid place-items-center">
-        <div className="wk-card max-w-lg text-center">
-          <Lock size={28} className="mx-auto" style={{ color: "var(--wk-accent)" }} />
+      <div className="wkc wkc-center">
+        <div className="wkc-card wkc-pad max-w-lg text-center">
+          <Lock size={28} className="mx-auto" style={{ color: "var(--wkc-acc)" }} />
           <h1 className="mt-3 text-xl font-bold">Coach Mode isn&apos;t available for this case</h1>
-          <p className="wk-hint mt-2">{blocker}</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2"><Link href="/pricing" className="wk-submit" style={{ minWidth: 0 }}>View passes</Link><Link href={`/cases/${caseData.id}`} className="wk-prev">Back to case</Link></div>
+          <p className="wkc-sub">{blocker}</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2"><Link href="/pricing" className="wkc-btn teal">View passes</Link><Link href={`/cases/${caseData.id}`} className="wkc-btn">Back to case</Link></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="wk-page wk-coach">
-      <div className="wk-shell">
-        <WorkspaceHeader caseData={caseData} mode="coach" actions={<><WorkspaceLink href={`/cases/${caseData.id}`}>Case Overview</WorkspaceLink><WorkspaceLink href="/my-reports">My Reports</WorkspaceLink></>} />
-        {blocker && <p className="wk-card wk-blocker" role="status"><AlertTriangle size={18} /> <span>{blocker}</span> <Link href="/pricing" className="wk-link">View passes</Link></p>}
-        <CaseContextCard caseData={caseData} />
+    <div className="wkc">
+      <div className="wkc-shell">
+        <header>
+          <div className="wkc-top">
+            <nav className="wkc-crumbs" aria-label="Breadcrumb"><Link href="/cases">Case Library</Link><ChevronRight size={13} /><span>{caseData.region}</span><ChevronRight size={13} /><span aria-current="page">{caseData.code}</span></nav>
+            <div className="wkc-actions"><Link href={`/cases/${caseData.id}`} className="wkc-btn sm"><FileText size={14} /> Case Overview</Link><Link href="/my-reports" className="wkc-btn sm"><NotebookPen size={14} /> My Reports</Link></div>
+          </div>
+          <div className="wkc-meta">
+            <span className="wkc-pill"><i />COACH MODE</span>
+            <span className="wkc-chip">Case ID <b>{caseData.code}</b></span>
+            <span className="wkc-chip">{caseData.region}</span>
+            <span className="wkc-chip">Difficulty: <b>{caseData.difficulty}</b></span>
+            <span className="wkc-chip"><Layers size={13} /> {caseTypeLabel(caseData)}</span>
+          </div>
+          <h1 className="wkc-title">{caseData.title}</h1>
+          <p className="wkc-sub">Work through each AABCS section. The coach asks guiding questions and gives hints — it won&apos;t write your report or reveal the diagnosis.</p>
+        </header>
+        {blocker && <p className="wkc-card wkc-blocker" role="status"><AlertTriangle size={18} /> <span>{blocker}</span> <Link href="/pricing">View passes</Link></p>}
 
-        <div className="wk-main">
-          <section className="wk-card wk-viewer-card" aria-label="Radiographs">
-            <div className="wk-head"><div className="wk-card-title"><FileText size={20} /><h2>{caseData.caseType === "single" ? "Image (single view)" : `Image series · ${caseData.views.length} views`}</h2></div></div>
-            <div style={{ marginTop: 12 }}><XrayViewer caseItem={caseData} accent="#f6c32b" priority /></div>
-          </section>
+        <div className="wkc-focus">
+          <div className="wkc-col">
+            <section className="wkc-card wkc-brief" aria-label="Case brief">
+              <div><span className="wkc-eyebrow"><UserRound size={13} /> Presenting Question</span><p>{caseData.presentingQuestion}</p></div>
+              <div><span className="wkc-eyebrow"><BookOpen size={13} /> Patient History</span><p>{caseData.patient.clinicalHistory}</p><small>{caseData.examination} · Referral: {caseData.patient.indication}</small></div>
+              <div><span className="wkc-eyebrow"><ClipboardList size={13} /> Reporting Task</span><p>{caseData.reportingTask}</p></div>
+            </section>
+            <section className="wkc-card wkc-pad" aria-label="Radiographs">
+              <div className="wkc-head"><div className="wkc-ttl"><span className="wkc-tile"><ScanEye size={17} /></span><div><h2>{caseData.caseType === "single" ? "Image (single view)" : `Image series · ${caseData.views.length} views`}</h2><p>Click the image to open the full-screen viewer</p></div></div></div>
+              <div style={{ marginTop: 16 }}><XrayViewer caseItem={caseData} accent="#fcbb00" stageClassName="h-[300px] sm:h-[420px] lg:h-[540px]" priority /></div>
+            </section>
+          </div>
 
-          <section className="wk-card" aria-label="Structured report">
-            <div className="wk-head">
-              <div className="wk-card-title"><Pencil size={20} /><h2>Write Your Report</h2></div>
-              <span className="wk-badge">{completed}/{reportDomains.length} sections</span>
-            </div>
-            <p className="wk-hint" style={{ marginTop: 8 }}>Report systematically using AABCS, then finish with your clinical impression. Selecting a section focuses the coach on it.</p>
-            <div className="wk-progress" aria-hidden="true"><div style={{ width: `${(completed / reportDomains.length) * 100}%` }} /></div>
-            <div className="wk-sections">
-              {reportDomains.map((section) => (
-                <div key={section.key} className={`wk-section ${activeDomain === section.key ? "is-active" : ""}`}>
-                  <span className={`wk-letter ${section.tone}`}>{section.letter}</span>
-                  <label htmlFor={`report-${section.key}`}>
-                    <span className="wk-section-title">{section.title}</span><span className="wk-section-prompt">{section.prompt}</span>
-                    <textarea id={`report-${section.key}`} value={sections[section.key] ?? ""} maxLength={section.limit} onFocus={() => setActiveDomain(section.key)} onChange={(event) => edit(section.key, event.target.value)} rows={3} placeholder={section.placeholder} className="wk-field" disabled={submitting} />
-                    <span className="wk-count-line">{(sections[section.key] ?? "").length} / {section.limit}</span>
-                  </label>
+          <div className="wkc-col">
+            <section className="wkc-card wkc-pad" aria-label="Structured report">
+              <div className="wkc-head">
+                <div className="wkc-ttl"><span className="wkc-tile"><Pencil size={17} /></span><div><h2>Write Your Report</h2><p>Report systematically using AABCS, then finish with your clinical impression.</p></div></div>
+                <span className="wkc-step-of">Section {domainIndex + 1} of {reportDomains.length}</span>
+              </div>
+
+              <ol className="wkc-stepper" aria-label="Report sections">
+                {reportDomains.map((domain, index) => {
+                  const done = !!sections[domain.key]?.trim() && domain.key !== activeDomain;
+                  const on = domain.key === activeDomain;
+                  const written = !!sections[domain.key]?.trim();
+                  return (
+                    <li key={domain.key} className={index > 0 && !!sections[reportDomains[index - 1].key]?.trim() ? "linked" : ""}>
+                      <button type="button" onClick={() => selectDomain(domain.key)} aria-current={on ? "step" : undefined} className={`wkc-step ${on ? "on" : ""} ${done ? "done" : ""}`}>
+                        <span className={`wkc-letter ${on ? "on" : done ? "done" : ""} ${domain.key === "impression" ? "ci" : ""}`}>{done ? <Check size={14} /> : domain.letter}</span>
+                        <b>{domain.title}</b>
+                        <small>{on ? "Writing" : written ? "Done" : "To do"}</small>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div className="wkc-editor">
+                <div className="wkc-ed-head">
+                  <span className={`wkc-letter on ${current.key === "impression" ? "ci" : ""}`}>{current.letter}</span>
+                  <div><h3>{current.title}</h3><p>{current.prompt}</p></div>
                 </div>
-              ))}
-            </div>
-            {error && <p role="alert" className="wk-error">{error}</p>}
-            <div className="wk-foot"><span aria-live="polite">{saveState === "pending" ? "Saving draft…" : saveState === "saved" ? "Draft saved on this device" : "Drafts save automatically as you type"}</span><span>{words} words</span></div>
-          </section>
+                <label htmlFor="report-section" className="sr-only">{current.title}</label>
+                <textarea id="report-section" ref={editorRef} value={sections[current.key] ?? ""} maxLength={current.limit} onChange={(event) => edit(current.key, event.target.value)} rows={7} placeholder={current.placeholder} className="wkc-field" disabled={submitting} />
+                {error && <p role="alert" className="wkc-error">{error}</p>}
+                <div className="wkc-ed-foot">
+                  <span className="wkc-count">{(sections[current.key] ?? "").length} / {current.limit}</span>
+                  <div className="flex gap-2">
+                    {previous && <button type="button" onClick={() => selectDomain(previous.key)} className="wkc-btn sm"><ArrowLeft size={14} /> {previous.title}</button>}
+                    {next && <button type="button" onClick={() => selectDomain(next.key)} className="wkc-btn sm soft">Next: {next.title} <ArrowRight size={14} /></button>}
+                  </div>
+                </div>
+              </div>
 
-          <aside className="wk-aside">
-            <CoachPanel caseData={caseData} activeDomain={activeDomain} onSelectDomain={(domain) => { setActiveDomain(domain); document.getElementById(`report-${domain}`)?.focus({ preventScroll: true }); }} sections={sections} enabled={coachOn} onToggle={() => setCoachOn((value) => !value)} />
-            <QuickGlossary />
-          </aside>
+              <div className="wkc-autosave">
+                <span aria-live="polite"><CloudCheck size={15} /> {saveState === "pending" ? "Saving draft…" : saveState === "saved" ? "Draft saved on this device" : "Drafts save automatically as you type"}</span>
+                <span>{completed} of {reportDomains.length} sections complete · {words} words</span>
+              </div>
+            </section>
+
+            <CoachDock caseData={caseData} activeDomain={activeDomain} sections={sections} enabled={coachOn} onToggle={() => setCoachOn((value) => !value)} />
+          </div>
         </div>
 
-        <section className="wk-card wk-bar">
-          <div className="wk-bar-left">
-            <button type="button" onClick={saveNow} className="wk-bar-btn"><FileText size={24} /><span><b>Save Draft</b><small>Resume later from My Reports.</small></span></button>
-            <span className="wk-bar-sep" />
-            <button type="button" onClick={() => (hasContent || draftId ? setConfirmClear(true) : undefined)} disabled={!hasContent && !draftId} className="wk-bar-btn"><Trash2 size={24} /><span><b>Clear Report</b><small>Delete this draft and start again.</small></span></button>
+        <section className="wkc-card wkc-bar">
+          <div className="wkc-bar-left">
+            <button type="button" onClick={saveNow} className="wkc-bar-btn"><span className="wkc-tile neutral"><Save size={17} /></span><span><b>Save Draft</b><small>Resume later from My Reports.</small></span></button>
+            <span className="wkc-bar-sep" />
+            <button type="button" onClick={() => (hasContent || draftId ? setConfirmClear(true) : undefined)} disabled={!hasContent && !draftId} className="wkc-bar-btn"><span className="wkc-tile neutral"><Trash2 size={17} /></span><span><b>Clear Report</b><small>Delete this draft and start again.</small></span></button>
           </div>
-          <div className="wk-bar-right">
-            <Link href={`/cases/${caseData.id}`} className="wk-prev"><ArrowLeft size={18} /> Case Overview</Link>
-            <button type="button" onClick={requestSubmit} disabled={submitting || !!blocker} className="wk-submit">{submitting ? "Preparing feedback…" : "Submit Report for Feedback"}<ArrowRight size={18} /></button>
+          <div className="wkc-bar-right">
+            <Link href={`/cases/${caseData.id}`} className="wkc-btn lg"><ArrowLeft size={16} /> Case Overview</Link>
+            <button type="button" onClick={requestSubmit} disabled={submitting || !!blocker} className="wkc-btn lg teal">{submitting ? "Preparing feedback…" : "Submit Report for Feedback"}<ArrowRight size={16} /></button>
           </div>
         </section>
       </div>
