@@ -2,11 +2,11 @@
    Both modes share one layout; only the theme variables below change. These pages
    intentionally use their own deep-navy reference palette rather than the app palette. */
 .wk-page {
-  --wk-accent: #f6c32b;
+  --wk-accent: #fcbb00;
   --wk-on-accent: #1b1500;
-  --wk-line: rgba(246, 195, 43, 0.9);
-  --wk-line-soft: rgba(246, 195, 43, 0.36);
-  --wk-tint: rgba(246, 195, 43, 0.1);
+  --wk-line: rgba(252, 187, 0, 0.9);
+  --wk-line-soft: rgba(252, 187, 0, 0.36);
+  --wk-tint: rgba(252, 187, 0, 0.1);
   --wk-panel: #0b2038;
   --wk-field: #071426;
   --wk-bg-a: #0c2340;
@@ -51,7 +51,7 @@
 
 /* Panels */
 .wk-card { border: 1px solid var(--wk-line); border-radius: 8px; background: var(--wk-panel); padding: 16px; }
-.wk-coach .wk-card { background: linear-gradient(180deg, rgba(246, 195, 43, 0.05), rgba(246, 195, 43, 0.015)), var(--wk-panel); }
+.wk-coach .wk-card { background: linear-gradient(180deg, rgba(252, 187, 0, 0.05), rgba(252, 187, 0, 0.015)), var(--wk-panel); }
 .wk-info { display: grid; margin-top: 16px; padding: 0; }
 .wk-info > div { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; }
 .wk-info > div + div { border-top: 1px solid var(--wk-line-soft); }
@@ -105,7 +105,7 @@
 .wk-section { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--wk-line); border-radius: 8px; background: var(--wk-tint); }
 .wk-letter { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; font-size: 17px; font-weight: 700; color: #fff; }
 .wk-letter.sm { width: 36px; height: 36px; font-size: 16px; }
-.wk-letter.yellow { color: #1b1500; background: #f6c32b; }
+.wk-letter.yellow { color: #1b1500; background: #fcbb00; }
 .wk-letter.teal { background: #1fb5a5; }
 .wk-letter.blue { background: #1f64ff; }
 .wk-letter.violet { background: #8b5cf6; font-size: 13px; }
