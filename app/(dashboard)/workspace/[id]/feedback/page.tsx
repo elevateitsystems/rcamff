@@ -13,6 +13,7 @@ import { useHydrated } from "@/lib/store/local";
 import { useReport, useReports, type ReportRecord } from "@/lib/store/reports";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { Chip, EmptyState, Panel, ScoreRing, buttonStyles } from "@/app/components/ui/Primitives";
+import { CaseAttributionCard } from "@/app/components/ui/Attribution";
 
 const tabs = [
   { id: "feedback", label: "AI Feedback" },
@@ -125,6 +126,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
               <p className="text-[10px] font-bold uppercase tracking-wider text-white/50">{isCoach ? "Feedback summary" : "Examiner summary"}</p>
               <p className="mt-1 text-sm leading-6 text-white/85">{feedback.summary}</p>
             </div>
+            <CaseAttributionCard caseItem={caseData} className="mt-3" />
           </div>
           <div className="flex items-center gap-5 lg:flex-col lg:items-center">
             <ScoreRing score={feedback.score} size={128} label={feedback.grade} />

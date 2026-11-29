@@ -7,10 +7,12 @@ import { itemId, resetCollection, saveCollection, useCollection, type Collection
 import { useHydrated } from "@/lib/store/local";
 import { fileToDataUrl } from "@/lib/image";
 import { XrayImage } from "@/app/components/ui/XrayImage";
+import type { Designation } from "@/lib/faculty";
+import { MemberSelect } from "./MemberSelect";
 
 type Item = Record<string, unknown> & { status?: "published" | "draft" };
 
-export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows" | "views" | "image";
+export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows" | "views" | "image" | "member";
 
 export interface FieldConfig {
   /** Dotted paths reach nested values, e.g. "patient.clinicalHistory". */
@@ -27,6 +29,8 @@ export interface FieldConfig {
   lockAfterCreate?: boolean;
   /** Must be different from every other item's value. */
   unique?: boolean;
+  /** For "member": members with this designation are suggested first. */
+  designation?: Designation;
 }
 
 export interface Column {
@@ -63,6 +67,8 @@ interface AdminCollectionManagerProps {
   searchText: (item: Item) => string;
   /** Adjusts an item just before it is saved (e.g. derive one field from another). */
   transform?: (item: Item) => Item;
+  /** Cross-field check run before saving; return an error message to block the save. */
+  validate?: (item: Item) => string | null;
 }
 
 function getPath(item: Item, path: string): unknown {
@@ -196,7 +202,7 @@ function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (n
 }
 
 export function AdminCollectionManager(props: AdminCollectionManagerProps) {
-  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, filters = [], rowActions, searchText, transform } = props;
+  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, filters = [], rowActions, searchText, transform, validate } = props;
   const hydrated = useHydrated();
   const items = useCollection(collection) as unknown as Item[];
   const [query, setQuery] = useState("");
@@ -250,6 +256,11 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
     }
     let next: Item = { ...editing.item, status };
     for (const field of fields) next = setPath(next, field.key, fromText(field, form[field.key] ?? "", getPath(editing.item, field.key)));
+    const invalid = validate?.(next);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     if (transform) next = transform(next);
     if (editing.isNew) {
       let id = slugify(String(getPath(next, titleField) ?? itemLabel));
@@ -350,10 +361,12 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
             <form className="flex-1 space-y-4 overflow-y-auto px-6 py-5" onSubmit={(event) => { event.preventDefault(); saveItem("published"); }}>
               {error && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">{error}</p>}
               {fields.map((field) => (
-                <Field key={field.key} as={field.type === "views" || field.type === "image" ? "div" : "label"}>
+                <Field key={field.key} as={field.type === "views" || field.type === "image" || field.type === "member" ? "div" : "label"}>
                   <span className="mb-1.5 block text-xs font-semibold text-white/80">{field.label}{field.required && <span className="text-brand-400"> *</span>}</span>
                   {field.type === "image" ? (
                     <ImageField value={form[field.key] ?? ""} label={field.label} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
+                  ) : field.type === "member" ? (
+                    <MemberSelect value={form[field.key] ?? ""} label={field.label} preferred={field.designation} onChange={(next) => { setForm((current) => ({ ...current, [field.key]: next })); setError(""); }} />
                   ) : field.type === "views" ? (
                     <ViewsEditor value={form[field.key] ?? "[]"} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
                   ) : field.type === "select" ? (

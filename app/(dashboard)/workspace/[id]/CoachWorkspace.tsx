@@ -157,16 +157,17 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
         </header>
         {blocker && <p className="wkc-card wkc-blocker" role="status"><AlertTriangle size={18} /> <span>{blocker}</span> <Link href="/pricing">View passes</Link></p>}
 
+        <section className="wkc-card wkc-brief wkc-brief-row" aria-label="Case brief">
+          <div><span className="wkc-eyebrow"><UserRound size={13} /> Presenting Question</span><p>{caseData.presentingQuestion}</p></div>
+          <div><span className="wkc-eyebrow"><BookOpen size={13} /> Patient History</span><p>{caseData.patient.clinicalHistory}</p><small>{caseData.examination} · Referral: {caseData.patient.indication}</small></div>
+          <div><span className="wkc-eyebrow"><ClipboardList size={13} /> Reporting Task</span><p>{caseData.reportingTask}</p></div>
+        </section>
+
         <div className="wkc-focus">
-          <div className="wkc-col">
-            <section className="wkc-card wkc-brief" aria-label="Case brief">
-              <div><span className="wkc-eyebrow"><UserRound size={13} /> Presenting Question</span><p>{caseData.presentingQuestion}</p></div>
-              <div><span className="wkc-eyebrow"><BookOpen size={13} /> Patient History</span><p>{caseData.patient.clinicalHistory}</p><small>{caseData.examination} · Referral: {caseData.patient.indication}</small></div>
-              <div><span className="wkc-eyebrow"><ClipboardList size={13} /> Reporting Task</span><p>{caseData.reportingTask}</p></div>
-            </section>
+          <div className="wkc-col wkc-viewer-col">
             <section className="wkc-card wkc-pad" aria-label="Radiographs">
               <div className="wkc-head"><div className="wkc-ttl"><span className="wkc-tile"><ScanEye size={17} /></span><div><h2>{caseData.caseType === "single" ? "Image (single view)" : `Image series · ${caseData.views.length} views`}</h2><p>Click the image to open the full-screen viewer</p></div></div></div>
-              <div style={{ marginTop: 16 }}><XrayViewer caseItem={caseData} accent="#fcbb00" stageClassName="h-[300px] sm:h-[420px] lg:h-[540px]" priority /></div>
+              <div style={{ marginTop: 16 }}><XrayViewer caseItem={caseData} accent="#fcbb00" stageClassName="h-[320px] sm:h-[440px] lg:h-[520px]" priority /></div>
             </section>
           </div>
 

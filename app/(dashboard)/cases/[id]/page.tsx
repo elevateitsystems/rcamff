@@ -14,6 +14,7 @@ import { useSessionUser } from "@/app/components/SessionProvider";
 import { ExamStartDialog } from "@/app/components/ui/ExamStartDialog";
 import { Chip, EmptyState, Panel, buttonStyles } from "@/app/components/ui/Primitives";
 import { XrayViewer } from "@/app/components/ui/XrayViewer";
+import { CaseAttributionBanner } from "@/app/components/ui/Attribution";
 
 export default function CaseOverviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -62,6 +63,8 @@ export default function CaseOverviewPage({ params }: { params: Promise<{ id: str
         </div>
         <p className="text-xs text-white/50">Previewing this case does not use an Examiner attempt.</p>
       </header>
+
+      <CaseAttributionBanner caseItem={caseData} className="mt-5" />
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Panel className="p-4">
