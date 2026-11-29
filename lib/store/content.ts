@@ -48,7 +48,21 @@ export function isPublished(item: { status?: ContentStatus }) {
 
 /** Every item, including drafts (admin views). */
 export function useCollection<N extends CollectionName>(name: N): ContentCollections[N] {
-  return useStoredValue(storageKey(name), seeds[name]);
+  const stored = useStoredValue(storageKey(name), seeds[name]);
+  return useMemo(() => (name === "cases" ? (withAttribution(stored as ManagedCase[]) as ContentCollections[N]) : stored), [name, stored]);
+}
+
+/**
+ * Cases saved before contributor/reviewer attribution existed take it from the built-in case.
+ * An explicit empty value (attribution removed by an admin) is kept.
+ */
+function withAttribution(cases: ManagedCase[]) {
+  if (cases.every((item) => item.contributorId !== undefined && item.reviewerId !== undefined)) return cases;
+  return cases.map((item) => {
+    const seed = demoCases.find((entry) => entry.id === item.id);
+    if (!seed) return item;
+    return { ...item, contributorId: item.contributorId ?? seed.contributorId, reviewerId: item.reviewerId ?? seed.reviewerId };
+  });
 }
 
 /** Published items only (student-facing views). */

@@ -66,6 +66,10 @@ export interface CaseItem {
     remediationTip: string;
   };
   featured?: boolean;
+  /** Member id of the Gold Standard contributor credited on this case. */
+  contributorId?: string;
+  /** Member id of the independent clinical reviewer. */
+  reviewerId?: string;
 }
 
 const SAMPLE_AUTHOR = "WriteXrayReports demo reference report (sample content — pending clinical review)";
@@ -73,6 +77,8 @@ const SAMPLE_AUTHOR = "WriteXrayReports demo reference report (sample content �
 export const demoCases: CaseItem[] = [
   {
     id: "elbow-001",
+    contributorId: "fac-samantha-reyes",
+    reviewerId: "fac-michael-carter",
     code: "WXR-ELB-001",
     title: "Elbow — Fall onto an outstretched hand",
     subtitle: "Lateral elbow pain and reduced extension",
@@ -141,6 +147,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "knee-002",
+    contributorId: "fac-priya-nair",
+    reviewerId: "fac-james-oconnell",
     code: "WXR-KNE-002",
     title: "Knee — Chronic medial knee pain",
     subtitle: "Gradual onset pain, worse on stairs",
@@ -208,6 +216,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "wrist-003",
+    contributorId: "fac-daniel-kim",
+    reviewerId: "fac-thomas-walsh",
     code: "WXR-WRI-003",
     title: "Wrist — Fall with visible deformity",
     subtitle: "Painful, swollen wrist after a fall",
@@ -274,6 +284,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "chest-004",
+    contributorId: "fac-samantha-reyes",
+    reviewerId: "fac-thomas-walsh",
     code: "WXR-CHE-004",
     title: "Chest — Fever and productive cough",
     subtitle: "Four days of cough, fever and pleuritic pain",
@@ -340,6 +352,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "ankle-005",
+    contributorId: "fac-priya-nair",
+    reviewerId: "fac-michael-carter",
     code: "WXR-ANK-005",
     title: "Ankle — Inversion injury playing basketball",
     subtitle: "Lateral ankle pain, unable to weight-bear",
@@ -406,6 +420,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "shoulder-006",
+    contributorId: "fac-daniel-kim",
+    reviewerId: "fac-james-oconnell",
     code: "WXR-SHO-006",
     title: "Shoulder — Snowboarding fall",
     subtitle: "Arm held in abduction, loss of shoulder contour",
@@ -472,6 +488,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "chest-007",
+    contributorId: "fac-samantha-reyes",
+    reviewerId: "fac-james-oconnell",
     code: "WXR-CHE-007",
     title: "Chest — Sudden pleuritic chest pain",
     subtitle: "Young adult with acute breathlessness",
@@ -538,6 +556,8 @@ export const demoCases: CaseItem[] = [
   },
   {
     id: "knee-008",
+    contributorId: "fac-daniel-kim",
+    reviewerId: "fac-michael-carter",
     code: "WXR-KNE-008",
     title: "Knee — Fall from a ladder",
     subtitle: "Rapid swelling, unable to weight-bear",

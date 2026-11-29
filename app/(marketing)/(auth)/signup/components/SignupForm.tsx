@@ -7,8 +7,8 @@ import { FormMessage } from "../../components/FormMessage";
 import { PasswordField } from "../../components/PasswordField";
 import { GraduationCapIcon, StethoscopeIcon, UserPlusIcon, UsersIcon } from "@/app/components/icons";
 import { register } from "@/lib/auth/store";
+import { institutions } from "@/lib/institutions";
 
-const institutions = ["Auckland University of Technology", "Curtin University", "Monash University", "Queensland University of Technology", "RMIT University", "University College Dublin", "University of Birmingham", "University of Leeds", "University of South Australia", "University of Sydney", "University of Toronto", "Institution not listed"];
 const professions = ["Chiropractic", "Dental", "Medical", "Nursing", "Occupational Therapy", "Optometry", "Physiotherapy", "Podiatry", "Radiography / Medical Imaging", "Sonography"];
 type AccountType = "student" | "educator" | "healthcare_professional";
 const fieldClass = "h-12 w-full rounded-xl border border-white/15 bg-[#101d2a] px-4 text-sm text-white outline-none transition-colors hover:border-white/25 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/10";

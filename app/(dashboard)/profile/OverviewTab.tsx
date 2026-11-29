@@ -11,6 +11,7 @@ import { formatDate, summariseProgress } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { useReports } from "@/lib/store/reports";
 import { Card, CardHead, Stat } from "./ProfileCard";
+import { institutions } from "@/lib/institutions";
 
 const accountTypeLabel = { student: "Student", educator: "Educator", professional: "Healthcare Professional" } as const;
 
@@ -45,7 +46,7 @@ export function OverviewTab({ adminOnly = false }: { adminOnly?: boolean }) {
             <label className="pf-field"><span>{isStudent ? "Field of study" : user.accountType === "educator" ? "Role" : "Profession"}</span><input name="profession" defaultValue={user.profession} className="pf-control" /></label>
             {isStudent ? <label className="pf-field"><span>Year of study</span><input name="studyYear" defaultValue={user.studyYear} placeholder="e.g. Year 3" className="pf-control" /></label> : <input type="hidden" name="studyYear" value={user.studyYear} />}
           </div>
-          <label className="pf-field"><span>{user.accountType === "professional" ? "Workplace / organisation" : "Institution"}</span><input name="institution" defaultValue={user.institution} className="pf-control" /></label>
+          <label className="pf-field"><span>{user.accountType === "professional" ? "Workplace / organisation" : "Institution"}</span><input name="institution" defaultValue={user.institution} list={user.accountType === "professional" ? undefined : "institution-options"} autoComplete="off" className="pf-control" />{user.accountType !== "professional" && <datalist id="institution-options">{institutions.map((name) => <option key={name} value={name} />)}</datalist>}</label>
           <div className="pf-actions"><button type="submit" className="pf-btn primary"><Save size={16} /> Save details</button>{!adminOnly && <Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link>}</div>
         </form>
       </Card>

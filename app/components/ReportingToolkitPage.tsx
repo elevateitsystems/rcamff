@@ -72,7 +72,7 @@ export function ReportingToolkitPage() {
 
   return (
     <div className="toolkit-reference-page min-h-screen bg-background text-white">
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1192px] space-y-6 px-5 py-10">
         <section className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface">
           <div className="relative z-10 grid items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:py-12">
             <div>
