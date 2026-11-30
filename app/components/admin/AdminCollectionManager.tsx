@@ -67,6 +67,10 @@ interface AdminCollectionManagerProps {
   searchText: (item: Item) => string;
   /** Adjusts an item just before it is saved (e.g. derive one field from another). */
   transform?: (item: Item) => Item;
+  /** Extra buttons shown beside "Restore defaults" (e.g. an import). */
+  headerActions?: ReactNode;
+  /** Shown under the page description (e.g. the last import). */
+  headerNote?: ReactNode;
   /** Cross-field check run before saving; return an error message to block the save. */
   validate?: (item: Item) => string | null;
 }
@@ -202,7 +206,7 @@ function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (n
 }
 
 export function AdminCollectionManager(props: AdminCollectionManagerProps) {
-  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, filters = [], rowActions, searchText, transform, validate } = props;
+  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, filters = [], rowActions, searchText, transform, validate, headerActions, headerNote } = props;
   const hydrated = useHydrated();
   const items = useCollection(collection) as unknown as Item[];
   const [query, setQuery] = useState("");
@@ -301,8 +305,10 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
           <p className="text-xs font-bold uppercase tracking-wider text-brand-400">Admin · Content management</p>
           <h1 className="mt-2 text-3xl font-bold">{title}</h1>
           <p className="mt-2 max-w-2xl text-sm text-white/60">{description}</p>
+          {headerNote}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {headerActions}
           <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold text-white/70 hover:text-white"><RotateCcw className="h-4 w-4" /> Restore defaults</button>
           <button type="button" onClick={() => openEditor(createItem(), true)} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background hover:brightness-110"><Plus className="h-4 w-4" /> Add {itemLabel}</button>
         </div>

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Check, CircleHelp, ClipboardCheck, ExternalLink, GraduationCap, Languages, Lightbulb, Search, Send } from "lucide-react";
+import { ArrowRight, BookOpen, BookOpenCheck, Check, CircleHelp, ClipboardCheck, ExternalLink, GraduationCap, Languages, LibraryBig, Lightbulb, Search, Send } from "lucide-react";
 import type { CaseItem } from "@/lib/demo-data";
-import { coachAnswer, coachAssist, coachCheck, coachStages, coachSuggestedQuestions, coachTerminology, type CoachMessage } from "@/lib/coach";
+import { coachEngine, coachStageIntros, coachStages, coachSuggestedQuestions, studentMessage, type CoachMessage } from "@/lib/coach";
 import { reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
 import { searchGlossary } from "@/lib/content/glossary";
 import { usePublished } from "@/lib/store/content";
@@ -44,7 +44,10 @@ export function CoachDock({ caseData, activeDomain, sections, enabled, onToggle 
   );
 }
 
-const messageIcon = (kind: CoachMessage["kind"]) => (kind === "question" ? <CircleHelp size={13} /> : kind === "hint" || kind === "explain" ? <Lightbulb size={13} /> : null);
+const messageIcon = (kind: CoachMessage["kind"]) => (kind === "question" ? <CircleHelp size={13} /> : kind === "hint" || kind === "explain" ? <Lightbulb size={13} /> : kind === "resource" ? <LibraryBig size={13} /> : kind === "terminology" ? <Languages size={13} /> : kind === "check" ? <ClipboardCheck size={13} /> : null);
+const stageIcons = [CircleHelp, Lightbulb, BookOpenCheck, LibraryBig];
+
+type StageResults = Partial<Record<ReportDomain, Partial<Record<number, CoachMessage>>>>;
 
 interface CoachPanelProps {
   caseData: CaseItem;
@@ -53,51 +56,141 @@ interface CoachPanelProps {
   enabled: boolean;
 }
 
-/** Contextual coach for the selected report section: Question → Hint → Explanation → Knowledge Base. */
+/**
+ * Contextual coach for the selected report section. The assistance ladder (Question → Hint →
+ * Explanation → Knowledge Base) is a set of tabs: each one can be opened at any time and reveals
+ * its help on request. Free-text questions, terminology and section checks form the conversation.
+ */
 function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelProps) {
   const articles = usePublished("articles");
   const titleFor = useMemo(() => (slug: string) => articles.find((article) => article.slug === slug)?.title, [articles]);
+  const [results, setResults] = useState<StageResults>({});
+  const [tabs, setTabs] = useState<Partial<Record<ReportDomain, number>>>({});
+  const [loadingStage, setLoadingStage] = useState<{ domain: ReportDomain; stage: number } | null>(null);
   const [threads, setThreads] = useState<Threads>({});
-  const [stages, setStages] = useState<Partial<Record<ReportDomain, number>>>({});
+  const [replying, setReplying] = useState<ReportDomain | null>(null);
   const [question, setQuestion] = useState("");
   const threadRef = useRef<HTMLDivElement>(null);
-  const stage = stages[activeDomain] ?? 0;
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tab = tabs[activeDomain] ?? 0;
   const thread = threads[activeDomain] ?? [];
+  const revealed = results[activeDomain] ?? {};
   const meta = reportDomains.find((domain) => domain.key === activeDomain)!;
+  const busy = replying === activeDomain;
 
   useEffect(() => {
     threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
-  }, [thread.length, activeDomain]);
+  }, [thread.length, activeDomain, busy]);
 
-  const push = (...messages: CoachMessage[]) => setThreads((current) => ({ ...current, [activeDomain]: [...(current[activeDomain] ?? []), ...messages] }));
+  const selectTab = (index: number, focus = false) => {
+    setTabs((current) => ({ ...current, [activeDomain]: index }));
+    if (focus) tabRefs.current[index]?.focus();
+  };
 
-  const assist = () => {
-    push(coachAssist(caseData, activeDomain, stage, titleFor));
-    setStages((current) => ({ ...current, [activeDomain]: stage + 1 }));
+  // Responses are stored against the section that asked, even if the student moves on meanwhile.
+  const reveal = async (stage: number) => {
+    const domain = activeDomain;
+    setLoadingStage({ domain, stage });
+    const message = await coachEngine.stage(caseData, domain, stage, titleFor);
+    setResults((current) => ({ ...current, [domain]: { ...current[domain], [stage]: message } }));
+    setLoadingStage((current) => (current?.domain === domain && current.stage === stage ? null : current));
+  };
+
+  const converse = async (request: Promise<CoachMessage>, asked?: string) => {
+    const domain = activeDomain;
+    const push = (...messages: CoachMessage[]) => setThreads((current) => ({ ...current, [domain]: [...(current[domain] ?? []), ...messages] }));
+    if (asked) push(studentMessage(domain, asked));
+    setReplying(domain);
+    push(await request);
+    setReplying((current) => (current === domain ? null : current));
   };
 
   const ask = (text: string) => {
     const value = text.trim();
-    if (!value) return;
-    push(...coachAnswer(caseData, activeDomain, value, titleFor));
+    if (!value || busy) return;
     setQuestion("");
+    void converse(coachEngine.reply(caseData, activeDomain, value, titleFor), value);
   };
 
-  const nextLabel = stage < coachStages.length ? (stage === 0 ? "Guiding question" : stage === 1 ? "Get a hint" : stage === 2 ? "Explain it" : "Recommend reading") : "All help used";
+  const onTabKey = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowRight") { event.preventDefault(); selectTab((tab + 1) % coachStages.length, true); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); selectTab((tab - 1 + coachStages.length) % coachStages.length, true); }
+  };
 
   if (!enabled) return <p className="wkc-off">The coach is hidden. Turn it on whenever you want guidance — it never fills in your report.</p>;
+
+  const stageName = coachStages[tab];
+  const intro = coachStageIntros[stageName];
+  const result = revealed[tab];
+  const loading = loadingStage?.domain === activeDomain && loadingStage.stage === tab;
+  const StageIcon = stageIcons[tab];
+  const skipped = coachStages.slice(0, tab).filter((_, index) => !revealed[index]);
 
   return (
     <>
       <p className="wkc-note">Coaching for <b>{meta.title}</b> · Demo coach · predefined educational responses (no live AI)</p>
 
-      <ol className="wkc-ladder" aria-label="Coaching progress for this section">
-        {coachStages.map((label, index) => <li key={label} className={index < stage ? "done" : index === stage ? "next" : ""}><span>{index < stage ? <Check size={11} /> : index + 1}</span>{label}</li>)}
-      </ol>
+      <div className="wkc-ladder" role="tablist" aria-label={`Coaching steps for ${meta.title}`} onKeyDown={onTabKey}>
+        {coachStages.map((label, index) => {
+          const done = !!revealed[index];
+          return (
+            <button key={label} ref={(node) => { tabRefs.current[index] = node; }} type="button" role="tab" id={`wkc-stage-${index}`} aria-selected={tab === index} aria-controls="wkc-stage-panel" tabIndex={tab === index ? 0 : -1} onClick={() => selectTab(index)} className={`${done ? "done" : ""} ${tab === index ? "on" : ""}`}>
+              <span>{done ? <Check size={11} /> : index + 1}</span>{label}
+            </button>
+          );
+        })}
+      </div>
 
+      <div id="wkc-stage-panel" role="tabpanel" aria-labelledby={`wkc-stage-${tab}`} className="wkc-stage" aria-live="polite" aria-busy={loading}>
+        {result ? (
+          <div className={`wkc-msg ${result.kind}`}>
+            {result.title && <b>{messageIcon(result.kind)}{result.title}</b>}
+            <p>{result.text}</p>
+            {result.bullets && <ul>{result.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+            {result.kind === "resource" && result.links && (
+              <ul className="wkc-reading">
+                {result.links.map((link) => {
+                  const article = articles.find((item) => `/knowledge-base/${item.slug}` === link.href);
+                  return (
+                    <li key={link.href}>
+                      <Link href={link.href} target="_blank" rel="noopener">
+                        <span className="wkc-tile"><LibraryBig size={15} /></span>
+                        <span className="min-w-0 flex-1"><b>{link.label}</b>{article && <small>{article.category} · {article.readTime}</small>}</span>
+                        <ExternalLink size={13} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="wkc-stage-foot">
+              {tab < coachStages.length - 1
+                ? <button type="button" onClick={() => selectTab(tab + 1)} className="wkc-btn sm">Next: {coachStages[tab + 1]} <ArrowRight size={14} /></button>
+                : <span>Now write {meta.title.toLowerCase()} in your own words, then use “Check my section”.</span>}
+            </div>
+          </div>
+        ) : loading ? (
+          <div className="wkc-stage-loading">
+            <p><span className="wkc-spinner" aria-hidden="true" />{intro.loading}</p>
+            <i /><i /><i />
+          </div>
+        ) : (
+          <div className="wkc-stage-empty">
+            <span className="wkc-tile"><StageIcon size={17} /></span>
+            <div className="min-w-0 flex-1">
+              <b>{stageName}</b>
+              <p>{intro.lead}</p>
+              {skipped.length > 0 && <small>Tip: most students try the {skipped[0].toLowerCase()} first — you can still go ahead.</small>}
+              <button type="button" onClick={() => reveal(tab)} disabled={!!loadingStage && loadingStage.domain === activeDomain} className="wkc-btn sm soft"><StageIcon size={14} /> {intro.action}</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="wkc-convo-head"><b>Conversation</b><span>{thread.filter((message) => message.role === "student").length} question{thread.filter((message) => message.role === "student").length === 1 ? "" : "s"} asked</span></div>
       <div ref={threadRef} className="wkc-thread" aria-live="polite">
-        {thread.length === 0 ? (
-          <p className="wkc-thread-empty">Start with a guiding question, ask your own question, or check what you&apos;ve written so far in <b>{meta.title}</b>.</p>
+        {thread.length === 0 && !busy ? (
+          <p className="wkc-thread-empty">Ask your own question about <b>{meta.title}</b>, look up terminology, or check what you&apos;ve written so far.</p>
         ) : thread.map((message) => (
           <div key={message.id} className={`wkc-msg ${message.role} ${message.kind}`}>
             {message.title && <b>{messageIcon(message.kind)}{message.title}</b>}
@@ -106,20 +199,20 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
             {message.links && <div className="wkc-msg-links">{message.links.map((link) => <Link key={link.href} href={link.href} target="_blank" rel="noopener">{link.label} <ExternalLink size={11} /></Link>)}</div>}
           </div>
         ))}
+        {busy && <div className="wkc-typing" role="status"><span /><span /><span /> Coach is typing…</div>}
       </div>
 
       <div className="wkc-actions-row">
-        <button type="button" onClick={assist} disabled={stage > coachStages.length} className="wkc-btn sm soft"><Lightbulb size={14} /> {nextLabel}</button>
-        <button type="button" onClick={() => push(coachTerminology(activeDomain))} className="wkc-btn sm"><Languages size={14} /> Terminology</button>
-        <button type="button" onClick={() => push(coachCheck(activeDomain, sections[activeDomain] ?? ""))} className="wkc-btn sm"><ClipboardCheck size={14} /> Check my section</button>
+        <button type="button" onClick={() => converse(coachEngine.terminology(activeDomain))} disabled={busy} className="wkc-btn sm"><Languages size={14} /> Terminology</button>
+        <button type="button" onClick={() => converse(coachEngine.check(activeDomain, sections[activeDomain] ?? ""))} disabled={busy} className="wkc-btn sm"><ClipboardCheck size={14} /> Check my section</button>
       </div>
 
-      <div className="wkc-suggest">{coachSuggestedQuestions[activeDomain].map((suggestion) => <button key={suggestion} type="button" onClick={() => ask(suggestion)}>{suggestion}</button>)}</div>
+      <div className="wkc-suggest">{coachSuggestedQuestions[activeDomain].map((suggestion) => <button key={suggestion} type="button" onClick={() => ask(suggestion)} disabled={busy}>{suggestion}</button>)}</div>
 
       <form className="wkc-ask" onSubmit={(event) => { event.preventDefault(); ask(question); }}>
         <label htmlFor="coach-question" className="sr-only">Ask the coach about the {meta.title} section</label>
         <input id="coach-question" value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={`Ask about ${meta.title.toLowerCase()}…`} maxLength={240} />
-        <button type="submit" aria-label="Send question" disabled={!question.trim()}><Send size={15} /></button>
+        <button type="submit" aria-label="Send question" disabled={!question.trim() || busy}><Send size={15} /></button>
       </form>
     </>
   );

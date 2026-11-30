@@ -188,3 +188,30 @@ export const coachSuggestedQuestions: Record<ReportDomain, string[]> = {
   softTissues: ["Which soft tissues matter here?", "What terms describe soft-tissue signs?"],
   impression: ["How do I write a good impression?", "Should I add a recommendation?"],
 };
+
+/** Short descriptions shown on each step of the assistance ladder before it is revealed. */
+export const coachStageIntros: Record<(typeof coachStages)[number], { lead: string; action: string; loading: string }> = {
+  Question: { lead: "Start here. A guiding question points you in the right direction without giving the answer away.", action: "Show guiding question", loading: "Preparing a guiding question…" },
+  Hint: { lead: "Still stuck after the question? A hint narrows down where to look on these images.", action: "Reveal hint", loading: "Finding a hint for this case…" },
+  Explanation: { lead: "Get the method explained, with a checklist of what to look at for this region.", action: "Explain the method", loading: "Writing an explanation…" },
+  "Knowledge Base": { lead: "Recommended Knowledge Base articles that teach this section in more depth.", action: "Recommend reading", loading: "Choosing articles for you…" },
+};
+
+/**
+ * Coach engine boundary. In Phase 1 every call resolves predefined demo content after a short
+ * simulated delay. The future AI engine replaces these functions with API calls — the inputs and
+ * the CoachMessage result stay the same, so the Coach Mode UI does not change.
+ */
+const DEMO_LATENCY_MS = 700;
+const demoResponse = <T,>(value: T) => new Promise<T>((resolve) => window.setTimeout(() => resolve(value), DEMO_LATENCY_MS));
+
+export const coachEngine = {
+  stage: (caseItem: CaseItem, domain: ReportDomain, stage: number, titleFor: (slug: string) => string | undefined) => demoResponse(coachAssist(caseItem, domain, stage, titleFor)),
+  terminology: (domain: ReportDomain) => demoResponse(coachTerminology(domain)),
+  check: (domain: ReportDomain, text: string) => demoResponse(coachCheck(domain, text)),
+  reply: (caseItem: CaseItem, domain: ReportDomain, question: string, titleFor: (slug: string) => string | undefined) => demoResponse(coachAnswer(caseItem, domain, question, titleFor)[1]),
+};
+
+export function studentMessage(domain: ReportDomain, text: string): CoachMessage {
+  return { id: nextId(), role: "student", domain, kind: "question", text };
+}

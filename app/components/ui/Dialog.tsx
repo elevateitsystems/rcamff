@@ -19,7 +19,7 @@ interface DialogProps {
   description?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   tone?: Tone;
   /** False for blocking states (e.g. exam timeout) that must be resolved with a footer action. */
   dismissible?: boolean;
@@ -63,7 +63,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
   }, [open]);
 
   if (!open) return null;
-  const width = size === "lg" ? "max-w-2xl" : size === "md" ? "max-w-lg" : "max-w-md";
+  const width = size === "xl" ? "max-w-4xl" : size === "lg" ? "max-w-2xl" : size === "md" ? "max-w-lg" : "max-w-md";
   const border = tone === "exam" ? "border-[#b57bff]/60" : tone === "coach" ? "border-amber-400/60" : "border-border-subtle";
 
   return (

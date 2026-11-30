@@ -3,7 +3,8 @@
 import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin/AdminCollectionManager";
 import { contentImages } from "@/app/components/admin/assets";
 import { XrayImage } from "@/app/components/ui/XrayImage";
-import { kbRegions, knowledgeTypes } from "@/lib/content/knowledge-base";
+import { kbRegions, knowledgeTypes, type KnowledgeArticle } from "@/lib/content/knowledge-base";
+import { KbLastImport, KbSpreadsheetImport } from "@/app/components/admin/KbSpreadsheetImport";
 
 function Thumb({ src, label }: { src: string; label: string }) {
   return <div className="relative h-12 w-20 overflow-hidden rounded bg-black"><XrayImage src={src || undefined} alt={label} label="No image" sizes="80px" fit="cover" compact /></div>;
@@ -54,6 +55,15 @@ const fields: FieldConfig[] = [
   { key: "ai.reviewNotes", label: `Review Notes${internal}`, type: "textarea" },
 ];
 
+/** An empty article with every field present (new articles and spreadsheet imports start from this). */
+const blankArticle = (): KnowledgeArticle => ({
+        kbId: "KB-NEW-000", slug: "", title: "", cardTitle: "", category: "Reporting Skills", subcategory: "", region: "General", knowledgeType: "Concept", examRelevance: "Medium",
+        summary: "", description: "", readTime: "5 min read", image: contentImages[0], imageAlt: "", keywords: [], keyTerms: [], keyPoints: [], sections: [], learningObjective: [], coreConcept: "", definition: "",
+        causes: { intro: "", points: [] }, normalAppearance: [], regionInfo: [], comparison: { title: "", leftLabel: "", rightLabel: "", rows: [] }, assessment: [], reportingExamples: [],
+        commonErrors: [], pearl: "", practice: "", relatedCases: [], relatedArticles: [], relatedGlossary: [], references: [],
+        ai: { teachingFocus: "", feedbackTemplate: "", reviewNotes: "" },
+      });
+
 export default function AdminKnowledgeBasePage() {
   return (
     <AdminCollectionManager
@@ -77,13 +87,9 @@ export default function AdminKnowledgeBasePage() {
         { header: "Category", cell: (item) => <span className="text-xs text-white/70">{String(item.category)}</span> },
         { header: "Region · Type", cell: (item) => <span className="text-xs text-white/70">{String(item.region)} · {String(item.knowledgeType)}</span> },
       ]}
-      createItem={() => ({
-        kbId: "KB-NEW-000", title: "", cardTitle: "", category: "Reporting Skills", subcategory: "", region: "General", knowledgeType: "Concept", examRelevance: "Medium",
-        summary: "", description: "", readTime: "5 min read", image: contentImages[0], imageAlt: "", keywords: [], keyTerms: [], keyPoints: [], sections: [], learningObjective: [], coreConcept: "", definition: "",
-        causes: { intro: "", points: [] }, normalAppearance: [], regionInfo: [], comparison: { title: "", leftLabel: "", rightLabel: "", rows: [] }, assessment: [], reportingExamples: [],
-        commonErrors: [], pearl: "", practice: "", relatedCases: [], relatedArticles: [], relatedGlossary: [], references: [],
-        ai: { teachingFocus: "", feedbackTemplate: "", reviewNotes: "" },
-      })}
+      createItem={() => ({ ...blankArticle() })}
+      headerActions={<KbSpreadsheetImport blank={blankArticle} />}
+      headerNote={<KbLastImport />}
     />
   );
 }

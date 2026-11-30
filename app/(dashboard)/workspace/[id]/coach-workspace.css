@@ -145,15 +145,52 @@
 .wkc-note b { color: #fff; }
 .wkc-off { margin-top: 16px !important; padding: 14px 16px; border: 1px dashed var(--wkc-line); border-radius: 12px; color: var(--wkc-muted); font-size: 12.5px; line-height: 1.6; }
 
-.wkc-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
-.wkc-ladder li { display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 2px solid var(--wkc-line); color: var(--wkc-dim); font-size: 11px; font-weight: 600; }
-.wkc-ladder li span { display: grid; width: 20px; height: 20px; flex: none; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.05); font-size: 10px; }
-.wkc-ladder li.done { border-color: var(--wkc-teal); color: #cfe2e5; }
-.wkc-ladder li.done span { color: var(--wkc-teal); background: var(--wkc-teal-tint); }
-.wkc-ladder li.next { border-color: var(--wkc-acc); color: #fff; }
-.wkc-ladder li.next span { color: var(--wkc-on-acc); background: var(--wkc-acc); }
+/* Assistance ladder: four tabs (Question, Hint, Explanation, Knowledge Base). */
+.wkc-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 18px 0 0; }
+.wkc-ladder button { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 10px 2px 6px; border: 0; border-top: 2px solid var(--wkc-line); color: var(--wkc-dim); background: none; font-size: 11px; font-weight: 600; text-align: left; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.wkc-ladder button:hover { color: #fff; }
+.wkc-ladder button:focus-visible { outline: 2px solid var(--wkc-acc); outline-offset: 2px; border-radius: 4px; }
+.wkc-ladder button span { display: grid; width: 20px; height: 20px; flex: none; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.05); font-size: 10px; }
+.wkc-ladder button.done { border-color: var(--wkc-teal); color: #cfe2e5; }
+.wkc-ladder button.done span { color: var(--wkc-teal); background: var(--wkc-teal-tint); }
+.wkc-ladder button.on { border-color: var(--wkc-acc); color: #fff; }
+.wkc-ladder button.on span { color: var(--wkc-on-acc); background: var(--wkc-acc); }
 
-.wkc-thread { display: flex; max-height: 360px; flex-direction: column; gap: 10px; margin-top: 16px; padding: 2px; overflow-y: auto; }
+.wkc-stage { margin-top: 14px; }
+.wkc-stage-empty { display: flex; gap: 14px; padding: 16px; border: 1px dashed var(--wkc-line); border-radius: 12px; }
+.wkc-stage-empty b { display: block; font-size: 13.5px; }
+.wkc-stage-empty p { margin-top: 4px !important; color: var(--wkc-muted); font-size: 12.5px; line-height: 1.6; }
+.wkc-stage-empty small { display: block; margin-top: 6px; color: var(--wkc-acc-strong); font-size: 11.5px; }
+.wkc-stage-empty .wkc-btn { margin-top: 12px; }
+.wkc-stage-loading { padding: 16px; border: 1px solid var(--wkc-line-soft); border-radius: 12px; background: var(--wkc-field); }
+.wkc-stage-loading p { display: flex; align-items: center; gap: 9px; color: var(--wkc-muted); font-size: 12.5px; }
+.wkc-stage-loading i { display: block; height: 9px; margin-top: 10px; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); background-size: 200% 100%; animation: wkc-shimmer 1.2s linear infinite; }
+.wkc-stage-loading i:nth-of-type(2) { width: 86%; }
+.wkc-stage-loading i:nth-of-type(3) { width: 58%; }
+.wkc-spinner { width: 14px; height: 14px; flex: none; border: 2px solid var(--wkc-acc-line); border-top-color: var(--wkc-acc); border-radius: 50%; animation: wkc-spin 0.8s linear infinite; }
+.wkc-stage-foot { display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--wkc-line-soft); color: var(--wkc-muted); font-size: 12px; }
+.wkc-stage-foot span { width: 100%; }
+.wkc-msg.resource { border-left-color: var(--wkc-acc); }
+.wkc-msg.resource b svg { color: var(--wkc-acc); }
+.wkc-reading { display: grid; gap: 8px; margin: 12px 0 0 !important; padding: 0 !important; list-style: none; }
+.wkc-reading a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--wkc-line); border-radius: 10px; color: var(--wkc-teal); background: var(--wkc-surface); transition: border-color 0.15s; }
+.wkc-reading a:hover { border-color: var(--wkc-teal); }
+.wkc-reading b { display: block; margin: 0; color: #eef6f7; font-size: 12.5px; }
+.wkc-reading small { display: block; color: var(--wkc-muted); font-size: 11px; }
+
+.wkc-convo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--wkc-line-soft); }
+.wkc-convo-head b { font-size: 12.5px; }
+.wkc-convo-head span { color: var(--wkc-dim); font-size: 11px; }
+.wkc-typing { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 10px 14px; border: 1px solid var(--wkc-line-soft); border-radius: 12px; color: var(--wkc-muted); background: var(--wkc-field); font-size: 11.5px; }
+.wkc-typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--wkc-acc); animation: wkc-bounce 1s infinite ease-in-out; }
+.wkc-typing span:nth-child(2) { animation-delay: 0.15s; }
+.wkc-typing span:nth-child(3) { margin-right: 6px; animation-delay: 0.3s; }
+.wkc-suggest button:disabled, .wkc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+@keyframes wkc-spin { to { transform: rotate(360deg); } }
+@keyframes wkc-shimmer { to { background-position: -200% 0; } }
+@keyframes wkc-bounce { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+.wkc-thread { display: flex; max-height: 360px; flex-direction: column; gap: 10px; margin-top: 10px; padding: 2px; overflow-y: auto; }
 .wkc-thread-empty { padding: 14px 16px; border: 1px dashed var(--wkc-line); border-radius: 12px; color: var(--wkc-muted); font-size: 12.5px; line-height: 1.6; }
 .wkc-thread-empty b { color: #fff; }
 .wkc-msg { padding: 13px 15px; border: 1px solid var(--wkc-line-soft); border-left: 3px solid var(--wkc-teal); border-radius: 12px; background: var(--wkc-field); }
