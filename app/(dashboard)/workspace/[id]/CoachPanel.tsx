@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BookOpen, BookOpenCheck, Check, CircleHelp, ClipboardCheck, ExternalLink, GraduationCap, Languages, LibraryBig, Lightbulb, Search, Send } from "lucide-react";
-import type { CaseItem } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
+import { errorMessage } from "@/lib/api/errors";
 import { coachEngine, coachStageIntros, coachStages, coachSuggestedQuestions, studentMessage, type CoachMessage } from "@/lib/coach";
 import { reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
 import { searchGlossary } from "@/lib/content/glossary";
@@ -63,10 +64,10 @@ interface CoachPanelProps {
  */
 function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelProps) {
   const articles = usePublished("articles");
-  const titleFor = useMemo(() => (slug: string) => articles.find((article) => article.slug === slug)?.title, [articles]);
   const [results, setResults] = useState<StageResults>({});
   const [tabs, setTabs] = useState<Partial<Record<ReportDomain, number>>>({});
   const [loadingStage, setLoadingStage] = useState<{ domain: ReportDomain; stage: number } | null>(null);
+  const [stageErrors, setStageErrors] = useState<Record<string, string>>({});
   const [threads, setThreads] = useState<Threads>({});
   const [replying, setReplying] = useState<ReportDomain | null>(null);
   const [question, setQuestion] = useState("");
@@ -90,10 +91,21 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
   // Responses are stored against the section that asked, even if the student moves on meanwhile.
   const reveal = async (stage: number) => {
     const domain = activeDomain;
+    const key = `${domain}:${stage}`;
     setLoadingStage({ domain, stage });
-    const message = await coachEngine.stage(caseData, domain, stage, titleFor);
-    setResults((current) => ({ ...current, [domain]: { ...current[domain], [stage]: message } }));
-    setLoadingStage((current) => (current?.domain === domain && current.stage === stage ? null : current));
+    setStageErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    try {
+      const message = await coachEngine.stage(caseData.id, domain, stage);
+      setResults((current) => ({ ...current, [domain]: { ...current[domain], [stage]: message } }));
+    } catch (error) {
+      setStageErrors((current) => ({ ...current, [key]: errorMessage(error, "The coach couldn't respond just now. Please try again.") }));
+    } finally {
+      setLoadingStage((current) => (current?.domain === domain && current.stage === stage ? null : current));
+    }
   };
 
   const converse = async (request: Promise<CoachMessage>, asked?: string) => {
@@ -101,15 +113,20 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
     const push = (...messages: CoachMessage[]) => setThreads((current) => ({ ...current, [domain]: [...(current[domain] ?? []), ...messages] }));
     if (asked) push(studentMessage(domain, asked));
     setReplying(domain);
-    push(await request);
-    setReplying((current) => (current === domain ? null : current));
+    try {
+      push(await request);
+    } catch {
+      // The failure is reported by the shared notification layer.
+    } finally {
+      setReplying((current) => (current === domain ? null : current));
+    }
   };
 
   const ask = (text: string) => {
     const value = text.trim();
     if (!value || busy) return;
     setQuestion("");
-    void converse(coachEngine.reply(caseData, activeDomain, value, titleFor), value);
+    void converse(coachEngine.reply(caseData.id, activeDomain, value), value);
   };
 
   const onTabKey = (event: React.KeyboardEvent) => {
@@ -128,7 +145,7 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
 
   return (
     <>
-      <p className="wkc-note">Coaching for <b>{meta.title}</b> · Demo coach · predefined educational responses (no live AI)</p>
+      <p className="wkc-note">Coaching for <b>{meta.title}</b> · Radiographic Coach — guides your method, never gives the answer</p>
 
       <div className="wkc-ladder" role="tablist" aria-label={`Coaching steps for ${meta.title}`} onKeyDown={onTabKey}>
         {coachStages.map((label, index) => {
@@ -181,6 +198,7 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
               <b>{stageName}</b>
               <p>{intro.lead}</p>
               {skipped.length > 0 && <small>Tip: most students try the {skipped[0].toLowerCase()} first — you can still go ahead.</small>}
+              {stageErrors[`${activeDomain}:${tab}`] && <small role="alert" style={{ color: "#fca5a5" }}>{stageErrors[`${activeDomain}:${tab}`]}</small>}
               <button type="button" onClick={() => reveal(tab)} disabled={!!loadingStage && loadingStage.domain === activeDomain} className="wkc-btn sm soft"><StageIcon size={14} /> {intro.action}</button>
             </div>
           </div>
@@ -203,8 +221,8 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
       </div>
 
       <div className="wkc-actions-row">
-        <button type="button" onClick={() => converse(coachEngine.terminology(activeDomain))} disabled={busy} className="wkc-btn sm"><Languages size={14} /> Terminology</button>
-        <button type="button" onClick={() => converse(coachEngine.check(activeDomain, sections[activeDomain] ?? ""))} disabled={busy} className="wkc-btn sm"><ClipboardCheck size={14} /> Check my section</button>
+        <button type="button" onClick={() => converse(coachEngine.terminology(caseData.id, activeDomain))} disabled={busy} className="wkc-btn sm"><Languages size={14} /> Terminology</button>
+        <button type="button" onClick={() => converse(coachEngine.check(caseData.id, activeDomain, sections[activeDomain] ?? ""))} disabled={busy} className="wkc-btn sm"><ClipboardCheck size={14} /> Check my section</button>
       </div>
 
       <div className="wkc-suggest">{coachSuggestedQuestions[activeDomain].map((suggestion) => <button key={suggestion} type="button" onClick={() => ask(suggestion)} disabled={busy}>{suggestion}</button>)}</div>

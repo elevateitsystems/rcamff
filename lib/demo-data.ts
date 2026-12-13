@@ -629,11 +629,11 @@ export function getCase(id: string) {
 }
 
 /** The first supplied image for a case, if any (thumbnails fall back to a labelled placeholder). */
-export function caseThumbnail(caseItem: Pick<CaseItem, "views">) {
+export function caseThumbnail(caseItem: { views: CaseView[] }) {
   return caseItem.views.find((view) => view.image)?.image;
 }
 
-export function caseTypeLabel(caseItem: Pick<CaseItem, "caseType" | "views">) {
+export function caseTypeLabel(caseItem: { caseType?: CaseType; views: CaseView[] }) {
   return caseItem.caseType === "single" ? "Single view" : `Series · ${caseItem.views.length} views`;
 }
 

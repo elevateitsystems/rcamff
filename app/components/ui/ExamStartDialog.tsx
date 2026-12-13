@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock3, Coins, EyeOff, Timer } from "lucide-react";
-import type { CaseItem } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
+import { errorMessage } from "@/lib/api/errors";
 import { startExamAttempt } from "@/lib/store/account";
 import { ConfirmDialog } from "./Dialog";
 import { toast } from "./Toast";
@@ -12,16 +13,14 @@ interface ExamStartDialogProps {
   open: boolean;
   onClose: () => void;
   caseItem: CaseItem;
-  userId: string;
   remaining: number;
-  planAllowance: number;
 }
 
 /**
  * Explicit confirmation before an Examiner attempt. The token is deducted only when the student
  * confirms here; previewing cases or opening this dialog never consumes an attempt.
  */
-export function ExamStartDialog({ open, onClose, caseItem, userId, remaining, planAllowance }: ExamStartDialogProps) {
+export function ExamStartDialog({ open, onClose, caseItem, remaining }: ExamStartDialogProps) {
   const router = useRouter();
   const [acknowledged, setAcknowledged] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,19 +33,21 @@ export function ExamStartDialog({ open, onClose, caseItem, userId, remaining, pl
     onClose();
   };
 
-  const start = () => {
+  const start = async () => {
     if (starting.current) return;
     starting.current = true;
     setBusy(true);
-    const result = startExamAttempt(userId, caseItem.id, caseItem.examMinutes * 60, planAllowance);
-    if (!result.ok) {
-      setError(result.error);
+    setError("");
+    try {
+      // POST /me/exam-attempts is idempotent per case: an attempt in progress is resumed without a charge.
+      const result = await startExamAttempt(caseItem.id);
+      toast(result.charged ? "Your timer has started. Good luck!" : "Resuming your Examiner attempt in progress — no additional attempt was used.", result.charged ? "success" : "info", { title: result.charged ? "Examiner attempt started" : "Attempt resumed" });
+      router.push(`/workspace/${caseItem.id}?mode=exam&attempt=${result.attempt.id}`);
+    } catch (reason) {
+      setError(errorMessage(reason, "We couldn't start the attempt. Please try again."));
       setBusy(false);
       starting.current = false;
-      return;
     }
-    if (!result.charged) toast("Resuming your Examiner attempt in progress — no additional attempt was used.", "info");
-    router.push(`/workspace/${caseItem.id}?mode=exam&attempt=${result.attempt.id}`);
   };
 
   return (
@@ -70,7 +71,7 @@ export function ExamStartDialog({ open, onClose, caseItem, userId, remaining, pl
         <div className="rounded-xl border border-border-subtle bg-background p-3">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold text-white/70"><Timer className="h-3.5 w-3.5" /> Time allowed</p>
           <p className="mt-1 text-lg font-bold text-white">{caseItem.examMinutes} <span className="text-xs font-medium text-white/55">minutes</span></p>
-          <p className="text-[11px] text-white/55">Demo timer for this case</p>
+          <p className="text-[11px] text-white/55">Timer for this case</p>
         </div>
       </div>
       <ul className="mt-3 space-y-1.5 text-xs text-white/70">
@@ -79,7 +80,7 @@ export function ExamStartDialog({ open, onClose, caseItem, userId, remaining, pl
       </ul>
       <label className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-subtle bg-background p-3 text-xs text-white/80">
         <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#b57bff]" />
-        I understand that starting uses 1 Examiner attempt (simulated demo token) and cannot be undone.
+        I understand that starting uses 1 Examiner attempt and cannot be undone.
       </label>
       {error && <p role="alert" className="mt-3 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">{error}</p>}
     </ConfirmDialog>

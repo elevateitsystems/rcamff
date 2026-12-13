@@ -8,9 +8,9 @@ import { toolkitCategories, TOOLKIT_PDF_FOLDER } from "@/lib/content/toolkit";
 const fields: FieldConfig[] = [
   { key: "title", label: "Checklist title", type: "text", required: true, unique: true },
   { key: "category", label: "Category", type: "select", options: toolkitCategories },
-  { key: "pdf", label: "PDF path or URL", type: "text", required: true, help: `Where the client's PDF lives, e.g. ${TOOLKIT_PDF_FOLDER}/chest-reporting-checklist.pdf or a full https:// link.` },
+  { key: "pdf", label: "PDF", type: "pdf", required: true, help: `Upload the client's PDF, or enter its path or URL (e.g. ${TOOLKIT_PDF_FOLDER}/chest-reporting-checklist.pdf). Set the status to “ready” to enable downloads.` },
   { key: "pdfStatus", label: "PDF status", type: "select", options: ["placeholder", "ready"], help: "Set to “ready” once the client's real PDF is available at the path above." },
-  { key: "thumbnail", label: "PDF thumbnail (optional)", type: "image" },
+  { key: "thumbnail", label: "PDF thumbnail (optional)", type: "image", upload: "toolkit-thumbnail" },
 ];
 
 export default function AdminToolkitPage() {

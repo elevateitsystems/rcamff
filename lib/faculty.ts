@@ -22,7 +22,7 @@ export function designationMeta(id: Designation | undefined | null) {
 }
 
 /** Full title as shown on attributions, e.g. "Founding Gold Standard Contributor". */
-export function designationTitle(member: { designation?: Designation; founding?: boolean }) {
+export function designationTitle(member: { designation?: Designation | null; founding?: boolean }) {
   const meta = designationMeta(member.designation);
   if (!meta) return "";
   return member.founding ? `Founding ${meta.label}` : meta.label;

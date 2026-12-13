@@ -8,11 +8,12 @@ import { bodyRegions, difficulties, type BodyRegion, type CaseType, type Difficu
 import { caseLocked } from "@/lib/entitlements";
 import { bestScoreFor } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
-import { usePublished } from "@/lib/store/content";
+import { usePublished, usePublishedQuery } from "@/lib/store/content";
 import { useDrafts, useReports } from "@/lib/store/reports";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { CaseCard } from "@/app/components/ui/CaseCard";
 import { EmptyState, PageHeader, buttonStyles } from "@/app/components/ui/Primitives";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 type Filter<T> = T | "All";
 type Availability = "All" | "available" | "free" | "locked";
@@ -27,6 +28,7 @@ function CaseLibrary() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const user = useSessionUser();
+  const casesQuery = usePublishedQuery("cases");
   const cases = usePublished("cases");
   const reports = useReports(user.id);
   const drafts = useDrafts(user.id);
@@ -111,7 +113,11 @@ function CaseLibrary() {
 
       <p className="px-1 text-xs text-white/65" aria-live="polite"><b className="text-brand-400">{filtered.length} case{filtered.length === 1 ? "" : "s"}</b> match your selection</p>
 
-      {filtered.length === 0 ? (
+      {casesQuery.loading || (!entitlements.ready && !casesQuery.error) ? (
+        <BrandLoader label="Loading the case library" />
+      ) : casesQuery.error && !casesQuery.data ? (
+        <p role="alert" className="mt-6 rounded-xl border border-red-400/40 bg-red-500/10 px-6 py-8 text-center text-sm text-red-100">We couldn&apos;t load the case library. <button type="button" onClick={() => casesQuery.refetch()} className="font-semibold underline">Try again</button></p>
+      ) : filtered.length === 0 ? (
         <EmptyState icon={SearchX} title="No cases match these filters" description="Try removing a filter or searching for a different body region." action={<button type="button" onClick={clearFilters} className={buttonStyles.primary}>Clear filters</button>} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

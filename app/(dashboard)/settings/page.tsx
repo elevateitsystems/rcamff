@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Bell, Check, Eye, GraduationCap, KeyRound, Save, ShieldCheck, UserRound, WalletCards } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
-import { useHydrated } from "@/lib/store/local";
-import { saveSettings, useSettings, type UserSettings } from "@/lib/store/settings";
+import { saveSettings, useSettings, useSettingsQuery, type UserSettings } from "@/lib/store/settings";
+import { errorMessage } from "@/lib/api/errors";
 import "../profile/profile.css";
 
 type Icon = typeof Bell;
@@ -20,20 +20,31 @@ function ToggleRow({ label, hint, checked, onChange }: { label: string; hint: st
 
 export default function SettingsPage() {
   const user = useSessionUser();
-  const hydrated = useHydrated();
+  const settingsQuery = useSettingsQuery();
   const stored = useSettings(user.id);
   const [draft, setDraft] = useState<UserSettings | null>(null);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const settings = draft ?? stored;
 
   const update = (changes: Partial<UserSettings>) => {
     setDraft({ ...settings, ...changes });
     setSaved(false);
   };
-  const save = () => {
-    saveSettings(user.id, settings);
-    setDraft(null);
-    setSaved(true);
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await saveSettings(settings);
+      setDraft(null);
+      setSaved(true);
+    } catch (reason) {
+      setError(errorMessage(reason, "We couldn't save your settings. Please try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return <div className="pf-page"><div className="pf-wrap">
@@ -41,9 +52,10 @@ export default function SettingsPage() {
       <div><h1>Settings</h1><p>Customise how you practise and what we remind you about.</p></div>
       <div className="pf-actions" style={{ marginTop: 0 }}>
         {saved && !draft && <span className="pf-badge"><Check size={14} /> Saved</span>}
-        <button type="button" onClick={save} disabled={!draft || !hydrated} className="pf-btn primary"><Save size={16} /> Save changes</button>
+        <button type="button" onClick={save} disabled={!draft || !settingsQuery.data || saving} className="pf-btn primary"><Save size={16} /> {saving ? "Saving…" : "Save changes"}</button>
       </div>
     </header>
+    {error && <p role="alert" className="pf-alert error">{error}</p>}
 
     <div className="pf-grid pf-overview"><div className="pf-col">
       <section className="pf-card">

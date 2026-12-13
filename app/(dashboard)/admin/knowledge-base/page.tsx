@@ -88,7 +88,7 @@ export default function AdminKnowledgeBasePage() {
         { header: "Region · Type", cell: (item) => <span className="text-xs text-white/70">{String(item.region)} · {String(item.knowledgeType)}</span> },
       ]}
       createItem={() => ({ ...blankArticle() })}
-      headerActions={<KbSpreadsheetImport blank={blankArticle} />}
+      headerActions={<KbSpreadsheetImport />}
       headerNote={<KbLastImport />}
     />
   );

@@ -6,9 +6,11 @@ import { useMemo, useState } from "react";
 import { ArrowDown, ArrowRight, ClipboardCheck, Download, FileText, HeartHandshake, Search, SearchX, ShieldCheck, Sparkles, X } from "lucide-react";
 import { recordLearning } from "@/lib/store/learning";
 import { toolkitCategories, type ToolkitCategory, type ToolkitResource } from "@/lib/content/toolkit";
-import { usePublished } from "@/lib/store/content";
+import { usePublishedQuery } from "@/lib/store/content";
+import { apiUrl } from "@/lib/api/config";
 import { toast } from "./ui/Toast";
 import { useOptionalSessionUser } from "./SessionProvider";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 type Filter = "All" | ToolkitCategory;
 
@@ -19,7 +21,7 @@ function ResourceCard({ resource, onDownload }: { resource: ToolkitResource; onD
     <article className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-background transition-colors hover:border-brand-400">
       <div className="relative flex h-28 items-center justify-center overflow-hidden bg-surface">
         {resource.thumbnail ? (
-          <Image src={resource.thumbnail} alt={`${resource.title} preview`} fill sizes="(max-width: 640px) 100vw, 320px" className="object-cover" />
+          <Image src={resource.thumbnail} alt={`${resource.title} preview`} fill sizes="(max-width: 640px) 100vw, 320px" unoptimized={/^https?:/.test(resource.thumbnail)} className="object-cover" />
         ) : (
           <div className="flex flex-col items-center gap-1.5 text-brand-400" aria-hidden="true"><FileText className="h-9 w-9" strokeWidth={1.5} /><span className="text-[10px] font-bold tracking-[0.2em]">PDF</span></div>
         )}
@@ -29,9 +31,8 @@ function ResourceCard({ resource, onDownload }: { resource: ToolkitResource; onD
         <p className="mt-1.5 text-xs text-white/60">Category: <span className="font-semibold text-brand-300">{resource.category}</span></p>
         <div className="mt-auto pt-4">
           <a
-            href={resource.pdf}
-            download
-            target={/^https?:/.test(resource.pdf) ? "_blank" : undefined}
+            href={ready ? apiUrl(`/toolkit/${encodeURIComponent(resource.id)}/download`) : resource.pdf}
+            target="_blank"
             rel="noopener noreferrer"
             onClick={(event) => {
               // Until the client's PDF has been added, explain instead of opening a missing file.
@@ -48,7 +49,8 @@ function ResourceCard({ resource, onDownload }: { resource: ToolkitResource; onD
 }
 
 export function ReportingToolkitPage() {
-  const resources = usePublished("toolkit");
+  const resourcesQuery = usePublishedQuery("toolkit");
+  const resources = useMemo(() => resourcesQuery.data ?? [], [resourcesQuery.data]);
   const user = useOptionalSessionUser();
   const signedIn = !!user;
   const practiceHref = signedIn ? "/cases" : "/signup";
@@ -66,8 +68,11 @@ export function ReportingToolkitPage() {
   const clear = () => { setFilter("All"); setQuery(""); };
 
   const download = (resource: ToolkitResource) => {
-    if (user) recordLearning(user.id, { kind: "toolkit", ref: resource.id, label: resource.title });
-    if (resource.pdfStatus !== "ready") toast(`The PDF for “${resource.title}” hasn't been added yet. It will download from ${resource.pdf} once the client's file is connected.`, "info");
+    if (resource.pdfStatus !== "ready") {
+      toast(`The PDF for “${resource.title}” isn't available yet. Please check back soon.`, "info");
+      return;
+    }
+    if (user) recordLearning({ kind: "toolkit", ref: resource.id, label: resource.title });
   };
 
   return (
@@ -110,7 +115,11 @@ export function ReportingToolkitPage() {
             {filtering && <button type="button" onClick={clear} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle px-3 font-semibold text-white/80 hover:border-brand-400"><X className="h-3.5 w-3.5" /> Clear search and filters</button>}
           </div>
 
-          {groups.length === 0 ? (
+          {resourcesQuery.loading ? (
+            <BrandLoader label="Loading checklists" />
+          ) : resourcesQuery.error && !resourcesQuery.data ? (
+            <div role="alert" className="mt-6 rounded-xl border border-red-400/40 bg-red-500/10 px-6 py-8 text-center text-sm text-red-100">We couldn&apos;t load the checklists. <button type="button" onClick={() => resourcesQuery.refetch()} className="font-semibold underline">Try again</button></div>
+          ) : groups.length === 0 ? (
             <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-border-subtle px-6 py-12 text-center">
               <SearchX className="h-8 w-8 text-brand-400" />
               <p className="mt-3 text-sm font-semibold">No checklists found</p>

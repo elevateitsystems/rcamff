@@ -5,17 +5,16 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity, ArrowRight, BarChart3, BookOpen, BookmarkCheck, Coins, Compass, FileText, GraduationCap, LibraryBig, PartyPopper, PencilLine, ShieldCheck, Sparkles, Target, Timer, Wallet } from "lucide-react";
-import { bodyRegions, caseThumbnail, type CaseItem } from "@/lib/demo-data";
+import { bodyRegions, caseThumbnail } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { caseLocked } from "@/lib/entitlements";
 import { domainArticles, reportDomains } from "@/lib/feedback/engine";
 import { formatDate, recommendNextCase, scoreTone, summariseProgress } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { usePublished } from "@/lib/store/content";
 import { useLearning } from "@/lib/store/learning";
-import { useHydrated } from "@/lib/store/local";
-import { useDrafts, useReports } from "@/lib/store/reports";
+import { useDrafts, useReports, useReportsQuery } from "@/lib/store/reports";
 import { useSessionUser } from "@/app/components/SessionProvider";
-import { SampleDataNotice } from "@/app/components/ui/Demo";
 import { Chip, Panel, PanelHeader, ScoreRing, TextLink, buttonStyles } from "@/app/components/ui/Primitives";
 import { PurchaseButton } from "@/app/components/ui/Purchase";
 import { XrayImage } from "@/app/components/ui/XrayImage";
@@ -57,14 +56,16 @@ function MiniCase({ caseItem, locked }: { caseItem: CaseItem; locked: boolean })
 
 export function StudentDashboard() {
   const user = useSessionUser();
-  const hydrated = useHydrated();
   const welcome = useSearchParams().get("welcome") === "1";
+  const reportsQuery = useReportsQuery();
   const reports = useReports(user.id);
   const drafts = useDrafts(user.id);
   const learning = useLearning(user.id);
   const cases = usePublished("cases");
   const articles = usePublished("articles");
   const entitlements = useEntitlements(user);
+  // Data-driven panels wait for the first responses instead of flashing empty states.
+  const hydrated = !!reportsQuery.data && entitlements.ready;
   const [dayOfMonth] = useState(() => new Date().getDate());
 
   const progress = useMemo(() => summariseProgress(reports), [reports]);
@@ -121,7 +122,6 @@ export function StudentDashboard() {
       </div>
 
       <div className="mx-auto w-full max-w-[1480px] space-y-4 px-3 py-4 sm:px-5 lg:px-6">
-        {hydrated && progress.hasSample && <SampleDataNotice />}
 
         {hydrated && activeAttempt && (
           <Link href={`/workspace/${activeAttempt.caseId}?mode=exam&attempt=${activeAttempt.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-[#b57bff]/55 bg-[#b57bff]/10 p-4 text-sm transition hover:border-[#b57bff]">

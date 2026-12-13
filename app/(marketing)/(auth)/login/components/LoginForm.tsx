@@ -19,6 +19,7 @@ export function LoginForm() {
   // On success the session changes and the guest-only layout redirects to the right page.
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     setPending(true);
     setError("");
     const result = await login(emailInput, passwordInput);
@@ -32,6 +33,7 @@ export function LoginForm() {
     <div>
       <form onSubmit={submit} className="flex flex-col gap-5">
         {params.get("registered") === "1" && !error && <FormMessage type="success">Account created. Log in to continue.</FormMessage>}
+        {params.get("reset") === "1" && !error && <FormMessage type="success">Your password has been updated. Log in with your new password.</FormMessage>}
         {error && <FormMessage type="error">{error}</FormMessage>}
 
         <div>

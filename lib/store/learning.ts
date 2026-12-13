@@ -1,50 +1,46 @@
 "use client";
 
-import { sampleLearning } from "@/lib/seed";
-import { readValue, useStoredValue, writeValue } from "./local";
-import { userPrefix } from "./reports";
+import { useHasSession } from "@/lib/auth/store";
+import { getQueryData, invalidate, setQueryData, useQuery } from "@/lib/api/query";
+import { meApi } from "@/lib/api/services";
+import type { LearningEventView, LearningStateResponse } from "@/lib/api/types";
 
-// Personal learning state: saved Knowledge Base articles / Glossary entries and recent
-// learning activity. Public browsing works without it; saving needs a (demo) session.
+// Personal learning state: saved Knowledge Base articles / Glossary entries and recent learning
+// activity (GET /me/learning). Public browsing works without it; saving needs a session.
 
 export type SavedKind = "article" | "glossary";
+export type LearningEvent = LearningEventView;
+export type LearningState = LearningStateResponse;
 
-export interface LearningEvent {
-  kind: SavedKind | "toolkit";
-  ref: string;
-  label: string;
-  at: string;
-  sample?: boolean;
+const KEY = "me/learning";
+const EMPTY: LearningState = { savedArticles: [], savedGlossary: [], activity: [] };
+
+export function useLearningQuery() {
+  const hasSession = useHasSession();
+  return useQuery<LearningState>(hasSession ? KEY : null, meApi.learning);
 }
 
-export interface LearningState {
-  savedArticles: string[];
-  savedGlossary: string[];
-  activity: LearningEvent[];
+export function useLearning(userId?: string): LearningState {
+  void userId;
+  return useLearningQuery().data ?? EMPTY;
 }
 
-const learningKey = (userId: string) => `${userPrefix(userId)}learning`;
-
-export function useLearning(userId: string): LearningState {
-  return useStoredValue(learningKey(userId), sampleLearning(userId));
-}
-
-function readLearning(userId: string) {
-  return readValue(learningKey(userId), sampleLearning(userId));
-}
-
-export function toggleSaved(userId: string, kind: SavedKind, slug: string) {
-  const state = readLearning(userId);
+/** Saves or unsaves an item (optimistically) and returns the new saved state. */
+export async function toggleSaved(kind: SavedKind, slug: string) {
   const field = kind === "article" ? "savedArticles" : "savedGlossary";
-  const saved = state[field].includes(slug);
-  writeValue(learningKey(userId), { ...state, [field]: saved ? state[field].filter((item) => item !== slug) : [slug, ...state[field]] });
-  return !saved;
+  const previous = getQueryData<LearningState>(KEY) ?? EMPTY;
+  const wasSaved = previous[field].includes(slug);
+  setQueryData<LearningState>(KEY, { ...previous, [field]: wasSaved ? previous[field].filter((item) => item !== slug) : [slug, ...previous[field]] });
+  try {
+    const result = wasSaved ? await meApi.unsave(kind, slug) : await meApi.save(kind, slug);
+    return result.saved;
+  } catch (error) {
+    setQueryData<LearningState>(KEY, previous);
+    throw error;
+  }
 }
 
-/** Records that a resource was opened (de-duplicated so revisits move it to the top). */
-export function recordLearning(userId: string, event: Omit<LearningEvent, "at">) {
-  const state = readLearning(userId);
-  if (state.activity[0]?.kind === event.kind && state.activity[0]?.ref === event.ref) return;
-  const activity = [{ ...event, at: new Date().toISOString() }, ...state.activity.filter((item) => !(item.kind === event.kind && item.ref === event.ref))].slice(0, 30);
-  writeValue(learningKey(userId), { ...state, activity });
+/** Records that a resource was opened (the backend de-duplicates and keeps the latest 30). */
+export function recordLearning(event: Omit<LearningEvent, "at">) {
+  meApi.recordLearning(event).then(() => invalidate(KEY), () => undefined);
 }

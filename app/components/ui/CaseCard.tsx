@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2, Clock3, GraduationCap, Layers, Lock, Square, Timer } from "lucide-react";
-import { caseThumbnail, caseTypeLabel, type CaseItem } from "@/lib/demo-data";
+import { caseThumbnail, caseTypeLabel } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { XrayImage } from "./XrayImage";
 import { Chip } from "./Primitives";
 

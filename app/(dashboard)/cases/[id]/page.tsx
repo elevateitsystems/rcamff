@@ -7,29 +7,40 @@ import { caseTypeLabel } from "@/lib/demo-data";
 import { caseLocked, coachBlocker, examBlocker } from "@/lib/entitlements";
 import { formatDate, formatDateTime } from "@/lib/progress";
 import { activeAttemptFor, attemptSecondsLeft, useEntitlements } from "@/lib/store/account";
-import { usePublishedCase } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
-import { latestDraftFor, useDrafts, useReports } from "@/lib/store/reports";
+import { usePublishedCaseQuery } from "@/lib/store/content";
+import { latestDraftFor, useDrafts, useDraftsQuery, useReports, useReportsQuery } from "@/lib/store/reports";
+import { errorMessage, isApiError } from "@/lib/api/errors";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { ExamStartDialog } from "@/app/components/ui/ExamStartDialog";
 import { Chip, EmptyState, Panel, buttonStyles } from "@/app/components/ui/Primitives";
 import { XrayViewer } from "@/app/components/ui/XrayViewer";
 import { CaseAttributionBanner } from "@/app/components/ui/Attribution";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 export default function CaseOverviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const user = useSessionUser();
-  const hydrated = useHydrated();
-  const caseData = usePublishedCase(id);
+  const caseQuery = usePublishedCaseQuery(id);
+  const caseData = caseQuery.data;
+  const reportsQuery = useReportsQuery();
+  const draftsQuery = useDraftsQuery();
   const reports = useReports(user.id);
   const drafts = useDrafts(user.id);
   const entitlements = useEntitlements(user);
   const [examOpen, setExamOpen] = useState(false);
-  const [now] = useState(() => Date.now());
+  const caseMissing = isApiError(caseQuery.error, "NOT_FOUND");
+  const hydrated = caseMissing || (!!caseData && !!reportsQuery.data && !!draftsQuery.data && entitlements.ready) || (!!caseQuery.error && !caseData);
 
   const attempts = useMemo(() => reports.filter((report) => report.caseId === id), [reports, id]);
 
-  if (!hydrated) return <div className="min-h-screen" aria-busy="true" />;
+  if (!hydrated) return <BrandLoader label="Loading case" />;
+  if (!caseData && !caseMissing) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-20 text-white">
+        <EmptyState icon={ClipboardList} title="Case unavailable" description={errorMessage(caseQuery.error, "We couldn't load this case. Please try again.")} action={<button type="button" onClick={() => caseQuery.refetch()} className={buttonStyles.primary}>Try again</button>} />
+      </main>
+    );
+  }
   if (!caseData) {
     return (
       <main className="mx-auto max-w-lg px-4 py-20 text-white">
@@ -43,7 +54,7 @@ export default function CaseOverviewPage({ params }: { params: Promise<{ id: str
   const examBlock = examBlocker(entitlements, caseData);
   const draft = latestDraftFor(drafts, caseData.id);
   const activeAttempt = activeAttemptFor(entitlements.account, caseData.id);
-  const activeSecondsLeft = activeAttempt ? attemptSecondsLeft(activeAttempt, now) : 0;
+  const activeSecondsLeft = activeAttempt ? attemptSecondsLeft(activeAttempt) : 0;
 
   return (
     <main className="mx-auto w-full max-w-[1480px] px-3 py-5 text-white sm:px-5 lg:px-6">
@@ -153,7 +164,7 @@ export default function CaseOverviewPage({ params }: { params: Promise<{ id: str
         </section>
       </div>
 
-      <ExamStartDialog open={examOpen} onClose={() => setExamOpen(false)} caseItem={caseData} userId={user.id} remaining={entitlements.examiner.remaining} planAllowance={entitlements.examiner.planAllowance} />
+      <ExamStartDialog open={examOpen} onClose={() => setExamOpen(false)} caseItem={caseData} remaining={entitlements.examiner.remaining} />
 
       <Panel className="mt-6 overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-4"><h2 className="flex items-center gap-2 text-sm font-bold"><BookOpen className="h-4 w-4 text-brand-400" /> Your attempts on this case</h2><Link href="/my-reports" className="text-xs font-semibold text-brand-400 hover:text-brand-300">My Reports →</Link></div>

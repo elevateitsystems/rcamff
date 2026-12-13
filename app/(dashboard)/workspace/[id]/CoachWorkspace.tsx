@@ -4,20 +4,25 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, ClipboardList, CloudCheck, FileText, Layers, Lock, NotebookPen, Pencil, Save, ScanEye, Trash2, UserRound } from "lucide-react";
-import { caseTypeLabel, type CaseItem } from "@/lib/demo-data";
+import { caseTypeLabel } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { coachBlocker } from "@/lib/entitlements";
-import { assessReport, countWords, reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
+import { countWords, reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
+import { newIdempotencyKey } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
+import { practiceApi } from "@/lib/api/services";
 import { useEntitlements } from "@/lib/store/account";
-import { deleteDraft, latestDraftFor, readDrafts, saveDraft, saveReport, useReports } from "@/lib/store/reports";
-import { useSettings } from "@/lib/store/settings";
+import { deleteDraft, latestDraftFor, reportSubmitted, saveDraft, useDraftsQuery, useReports, useReportsQuery, type DraftRecord } from "@/lib/store/reports";
+import { useSettings, useSettingsQuery } from "@/lib/store/settings";
 import type { SessionUser } from "@/lib/session";
 import { ConfirmDialog } from "@/app/components/ui/Dialog";
 import { toast } from "@/app/components/ui/Toast";
 import { XrayViewer } from "@/app/components/ui/XrayViewer";
 import { CoachDock } from "./CoachPanel";
 import "./coach-workspace.css";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
-type SaveState = "idle" | "pending" | "saved";
+type SaveState = "idle" | "pending" | "saved" | "error";
 
 interface CoachWorkspaceProps {
   caseData: CaseItem;
@@ -26,19 +31,44 @@ interface CoachWorkspaceProps {
   fresh: boolean;
 }
 
-export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorkspaceProps) {
+/** Waits for drafts, reports, access and settings so the right draft opens and blockers are accurate. */
+export function CoachWorkspace(props: CoachWorkspaceProps) {
+  const drafts = useDraftsQuery();
+  const reports = useReportsQuery();
+  const settings = useSettingsQuery();
+  const entitlements = useEntitlements(props.user);
+  const failed = (drafts.error && !drafts.data) || (reports.error && !reports.data);
+  if (failed) {
+    return (
+      <div className="wkc wkc-center">
+        <div className="wkc-card wkc-pad max-w-lg text-center">
+          <h1 className="text-xl font-bold">We couldn&apos;t open Coach Mode</h1>
+          <p className="wkc-sub">{errorMessage(drafts.error ?? reports.error, "Please check your connection and try again.")}</p>
+          <div className="mt-5 flex justify-center"><button type="button" onClick={() => { drafts.refetch(); reports.refetch(); }} className="wkc-btn teal">Try again</button></div>
+        </div>
+      </div>
+    );
+  }
+  if (!drafts.data || !reports.data || !entitlements.ready || (!settings.data && !settings.error)) {
+    return <div className="wkc wkc-center"><BrandLoader label="Loading your workspace" /></div>;
+  }
+  // Resume the requested draft, else the latest draft for this case — unless a fresh attempt was requested.
+  const requested = props.draftParam ? drafts.data.find((draft) => draft.id === props.draftParam && draft.caseId === props.caseData.id) : null;
+  const initial = requested ?? (props.fresh ? null : latestDraftFor(drafts.data, props.caseData.id));
+  return <CoachEditor {...props} initial={initial} />;
+}
+
+function CoachEditor({ caseData, user, initial }: CoachWorkspaceProps & { initial: DraftRecord | null }) {
   const router = useRouter();
   const reports = useReports(user.id);
   const entitlements = useEntitlements(user);
   const settings = useSettings(user.id);
-
-  // Resume the requested draft, else the latest draft for this case — unless a fresh attempt was requested.
-  const [initial] = useState(() => {
-    const drafts = readDrafts(user.id);
-    const requested = draftParam ? drafts.find((draft) => draft.id === draftParam && draft.caseId === caseData.id) : null;
-    return requested ?? (fresh ? null : latestDraftFor(drafts, caseData.id));
-  });
   const [draftId, setDraftId] = useState<string | null>(initial?.id ?? null);
+  const draftIdRef = useRef<string | null>(initial?.id ?? null);
+  // Saves run one after another so the first autosave's draft id is used by the next one.
+  const saveChain = useRef<Promise<unknown>>(Promise.resolve());
+  const submitKey = useRef(newIdempotencyKey());
+  const edits = useRef(0);
   const [sections, setSections] = useState<ReportSections>(initial?.sections ?? {});
   const [saveState, setSaveState] = useState<SaveState>(initial ? "saved" : "idle");
   const [dirty, setDirty] = useState(false);
@@ -56,17 +86,36 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
   const words = useMemo(() => countWords(Object.values(sections).join(" ")), [sections]);
   const hasContent = completed > 0;
 
+  const persist = (content: ReportSections) => {
+    const run = saveChain.current.catch(() => undefined).then(async () => {
+      if (submitted.current) return;
+      const saved = await saveDraft({ id: draftIdRef.current, caseId: caseData.id, sections: content });
+      draftIdRef.current = saved.id;
+      setDraftId(saved.id);
+    });
+    saveChain.current = run;
+    return run;
+  };
+
   // Autosave the draft shortly after typing stops.
   useEffect(() => {
     if (!dirty) return;
     const timeout = window.setTimeout(() => {
       if (submitted.current) return;
-      setDraftId(saveDraft(user.id, { id: draftId, caseId: caseData.id, sections }));
-      setSaveState("saved");
       setDirty(false);
+      const version = edits.current;
+      persist(sections).then(() => {
+        // Only show "saved" if nothing was typed while this save was in flight.
+        if (edits.current === version) setSaveState("saved");
+      }, (reason) => {
+        setSaveState("error");
+        setError(errorMessage(reason, "Your draft couldn't be saved. Check your connection — we'll try again when you keep typing."));
+      });
     }, 700);
     return () => window.clearTimeout(timeout);
-  }, [caseData.id, dirty, draftId, sections, user.id]);
+    // persist only reads refs and stable values
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [caseData.id, dirty, sections]);
 
   const domainIndex = reportDomains.findIndex((domain) => domain.key === activeDomain);
   const current = reportDomains[domainIndex];
@@ -80,31 +129,44 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
   };
 
   const edit = (key: ReportDomain, value: string) => {
+    edits.current += 1;
     setSections((current) => ({ ...current, [key]: value }));
     setSaveState("pending");
     setDirty(true);
     setError("");
   };
 
-  const saveNow = () => {
+  const saveNow = async () => {
     if (!hasContent && !draftId) {
       setError("Write at least one section before saving a draft.");
       return;
     }
-    setDraftId(saveDraft(user.id, { id: draftId, caseId: caseData.id, sections }));
     setDirty(false);
-    setSaveState("saved");
-    toast("Draft saved. Resume it any time from My Reports.");
+    setSaveState("pending");
+    try {
+      await persist(sections);
+      setSaveState("saved");
+      toast("Draft saved. Resume it any time from My Reports.");
+    } catch (reason) {
+      setSaveState("error");
+      setError(errorMessage(reason, "Your draft couldn't be saved. Please try again."));
+    }
   };
 
-  const clearReport = () => {
-    setSections({});
-    setDirty(false);
-    if (draftId) deleteDraft(user.id, draftId);
-    setDraftId(null);
-    setSaveState("idle");
+  const clearReport = async () => {
     setConfirmClear(false);
-    toast("Report cleared and draft deleted.", "info");
+    setDirty(false);
+    await saveChain.current.catch(() => undefined);
+    const id = draftIdRef.current;
+    try {
+      if (id) await deleteDraft(id);
+      draftIdRef.current = null;
+      setDraftId(null);
+      setSections({});
+      setSaveState("idle");
+    } catch {
+      // The failure is reported by the shared notification layer.
+    }
   };
 
   const requestSubmit = () => {
@@ -113,15 +175,24 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
     setConfirmSubmit(true);
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (submitted.current) return; // Prevent duplicate submission.
     submitted.current = true;
     setSubmitting(true);
     setDirty(false);
-    const feedback = assessReport(caseData, { mode: "coach", sections });
-    const record = saveReport(user.id, { caseId: caseData.id, caseCode: caseData.code, caseTitle: caseData.title, region: caseData.region, mode: "coach", sections, feedback, startedAt: initial?.createdAt });
-    if (draftId) deleteDraft(user.id, draftId);
-    router.replace(`/workspace/${caseData.id}/feedback?report=${record.id}&submitted=1`);
+    try {
+      // Let any autosave in flight finish so its draft is the one the backend deletes on submit.
+      await saveChain.current.catch(() => undefined);
+      // Marked on the server; the same idempotency key makes a retry return the same report.
+      const report = await practiceApi.submitCoachReport({ caseId: caseData.id, draftId: draftIdRef.current ?? undefined, sections }, submitKey.current);
+      reportSubmitted(report);
+      router.replace(`/workspace/${caseData.id}/feedback?report=${report.id}&submitted=1`);
+    } catch (reason) {
+      submitted.current = false;
+      setSubmitting(false);
+      setConfirmSubmit(false);
+      setError(errorMessage(reason, "Your report couldn't be submitted. Please try again."));
+    }
   };
 
   if (blocker && !hasContent) {
@@ -213,7 +284,7 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
               </div>
 
               <div className="wkc-autosave">
-                <span aria-live="polite"><CloudCheck size={15} /> {saveState === "pending" ? "Saving draft…" : saveState === "saved" ? "Draft saved on this device" : "Drafts save automatically as you type"}</span>
+                <span aria-live="polite"><CloudCheck size={15} /> {saveState === "pending" ? "Saving draft…" : saveState === "saved" ? "Draft saved" : saveState === "error" ? "Draft not saved" : "Drafts save automatically as you type"}</span>
                 <span>{completed} of {reportDomains.length} sections complete · {words} words</span>
               </div>
             </section>
@@ -238,7 +309,7 @@ export function CoachWorkspace({ caseData, user, draftParam, fresh }: CoachWorks
       <ConfirmDialog open={confirmSubmit} tone="coach" busy={submitting} title="Submit report for feedback?" confirmLabel="Submit report" onCancel={() => setConfirmSubmit(false)} onConfirm={submit}
         description="Submitted reports are final and read-only. To improve on it, start a new attempt from the case — it will be saved as a separate report.">
         <p className="text-xs text-white/70">{completed} of {reportDomains.length} sections completed · {words} words.{completed < reportDomains.length && " Empty sections score zero."}</p>
-        <p className="mt-2 text-[11px] text-white/50">Feedback is generated by deterministic demo marking — no AI model is used in this phase.</p>
+        <p className="mt-2 text-[11px] text-white/50">Your report is marked against this case&apos;s rubric as soon as you submit.</p>
       </ConfirmDialog>
       <ConfirmDialog open={confirmClear} tone="danger" title="Clear this report?" description="All sections will be emptied and the saved draft deleted. This can't be undone." confirmLabel="Clear report" onCancel={() => setConfirmClear(false)} onConfirm={clearReport} />
     </div>

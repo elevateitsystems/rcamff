@@ -1,47 +1,74 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CheckCircle2, Info, OctagonAlert, X } from "lucide-react";
+import { TOAST_EVENT, type ToastItem, type ToastTone } from "@/lib/toast";
 
-type ToastTone = "success" | "info" | "error";
-interface ToastItem { id: number; message: string; tone: ToastTone }
+export { toast } from "@/lib/toast";
 
-const EVENT = "wxr-toast";
-let nextId = 1;
+const MAX_VISIBLE = 4;
+const DEFAULT_MS = 4800;
 
-/** Shows a short notification. Safe to call from any client event handler. */
-export function toast(message: string, tone: ToastTone = "success") {
-  window.dispatchEvent(new CustomEvent<ToastItem>(EVENT, { detail: { id: nextId++, message, tone } }));
+const icons = { success: CheckCircle2, info: Info, error: OctagonAlert };
+const titles: Record<ToastTone, string> = { success: "Success", info: "Notice", error: "Something went wrong" };
+
+function ToastCard({ item, onClose }: { item: ToastItem; onClose: (id: number) => void }) {
+  const Icon = icons[item.tone];
+  const total = item.duration ?? (item.tone === "error" ? 7000 : DEFAULT_MS);
+  const [paused, setPaused] = useState(false);
+  const remaining = useRef(total);
+  const startedAt = useRef(0);
+
+  useEffect(() => {
+    if (paused) return;
+    startedAt.current = Date.now();
+    const timer = window.setTimeout(() => onClose(item.id), remaining.current);
+    return () => {
+      window.clearTimeout(timer);
+      remaining.current = Math.max(400, remaining.current - (Date.now() - startedAt.current));
+    };
+  }, [paused, item.id, onClose]);
+
+  return (
+    <div
+      role={item.tone === "error" ? "alert" : "status"}
+      className={`wxr-toast wxr-toast-${item.tone}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <span className="wxr-toast-icon" aria-hidden="true"><Icon className="h-[18px] w-[18px]" strokeWidth={2.2} /></span>
+      <div className="wxr-toast-body">
+        <p className="wxr-toast-title">{item.title ?? titles[item.tone]}</p>
+        <p className="wxr-toast-message">{item.message}</p>
+      </div>
+      <button type="button" aria-label="Dismiss notification" onClick={() => onClose(item.id)} className="wxr-toast-close"><X className="h-3.5 w-3.5" /></button>
+      <span className="wxr-toast-progress" aria-hidden="true" style={{ animationDuration: `${total}ms`, animationPlayState: paused ? "paused" : "running" }} />
+    </div>
+  );
 }
-
-const icons = { success: CheckCircle2, info: Info, error: TriangleAlert };
-const tones = { success: "border-brand-400/50 text-brand-300", info: "border-sky-400/40 text-sky-300", error: "border-red-400/50 text-red-300" };
 
 export function Toaster() {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const close = useCallback((id: number) => setItems((current) => current.filter((entry) => entry.id !== id)), []);
 
   useEffect(() => {
     const onToast = (event: Event) => {
       const item = (event as CustomEvent<ToastItem>).detail;
-      setItems((current) => [...current.slice(-2), item]);
-      window.setTimeout(() => setItems((current) => current.filter((entry) => entry.id !== item.id)), 4500);
+      setItems((current) => {
+        // Identical message already showing: replace it instead of stacking duplicates.
+        const rest = current.filter((entry) => !(entry.message === item.message && entry.tone === item.tone));
+        return [...rest.slice(-(MAX_VISIBLE - 1)), item];
+      });
     };
-    window.addEventListener(EVENT, onToast);
-    return () => window.removeEventListener(EVENT, onToast);
+    window.addEventListener(TOAST_EVENT, onToast);
+    return () => window.removeEventListener(TOAST_EVENT, onToast);
   }, []);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[90] flex w-[min(92vw,360px)] flex-col gap-2">
-      {items.map((item) => {
-        const Icon = icons[item.tone];
-        return (
-          <div key={item.id} role="status" className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-surface px-4 py-3 text-xs text-white shadow-2xl ${tones[item.tone]}`}>
-            <Icon className="mt-0.5 h-4 w-4 shrink-0" />
-            <p className="flex-1 leading-5 text-white/90">{item.message}</p>
-            <button type="button" aria-label="Dismiss notification" onClick={() => setItems((current) => current.filter((entry) => entry.id !== item.id))} className="text-white/45 hover:text-white"><X className="h-3.5 w-3.5" /></button>
-          </div>
-        );
-      })}
+    <div aria-live="polite" className="wxr-toaster">
+      {items.map((item) => <ToastCard key={item.id} item={item} onClose={close} />)}
     </div>
   );
 }

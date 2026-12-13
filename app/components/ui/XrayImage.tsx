@@ -20,7 +20,8 @@ interface XrayImageProps {
  */
 export function XrayImage({ src, alt, label, sizes, priority, fit = "contain", compact, className = "", style }: XrayImageProps) {
   if (src) {
-    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`} style={style} />;
+    // Uploaded images are served from the backend's file storage, whose host is not configured for optimisation.
+    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={/^https?:/.test(src)} className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`} style={style} />;
   }
   return (
     <div className={`absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,#1f3346,#05080d_70%)] p-3 text-center ${className}`} role="img" aria-label={`Demo placeholder: ${label}`}>

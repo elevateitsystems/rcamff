@@ -1,82 +1,65 @@
 "use client";
 
 import { useMemo } from "react";
-import type { FeedbackResult, ReportMode, ReportSections } from "@/lib/feedback/engine";
-import type { BodyRegion } from "@/lib/demo-data";
-import { sampleDrafts, sampleReports } from "@/lib/seed";
-import { createId, readValue, useStoredValue, writeValue } from "./local";
+import { useHasSession } from "@/lib/auth/store";
+import { getQueryData, invalidate, setQueryData, useQuery } from "@/lib/api/query";
+import { practiceApi } from "@/lib/api/services";
+import type { DraftView, ReportView } from "@/lib/api/types";
+import type { ReportSections } from "@/lib/feedback/engine";
+
+// Submitted reports (marked on the server) and Coach Mode drafts, from the backend.
+// Hooks keep a `userId` parameter for call-site compatibility; data always belongs to the session.
 
 /** A submitted, marked report. Immutable once saved — a new attempt is always a new record. */
-export interface ReportRecord {
-  id: string;
-  caseId: string;
-  caseCode: string;
-  caseTitle: string;
-  region: BodyRegion;
-  mode: ReportMode;
-  /** Coach Mode sections. */
-  sections?: ReportSections;
-  /** Examiner Mode REPORT field. */
-  text?: string;
-  /** Examiner Mode CLINICAL IMPRESSION field. */
-  impression?: string;
-  attemptId?: string;
-  startedAt?: string;
-  submittedAt: string;
-  timedOut?: boolean;
-  feedback: FeedbackResult;
-  sample?: boolean;
-}
-
+export type ReportRecord = ReportView;
 /** An unsubmitted Coach Mode report. Editable, resumable and deletable. */
-export interface DraftRecord {
-  id: string;
-  caseId: string;
-  mode: "coach";
-  sections: ReportSections;
-  createdAt: string;
-  updatedAt: string;
-  sample?: boolean;
+export type DraftRecord = DraftView;
+
+export const REPORTS_KEY = "me/reports";
+export const DRAFTS_KEY = "me/drafts";
+const EMPTY_REPORTS: ReportRecord[] = [];
+const EMPTY_DRAFTS: DraftRecord[] = [];
+
+export function useReportsQuery() {
+  const hasSession = useHasSession();
+  return useQuery<ReportRecord[]>(hasSession ? REPORTS_KEY : null, practiceApi.reports);
 }
 
-export const userPrefix = (userId: string) => `wxr:v2:${userId}:`;
-const reportsKey = (userId: string) => `${userPrefix(userId)}reports`;
-const draftsKey = (userId: string) => `${userPrefix(userId)}drafts`;
+/** Submitted reports, newest first. */
+export function useReports(userId?: string) {
+  void userId;
+  return useReportsQuery().data ?? EMPTY_REPORTS;
+}
 
-/** Submitted reports, newest first. Demo accounts start with clearly-labelled sample history. */
-export function useReports(userId: string) {
-  return useStoredValue(reportsKey(userId), sampleReports(userId));
+/** One report with its Gold Standard (owner only). */
+export function useReportQuery(reportId: string | null) {
+  const hasSession = useHasSession();
+  return useQuery<ReportRecord>(hasSession && reportId ? `me/report/${reportId}` : null, () => practiceApi.report(reportId!));
 }
 
 export function useReport(userId: string, reportId: string | null) {
-  const reports = useReports(userId);
-  return useMemo(() => (reportId ? reports.find((report) => report.id === reportId) : undefined), [reports, reportId]);
+  void userId;
+  return useReportQuery(reportId).data;
 }
 
-export function readReports(userId: string) {
-  return readValue(reportsKey(userId), sampleReports(userId));
+/** Called after any submission so lists, progress and entitlements refresh. */
+export function reportSubmitted(report: ReportRecord) {
+  setQueryData<ReportRecord>(`me/report/${report.id}`, report);
+  setQueryData<ReportRecord[]>(REPORTS_KEY, (current) => (current ? [report, ...current.filter((item) => item.id !== report.id)] : [report]));
+  invalidate(REPORTS_KEY);
+  invalidate(DRAFTS_KEY);
+  invalidate("me/entitlements");
+  invalidate("me/progress");
 }
 
-export function saveReport(userId: string, report: Omit<ReportRecord, "id" | "submittedAt">) {
-  const record: ReportRecord = { ...report, id: createId("rpt"), submittedAt: new Date().toISOString() };
-  writeValue(reportsKey(userId), [record, ...readReports(userId)]);
-  return record;
+export function useDraftsQuery() {
+  const hasSession = useHasSession();
+  return useQuery<DraftRecord[]>(hasSession ? DRAFTS_KEY : null, practiceApi.drafts);
 }
 
-export function deleteReport(userId: string, reportId: string) {
-  writeValue(reportsKey(userId), readReports(userId).filter((report) => report.id !== reportId));
-}
-
-export function useDrafts(userId: string) {
-  return useStoredValue(draftsKey(userId), sampleDrafts(userId));
-}
-
-export function readDrafts(userId: string) {
-  return readValue(draftsKey(userId), sampleDrafts(userId));
-}
-
-export function readDraft(userId: string, draftId: string) {
-  return readDrafts(userId).find((draft) => draft.id === draftId) ?? null;
+export function useDrafts(userId?: string) {
+  void userId;
+  return useDraftsQuery().data ?? EMPTY_DRAFTS;
 }
 
 /** Most recently edited draft for a case, if any. */
@@ -84,20 +67,29 @@ export function latestDraftFor(drafts: DraftRecord[], caseId: string) {
   return [...drafts].filter((draft) => draft.caseId === caseId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
 }
 
-/** Creates or updates a draft and returns its id. */
-export function saveDraft(userId: string, draft: { id?: string | null; caseId: string; sections: ReportSections }) {
-  const drafts = readDrafts(userId);
-  const now = new Date().toISOString();
-  const existing = draft.id ? drafts.find((item) => item.id === draft.id) : undefined;
-  if (existing) {
-    writeValue(draftsKey(userId), drafts.map((item) => (item.id === existing.id ? { ...item, sections: draft.sections, updatedAt: now, sample: false } : item)));
-    return existing.id;
-  }
-  const record: DraftRecord = { id: draft.id ?? createId("drf"), caseId: draft.caseId, mode: "coach", sections: draft.sections, createdAt: now, updatedAt: now };
-  writeValue(draftsKey(userId), [record, ...drafts]);
-  return record.id;
+export function useCaseDrafts(caseId: string) {
+  const drafts = useDrafts();
+  return useMemo(() => drafts.filter((draft) => draft.caseId === caseId), [caseId, drafts]);
 }
 
-export function deleteDraft(userId: string, draftId: string) {
-  writeValue(draftsKey(userId), readDrafts(userId).filter((draft) => draft.id !== draftId));
+function storeDraft(draft: DraftRecord) {
+  setQueryData<DraftRecord[]>(DRAFTS_KEY, (current) => [draft, ...(current ?? []).filter((item) => item.id !== draft.id)]);
+}
+
+/** Creates (first autosave) or updates a draft and returns it. */
+export async function saveDraft(draft: { id?: string | null; caseId: string; sections: ReportSections }) {
+  const saved = draft.id ? await practiceApi.updateDraft(draft.id, draft.sections) : await practiceApi.createDraft(draft.caseId, draft.sections);
+  storeDraft(saved);
+  return saved;
+}
+
+export async function deleteDraft(draftId: string) {
+  const previous = getQueryData<DraftRecord[]>(DRAFTS_KEY);
+  setQueryData<DraftRecord[]>(DRAFTS_KEY, (current) => (current ?? []).filter((item) => item.id !== draftId));
+  try {
+    await practiceApi.deleteDraft(draftId);
+  } catch (error) {
+    if (previous) setQueryData(DRAFTS_KEY, previous);
+    throw error;
+  }
 }

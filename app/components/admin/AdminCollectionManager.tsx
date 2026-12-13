@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Eye, ImagePlus, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
-import { itemId, resetCollection, saveCollection, useCollection, type CollectionName, type ContentCollections } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
-import { fileToDataUrl } from "@/lib/image";
+import { ArrowLeft, ChevronLeft, ChevronRight, Eye, ImagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { errorMessage } from "@/lib/api/errors";
+import { invalidate, setQueryData } from "@/lib/api/query";
+import { adminApi, type AdminCollection } from "@/lib/api/services";
+import type { UploadPurpose } from "@/lib/api/types";
+import { useAdminCollection } from "@/lib/store/content";
 import { XrayImage } from "@/app/components/ui/XrayImage";
 import type { Designation } from "@/lib/faculty";
 import { MemberSelect } from "./MemberSelect";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 type Item = Record<string, unknown> & { status?: "published" | "draft" };
 
-export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows" | "views" | "image" | "member";
+export type FieldType = "text" | "textarea" | "select" | "list" | "number" | "rows" | "views" | "image" | "member" | "pdf";
 
 export interface FieldConfig {
   /** Dotted paths reach nested values, e.g. "patient.clinicalHistory". */
@@ -29,6 +32,8 @@ export interface FieldConfig {
   lockAfterCreate?: boolean;
   /** Must be different from every other item's value. */
   unique?: boolean;
+  /** For "image" / "views": what the upload is for (decides validation and storage on the backend). */
+  upload?: UploadPurpose;
   /** For "member": members with this designation are suggested first. */
   designation?: Designation;
 }
@@ -49,7 +54,7 @@ export interface ListFilter {
 const PAGE_SIZE = 12;
 
 interface AdminCollectionManagerProps {
-  collection: CollectionName;
+  collection: AdminCollection;
   title: string;
   description: string;
   itemLabel: string;
@@ -58,7 +63,8 @@ interface AdminCollectionManagerProps {
   createItem: () => Item;
   /** Derives the id/slug for a new item from its title field. */
   idField: "id" | "slug";
-  titleField: string;
+  /** Kept for call-site readability; the backend now generates ids/slugs from the title. */
+  titleField?: string;
   previewHref?: (item: Item) => string;
   /** Extra dropdown filters shown beside the search box. */
   filters?: ListFilter[];
@@ -129,15 +135,28 @@ export function slugify(value: string) {
   return value.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || `item-${Date.now().toString(36)}`;
 }
 
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+/** Uploads an image to the backend's file storage and returns its public URL. */
+async function uploadImage(file: File, purpose: UploadPurpose) {
+  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file (JPG, PNG or WebP).");
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("That image is larger than 20 MB. Please choose a smaller file.");
+  try {
+    return (await adminApi.upload(file, purpose)).url;
+  } catch (error) {
+    throw new Error(errorMessage(error, "That image couldn't be uploaded. Please try again."));
+  }
+}
+
 /** Edits a single image: shows the current picture and lets the admin upload a replacement. */
-function ImageField({ value, label, onChange, onError }: { value: string; label: string; onChange: (next: string) => void; onError: (message: string) => void }) {
+function ImageField({ value, label, purpose, onChange, onError }: { value: string; label: string; purpose: UploadPurpose; onChange: (next: string) => void; onError: (message: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const upload = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
     try {
-      onChange(await fileToDataUrl(file, 1200));
+      onChange(await uploadImage(file, purpose));
       onError("");
     } catch (reason) {
       onError(reason instanceof Error ? reason.message : "That image couldn't be added.");
@@ -150,10 +169,38 @@ function ImageField({ value, label, onChange, onError }: { value: string; label:
     <div className="flex gap-3 rounded-lg border border-border-subtle bg-background p-3" role="group" aria-label={label}>
       <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-md bg-black"><XrayImage src={value || undefined} alt={label} label="No image" sizes="144px" fit="cover" compact /></div>
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-[11px] text-white/55">{value ? (value.startsWith("data:") ? "Custom image uploaded by an administrator." : "Current image (bundled with the site).") : "No image yet."}</p>
+        <p className="text-[11px] text-white/55">{value ? (/^https?:/.test(value) ? "Image uploaded by an administrator." : "Current image (bundled with the site).") : "No image yet."}</p>
         <input ref={input} type="file" accept="image/*" className="sr-only" aria-label={`Upload ${label.toLowerCase()}`} onChange={(event) => upload(event.target.files?.[0])} />
-        <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60"><ImagePlus className="h-3.5 w-3.5" />{busy ? "Processing…" : value ? "Replace image" : "Upload image"}</button>
+        <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60"><ImagePlus className="h-3.5 w-3.5" />{busy ? "Uploading…" : value ? "Replace image" : "Upload image"}</button>
       </div>
+    </div>
+  );
+}
+
+/** A PDF path or URL, with an upload button that stores the file on the backend (e.g. toolkit checklists). */
+function PdfField({ value, label, onChange, onError }: { value: string; label: string; onChange: (next: string) => void; onError: (message: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return onError("Please choose a PDF file.");
+    if (file.size > MAX_UPLOAD_BYTES) return onError("That PDF is larger than 20 MB.");
+    setBusy(true);
+    try {
+      onChange((await adminApi.upload(file, "toolkit-pdf")).url);
+      onError("");
+    } catch (reason) {
+      onError(errorMessage(reason, "The PDF couldn't be uploaded. Please try again."));
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+  return (
+    <div className="flex gap-2">
+      <input value={value} onChange={(event) => onChange(event.target.value)} aria-label={label} className="w-full rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400" />
+      <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" aria-label={`Upload ${label.toLowerCase()}`} onChange={(event) => upload(event.target.files?.[0])} />
+      <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle px-3 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60">{busy ? "Uploading…" : "Upload PDF"}</button>
     </div>
   );
 }
@@ -172,7 +219,7 @@ function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (n
     if (!file) return;
     setBusy(index);
     try {
-      change(index, { image: await fileToDataUrl(file) });
+      change(index, { image: await uploadImage(file, "case-view") });
       onError("");
     } catch (reason) {
       onError(reason instanceof Error ? reason.message : "That image couldn't be added.");
@@ -192,7 +239,7 @@ function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (n
             <input value={view.label} onChange={(event) => change(index, { label: event.target.value })} placeholder="View name, e.g. AP" aria-label={`View ${index + 1} name`} className="w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-400" />
             <div className="flex flex-wrap gap-2">
               <input ref={(node) => { inputs.current[index] = node; }} type="file" accept="image/*" className="sr-only" aria-label={`Upload photo for view ${index + 1}`} onChange={(event) => upload(index, event.target.files?.[0])} />
-              <button type="button" onClick={() => inputs.current[index]?.click()} disabled={busy === index} className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60"><ImagePlus className="h-3.5 w-3.5" />{busy === index ? "Processing…" : view.image ? "Replace photo" : "Upload photo"}</button>
+              <button type="button" onClick={() => inputs.current[index]?.click()} disabled={busy === index} className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-white/85 hover:border-brand-400 disabled:opacity-60"><ImagePlus className="h-3.5 w-3.5" />{busy === index ? "Uploading…" : view.image ? "Replace photo" : "Upload photo"}</button>
               {view.image && <button type="button" onClick={() => change(index, { image: undefined })} className="rounded-md px-3 py-1.5 text-[11px] font-semibold text-white/60 hover:text-white">Remove photo</button>}
               <button type="button" onClick={() => update(views.filter((_, i) => i !== index))} disabled={views.length < 2} className="ml-auto inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-[11px] font-semibold text-red-300/90 hover:bg-red-500/10 disabled:opacity-40" title={views.length < 2 ? "A case needs at least one view" : "Remove this view"}><Trash2 className="h-3.5 w-3.5" /> Remove view</button>
             </div>
@@ -200,15 +247,17 @@ function ViewsEditor({ value, onChange, onError }: { value: string; onChange: (n
         </div>
       ))}
       <button type="button" onClick={() => update([...views, { label: `View ${views.length + 1}` }])} className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-border-subtle px-3 py-2 text-xs font-semibold text-brand-300 hover:border-brand-400"><Plus className="h-3.5 w-3.5" /> Add view</button>
-      <p className="text-[11px] text-white/45">Photos are compressed and stored in this browser. A case with more than one view is shown as an image series.</p>
+      <p className="text-[11px] text-white/45">Photos are uploaded to the media store when you choose a file. A case with more than one view is shown as an image series.</p>
     </div>
   );
 }
 
 export function AdminCollectionManager(props: AdminCollectionManagerProps) {
-  const { collection, title, description, itemLabel, fields, columns, createItem, idField, titleField, previewHref, filters = [], rowActions, searchText, transform, validate, headerActions, headerNote } = props;
-  const hydrated = useHydrated();
-  const items = useCollection(collection) as unknown as Item[];
+  const { collection, title, description, itemLabel, fields, columns, createItem, idField, previewHref, filters = [], rowActions, searchText, transform, validate, headerActions, headerNote } = props;
+  const collectionQuery = useAdminCollection(collection);
+  const items = useMemo(() => (collectionQuery.data ?? []) as unknown as Item[], [collectionQuery.data]);
+  const hydrated = !collectionQuery.loading;
+  const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [filterValues, setFilterValues] = useState<string[]>([]);
@@ -229,15 +278,27 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
   const pageItems = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const publishedCount = items.filter((item) => item.status !== "draft").length;
 
-  const persist = (next: Item[], message: string) => {
-    const saved = saveCollection(collection, next as unknown as ContentCollections[typeof collection]);
-    if (!saved) {
-      setError("Your browser couldn't store these changes — the uploaded images are probably too large in total. Remove or replace some images and try again.");
-      return false;
-    }
+  const listKey = `admin/${collection}`;
+  // Keep the admin list current and let student/public pages pick up the change.
+  const changed = (next: Item[], message: string) => {
+    setQueryData<Item[]>(listKey, next);
+    invalidate(`content/${collection}`);
+    if (collection === "cases") invalidate((key) => key.startsWith("content/case"));
+    invalidate("admin/dashboard");
     setNotice(message);
-    return true;
   };
+  /** Fields the backend manages itself are not sent back. */
+  const payload = (item: Item) => {
+    const copy: Item = { ...item };
+    delete copy.createdAt;
+    delete copy.updatedAt;
+    delete copy.locked;
+    delete copy.contributor;
+    delete copy.reviewer;
+    return copy;
+  };
+
+  const itemKey = (item: Item) => String(item[idField] ?? "");
 
   const openEditor = (item: Item, isNew: boolean) => {
     setEditing({ item, isNew });
@@ -245,15 +306,15 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
     setError("");
   };
 
-  const saveItem = (status: "published" | "draft") => {
-    if (!editing) return;
+  const saveItem = async (status: "published" | "draft") => {
+    if (!editing || busy) return;
     const missing = fields.find((field) => field.required && !form[field.key]?.trim());
     if (missing) {
       setError(`${missing.label} is required.`);
       return;
     }
-    const currentId = itemId(collection, editing.item as never);
-    const duplicate = fields.find((field) => field.unique && items.some((other) => itemId(collection, other as never) !== currentId && String(getPath(other, field.key) ?? "").trim().toLowerCase() === (form[field.key] ?? "").trim().toLowerCase()));
+    const currentId = itemKey(editing.item);
+    const duplicate = fields.find((field) => field.unique && items.some((other) => (editing.isNew || itemKey(other) !== currentId) && String(getPath(other, field.key) ?? "").trim().toLowerCase() === (form[field.key] ?? "").trim().toLowerCase()));
     if (duplicate) {
       setError(`${duplicate.label} must be unique — another item already uses it.`);
       return;
@@ -266,33 +327,49 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
       return;
     }
     if (transform) next = transform(next);
-    if (editing.isNew) {
-      let id = slugify(String(getPath(next, titleField) ?? itemLabel));
-      while (items.some((item) => itemId(collection, item as never) === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
-      next = { ...next, [idField]: id };
-      if (!persist([next, ...items], `${itemLabel} created${status === "draft" ? " as a draft" : " and published"}.`)) return;
-    } else {
-      if (!persist(items.map((item) => (itemId(collection, item as never) === currentId ? next : item)), `${itemLabel} saved.`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (editing.isNew) {
+        // The backend generates the id / slug from the title.
+        const body = payload(next);
+        delete body[idField];
+        const created = await adminApi.create<Item>(collection, body);
+        changed([created, ...items], `${itemLabel} created${status === "draft" ? " as a draft" : " and published"}.`);
+      } else {
+        const saved = await adminApi.replace<Item>(collection, currentId, payload(next));
+        changed(items.map((item) => (itemKey(item) === currentId ? saved : item)), `${itemLabel} saved.`);
+      }
+      setEditing(null);
+    } catch (reason) {
+      setError(errorMessage(reason, `The ${itemLabel.toLowerCase()} couldn't be saved. Please try again.`));
+    } finally {
+      setBusy(false);
     }
-    setEditing(null);
   };
 
-  const toggleStatus = (item: Item) => {
-    const id = itemId(collection, item as never);
+  const toggleStatus = async (item: Item) => {
+    const id = itemKey(item);
     const status = item.status === "draft" ? "published" : "draft";
-    persist(items.map((entry) => (itemId(collection, entry as never) === id ? { ...entry, status } : entry)), status === "published" ? `${itemLabel} published.` : `${itemLabel} moved to drafts and hidden from students.`);
+    try {
+      const saved = await adminApi.setStatus<Item>(collection, id, status);
+      changed(items.map((entry) => (itemKey(entry) === id ? saved : entry)), status === "published" ? `${itemLabel} published.` : `${itemLabel} moved to drafts and hidden from students.`);
+    } catch (reason) {
+      setNotice("");
+      setError(errorMessage(reason, "The status couldn't be changed. Please try again."));
+    }
   };
 
-  const removeItem = (item: Item) => {
+  const removeItem = async (item: Item) => {
     if (!window.confirm(`Delete this ${itemLabel.toLowerCase()}? Students will no longer see it.`)) return;
-    const id = itemId(collection, item as never);
-    persist(items.filter((entry) => itemId(collection, entry as never) !== id), `${itemLabel} deleted.`);
-  };
-
-  const reset = () => {
-    if (!window.confirm(`Restore the original ${title.toLowerCase()}? Your edits in this browser will be discarded.`)) return;
-    resetCollection(collection);
-    setNotice("Original content restored.");
+    const id = itemKey(item);
+    try {
+      await adminApi.remove(collection, id);
+      changed(items.filter((entry) => itemKey(entry) !== id), `${itemLabel} deleted.`);
+    } catch (reason) {
+      setNotice("");
+      setError(errorMessage(reason, `The ${itemLabel.toLowerCase()} couldn't be deleted.`));
+    }
   };
 
   const fieldClass = "w-full rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400";
@@ -309,11 +386,12 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
         </div>
         <div className="flex flex-wrap gap-2">
           {headerActions}
-          <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold text-white/70 hover:text-white"><RotateCcw className="h-4 w-4" /> Restore defaults</button>
           <button type="button" onClick={() => openEditor(createItem(), true)} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background hover:brightness-110"><Plus className="h-4 w-4" /> Add {itemLabel}</button>
         </div>
       </div>
 
+      {error && !editing && <p role="alert" className="mt-5 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-200">{error}</p>}
+      {!!collectionQuery.error && !collectionQuery.data && <p role="alert" className="mt-5 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-200">{errorMessage(collectionQuery.error, `We couldn't load ${title.toLowerCase()}.`)} <button type="button" onClick={() => collectionQuery.refetch()} className="font-semibold underline">Try again</button></p>}
       {notice && <p role="status" className="mt-5 rounded-lg border border-brand-400/30 bg-brand-400/10 px-4 py-2.5 text-xs text-brand-300">{notice}</p>}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -331,10 +409,10 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-border-subtle text-[10px] uppercase tracking-wider text-white/50"><tr>{columns.map((column) => <th key={column.header} className="px-4 py-3 font-semibold">{column.header}</th>)}<th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 text-right font-semibold">Actions</th></tr></thead>
           <tbody className="divide-y divide-border-subtle">
-            {!hydrated ? <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-xs text-white/50">Loading…</td></tr> : visible.length === 0 ? (
+            {!hydrated ? <tr><td colSpan={columns.length + 2} className="px-4 py-6 text-center"><BrandLoader variant="inline" label="Loading" /></td></tr> : visible.length === 0 ? (
               <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-xs text-white/50">No {title.toLowerCase()} match.</td></tr>
             ) : pageItems.map((item) => (
-              <tr key={itemId(collection, item as never)} className="align-top">
+              <tr key={itemKey(item)} className="align-top">
                 {columns.map((column) => <td key={column.header} className="px-4 py-3">{column.cell(item)}</td>)}
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${item.status === "draft" ? "bg-white/10 text-white/60" : "bg-brand-400/15 text-brand-300"}`}>{item.status === "draft" ? "Draft" : "Published"}</span></td>
                 <td className="px-4 py-3"><div className="flex justify-end gap-1">
@@ -367,16 +445,18 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
             <form className="flex-1 space-y-4 overflow-y-auto px-6 py-5" onSubmit={(event) => { event.preventDefault(); saveItem("published"); }}>
               {error && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">{error}</p>}
               {fields.map((field) => (
-                <Field key={field.key} as={field.type === "views" || field.type === "image" || field.type === "member" ? "div" : "label"}>
+                <Field key={field.key} as={field.type === "views" || field.type === "image" || field.type === "member" || field.type === "pdf" ? "div" : "label"}>
                   <span className="mb-1.5 block text-xs font-semibold text-white/80">{field.label}{field.required && <span className="text-brand-400"> *</span>}</span>
                   {field.type === "image" ? (
-                    <ImageField value={form[field.key] ?? ""} label={field.label} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
+                    <ImageField value={form[field.key] ?? ""} label={field.label} purpose={field.upload ?? "article-image"} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
                   ) : field.type === "member" ? (
                     <MemberSelect value={form[field.key] ?? ""} label={field.label} preferred={field.designation} onChange={(next) => { setForm((current) => ({ ...current, [field.key]: next })); setError(""); }} />
                   ) : field.type === "views" ? (
                     <ViewsEditor value={form[field.key] ?? "[]"} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
                   ) : field.type === "select" ? (
                     <select value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass}>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+                  ) : field.type === "pdf" ? (
+                    <PdfField value={form[field.key] ?? ""} label={field.label} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
                   ) : field.type === "text" || field.type === "number" ? (
                     <input type={field.type === "number" ? "number" : "text"} disabled={!!field.lockAfterCreate && !editing.isNew} value={form[field.key] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className={fieldClass} />
                   ) : (
@@ -388,8 +468,8 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
             </form>
             <div className="flex justify-end gap-2 border-t border-border-subtle px-6 py-4">
               <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold">Cancel</button>
-              <button type="button" onClick={() => saveItem("draft")} className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold">Save as draft</button>
-              <button type="button" onClick={() => saveItem("published")} className="rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background">Save & publish</button>
+              <button type="button" onClick={() => saveItem("draft")} disabled={busy} className="rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold disabled:opacity-50">Save as draft</button>
+              <button type="button" onClick={() => saveItem("published")} disabled={busy} className="rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background disabled:opacity-50">{busy ? "Saving…" : "Save & publish"}</button>
             </div>
           </div>
         </div>

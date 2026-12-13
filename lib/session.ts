@@ -7,7 +7,7 @@ export function isAccountType(value: unknown): value is AccountType {
   return value === "student" || value === "educator" || value === "professional";
 }
 
-/** The signed-in (demo) user, as seen by every page. Contains no credentials. */
+/** The signed-in user (from GET /auth/me), as seen by every page. Contains no credentials. */
 export interface SessionUser {
   id: string;
   name: string;
@@ -22,7 +22,9 @@ export interface SessionUser {
   onboarded: boolean;
   plan: PlanId;
   planStartedAt: string | null;
+  /** Suspended members are blocked from the app (the backend still returns them from /auth/me). */
+  status: "active" | "suspended";
 }
 
 /** Profile fields a user can change (everything except identity and role). */
-export type ProfileFields = Partial<Omit<SessionUser, "id" | "role" | "email">>;
+export type ProfileFields = Partial<Pick<SessionUser, "name" | "profession" | "institution" | "studyYear" | "experience">>;

@@ -1,37 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Coins, FlaskConical, GraduationCap, ReceiptText, Sparkles, Timer } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Coins, GraduationCap, ReceiptText, Sparkles, Timer } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { Dialog } from "@/app/components/ui/Dialog";
 import { PurchaseDialog } from "@/app/components/ui/Purchase";
 import { topUpIds, type ProductId } from "@/lib/plans";
 import { formatAud, usePricing } from "@/lib/store/pricing";
 import { formatDate, formatDateTime } from "@/lib/progress";
-import { useEntitlements, type Payment } from "@/lib/store/account";
-import { usePublished } from "@/lib/store/content";
+import { refreshEntitlements, useBilling, useEntitlements, type Payment } from "@/lib/store/account";
+import { refreshUser } from "@/lib/auth/store";
+import { errorMessage } from "@/lib/api/errors";
 import { Card, CardHead } from "./ProfileCard";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
-export function BillingTab({ updated }: { updated: boolean }) {
+const statusLabel: Record<Payment["status"], string> = { pending: "Pending", paid: "Paid", failed: "Failed", canceled: "Canceled", refunded: "Refunded" };
+
+export function BillingTab({ updated, checkout }: { updated: boolean; checkout?: "canceled" | null }) {
   const user = useSessionUser();
   const entitlements = useEntitlements(user);
-  const cases = usePublished("cases");
+  const billing = useBilling();
+  // Returning from Stripe: the webhook may land a moment after the redirect, so check again shortly.
+  useEffect(() => {
+    if (!updated) return;
+    refreshEntitlements();
+    refreshUser();
+    const timer = window.setTimeout(() => { refreshEntitlements(); refreshUser(); }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [updated]);
   const products = usePricing().products;
-  const { account, examiner, plan } = entitlements;
+  const { examiner, plan } = entitlements;
+  const payments = billing.data?.payments ?? [];
+  const grants = billing.data?.grants ?? [];
+  const attempts = billing.data?.attempts ?? [];
+  // Passes bought through the backend appear as "plan" grants; older allowances only as the plan figure.
+  const planGrants = grants.some((grant) => grant.source === "plan");
   const [buying, setBuying] = useState<ProductId | null>(null);
   const [receipt, setReceipt] = useState<Payment | null>(null);
 
   const ledger = [
-    ...(examiner.planAllowance ? [{ key: "plan", at: entitlements.startedAt ?? "", label: `${plan.name} allowance`, change: examiner.planAllowance }] : []),
-    ...account.grants.map((grant) => ({ key: grant.id, at: grant.createdAt, label: grant.label, change: grant.amount })),
-    ...account.attempts.map((attempt) => ({ key: attempt.id, at: attempt.startedAt, label: `Examiner attempt — ${cases.find((item) => item.id === attempt.caseId)?.code ?? attempt.caseId}${attempt.status === "active" ? " (in progress)" : ""}`, change: -1 })),
+    ...(examiner.planAllowance && !planGrants ? [{ key: "plan", at: entitlements.startedAt ?? "", label: `${plan.name} allowance`, change: examiner.planAllowance }] : []),
+    ...grants.map((grant) => ({ key: grant.id, at: grant.createdAt, label: grant.label, change: grant.amount })),
+    ...attempts.map((attempt) => ({ key: attempt.id, at: attempt.startedAt, label: `Examiner attempt — ${attempt.caseCode || attempt.caseId}${attempt.status === "active" ? " (in progress)" : ""}`, change: -1 })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   return (
     <>
-      {updated && <p role="status" className="pf-alert">Your access has been updated to {plan.name} (demo — no payment was processed).</p>}
-      <p className="pf-alert" style={{ display: "flex", gap: 8, alignItems: "flex-start", borderColor: "rgba(56,189,248,.3)", color: "#bae6fd", background: "rgba(56,189,248,.06)" }}><FlaskConical size={16} style={{ flex: "none", marginTop: 2 }} /> All purchases, receipts and token grants here are simulated for the Phase 1 demo. No payment provider is connected and no card details are collected.</p>
+      {updated && <p role="status" className="pf-alert">Thank you — your payment is being confirmed. Your access and Examiner attempts update here as soon as Stripe confirms it.</p>}
+      {checkout === "canceled" && <p role="status" className="pf-alert">Checkout was canceled — you haven&apos;t been charged.</p>}
 
       <div className="pf-grid pf-billing">
         <Card>
@@ -72,37 +89,39 @@ export function BillingTab({ updated }: { updated: boolean }) {
               <div key={id} className="pf-offer">
                 <b>{products[id].tokens} attempt{products[id].tokens > 1 ? "s" : ""}</b>
                 <span>{formatAud(products[id].priceAud)}</span>
-                <button type="button" onClick={() => setBuying(id)} className="pf-btn secondary sm">Buy (demo)</button>
+                <button type="button" onClick={() => setBuying(id)} className="pf-btn secondary sm">Buy</button>
               </div>
             ))}
             <div className="pf-offer elite">
               <b><Sparkles size={15} /> Exam Elite™</b>
               <span>{products["exam-elite"].tokens} attempts · {formatAud(products["exam-elite"].priceAud)} one-time</span>
-              <button type="button" onClick={() => setBuying("exam-elite")} className="pf-btn violet sm">Buy (demo)</button>
+              <button type="button" onClick={() => setBuying("exam-elite")} className="pf-btn violet sm">Buy</button>
             </div>
           </div>
         </Card>
 
         <Card className="pf-wide">
-          <CardHead icon={ReceiptText} title="Payment history" hint="Demo receipts for simulated purchases." />
-          {account.payments.length ? (
-            <div style={{ marginTop: 12 }}>{account.payments.map((payment) => (
+          <CardHead icon={ReceiptText} title="Payment history" hint="Receipts for your purchases, processed by Stripe." />
+          {billing.loading ? <BrandLoader variant="inline" label="Loading your payments" />
+            : billing.error && !billing.data ? <p role="alert" className="pf-alert error" style={{ marginTop: 16 }}>{errorMessage(billing.error, "We couldn't load your payments.")}</p>
+            : payments.length ? (
+            <div style={{ marginTop: 12 }}>{payments.map((payment) => (
               <div key={payment.id} className="pf-history-row">
                 <span>{formatDate(payment.createdAt)}</span>
-                <span>{payment.item}{payment.sample && <span className="pf-badge plain" style={{ marginLeft: 8 }}>Sample</span>}</span>
+                <span>{payment.item}{payment.status !== "paid" && <span className="pf-badge plain" style={{ marginLeft: 8 }}>{statusLabel[payment.status]}</span>}</span>
                 <b>{formatAud(payment.amountAud)}</b>
                 <button type="button" onClick={() => setReceipt(payment)} className="pf-link" aria-label={`View receipt ${payment.receipt}`}><ReceiptText size={16} /></button>
               </div>
             ))}</div>
-          ) : <p className="pf-note" style={{ marginTop: 16 }}>No payments yet. Demo receipts appear here after simulated purchases.</p>}
+          ) : <p className="pf-note" style={{ marginTop: 16 }}>No payments yet. Receipts appear here after you buy a pass or top-up.</p>}
         </Card>
       </div>
 
-      {buying && <PurchaseDialog productId={buying} userId={user.id} open onClose={() => setBuying(null)} />}
-      <Dialog open={!!receipt} onClose={() => setReceipt(null)} title="Demo receipt" description="Simulated purchase — no payment was taken.">
+      {buying && <PurchaseDialog productId={buying} open onClose={() => setBuying(null)} />}
+      <Dialog open={!!receipt} onClose={() => setReceipt(null)} title="Receipt" description={receipt ? `${receipt.item} · ${statusLabel[receipt.status]}` : undefined}>
         {receipt && (
           <dl className="space-y-2 text-xs">
-            {[["Receipt no.", receipt.receipt], ["Date", formatDateTime(receipt.createdAt)], ["Item", receipt.item], ["Amount", `${formatAud(receipt.amountAud)} (incl. GST)`], ["Account", user.email], ["Status", "Paid (demo)"]].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-border-subtle pb-2"><dt className="text-white/55">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>)}
+            {[["Receipt no.", receipt.receipt], ["Date", formatDateTime(receipt.paidAt ?? receipt.createdAt)], ["Item", receipt.item], ["Amount", `${formatAud(receipt.amountAud)} (incl. GST)`], ["Account", user.email], ["Status", statusLabel[receipt.status]], ...(receipt.refundedAt ? [["Refunded", formatDateTime(receipt.refundedAt)]] : [])].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-border-subtle pb-2"><dt className="text-white/55">{label}</dt><dd className="text-right font-semibold">{value}</dd></div>)}
           </dl>
         )}
       </Dialog>

@@ -4,21 +4,23 @@ import Link from "next/link";
 import { use } from "react";
 import { ArrowLeft, Award, Lock } from "lucide-react";
 import { reportDomains } from "@/lib/feedback/engine";
-import { usePublishedCase } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
-import { useReport } from "@/lib/store/reports";
+import { usePublishedCaseQuery } from "@/lib/store/content";
+import { useReportQuery } from "@/lib/store/reports";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { Chip, EmptyState, buttonStyles } from "@/app/components/ui/Primitives";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 export default function GoldStandardPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ report?: string }> }) {
   const { id } = use(params);
   const { report: reportId } = use(searchParams);
-  const user = useSessionUser();
-  const hydrated = useHydrated();
-  const caseData = usePublishedCase(id);
-  const report = useReport(user.id, reportId ?? null);
+  useSessionUser();
+  const caseQuery = usePublishedCaseQuery(id);
+  const reportQuery = useReportQuery(reportId ?? null);
+  const caseData = caseQuery.data;
+  const report = reportQuery.data;
+  const gold = report?.goldStandard;
 
-  if (!hydrated) return <div className="min-h-screen bg-background" aria-busy="true" />;
+  if (caseQuery.loading || reportQuery.loading) return <BrandLoader label="Loading the Gold Standard" />;
   // The reference report is a learning reward: it unlocks only after the student has submitted their own.
   if (!caseData || !report || report.caseId !== caseData.id) {
     return (
@@ -56,12 +58,12 @@ export default function GoldStandardPage({ params, searchParams }: { params: Pro
           return (
             <section key={domain.key} className={`grid gap-3 rounded-xl border border-border-subtle bg-surface p-4 ${showMine ? "lg:grid-cols-2" : ""}`}>
               {showMine && <div><p className="text-[11px] font-bold uppercase tracking-wider text-white/50">Your {domain.title.toLowerCase()}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-white/80">{mine || <span className="italic text-white/40">Not completed</span>}</p></div>}
-              <div className="rounded-lg border border-brand-400/40 bg-brand-400/[0.05] p-3"><p className="text-[11px] font-bold uppercase tracking-wider text-brand-300">Reference · {domain.title}</p><p className="mt-1 text-sm leading-6 text-white/85">{caseData.goldStandard.sections[domain.key]}</p></div>
+              <div className="rounded-lg border border-brand-400/40 bg-brand-400/[0.05] p-3"><p className="text-[11px] font-bold uppercase tracking-wider text-brand-300">Reference · {domain.title}</p><p className="mt-1 text-sm leading-6 text-white/85">{gold?.sections[domain.key] || <span className="italic text-white/40">Not available</span>}</p></div>
             </section>
           );
         })}
       </div>
-      <p className="mt-4 text-[11px] text-white/45">{caseData.goldStandard.author}</p>
+      {gold?.author && <p className="mt-4 text-[11px] text-white/45">{gold.author}</p>}
       <div className="mt-5 flex flex-wrap gap-2"><Link href={`/cases/${caseData.id}`} className={buttonStyles.primary}>Try this case again</Link><Link href="/my-reports" className={buttonStyles.secondary}>My Reports</Link></div>
     </main>
   );

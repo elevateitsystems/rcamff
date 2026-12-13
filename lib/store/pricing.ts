@@ -1,38 +1,15 @@
 "use client";
 
 import { useMemo } from "react";
+import { setQueryData, invalidate, useQuery } from "@/lib/api/query";
+import { adminApi, billingApi } from "@/lib/api/services";
+import type { PricingConfig, PricingResponse } from "@/lib/api/types";
 import { defaultPlanFeatures, plans as defaultPlans, products as defaultProducts, planIds, type PlanDefinition, type PlanId, type ProductDefinition, type ProductId } from "@/lib/plans";
-import { readValue, removeValue, useStoredValue, writeValue } from "./local";
 
-// Administrator-managed pricing. Defaults ship with the app (lib/plans.ts); the first edit stores
-// only the changed numbers and text, so students always see the latest published prices.
+// Plans and products from GET /pricing (current admin-edited prices, AUD). Until the first response
+// arrives the shipped defaults are shown, so pricing cards never render empty.
 
-export interface PlanOverride {
-  name: string;
-  priceAud: number;
-  durationDays: number | null;
-  examinerAttempts: number;
-  summary: string;
-  features: string[];
-}
-
-export interface ProductOverride {
-  name: string;
-  priceAud: number;
-  tokens: number;
-}
-
-export interface PricingConfig {
-  plans: Record<PlanId, PlanOverride>;
-  products: Record<ProductId, ProductOverride>;
-}
-
-const KEY = "wxr:pricing:v1";
-
-export const defaultPricing: PricingConfig = {
-  plans: Object.fromEntries(planIds.map((id) => [id, { name: defaultPlans[id].name, priceAud: defaultPlans[id].priceAud, durationDays: defaultPlans[id].durationDays, examinerAttempts: defaultPlans[id].examinerAttempts, summary: defaultPlans[id].summary, features: defaultPlanFeatures[id] }])) as PricingConfig["plans"],
-  products: Object.fromEntries(Object.values(defaultProducts).map((product) => [product.id, { name: product.name, priceAud: product.priceAud, tokens: product.tokens }])) as PricingConfig["products"],
-};
+export type { PricingConfig };
 
 export function periodLabel(days: number | null) {
   if (days === null) return "Elbow + Knee cases";
@@ -49,37 +26,36 @@ export interface ResolvedPricing {
   products: Record<ProductId, ProductDefinition>;
 }
 
-function resolve(config: PricingConfig): ResolvedPricing {
-  const plans = Object.fromEntries(planIds.map((id) => {
-    const base = defaultPlans[id];
-    const edit = config.plans[id] ?? defaultPricing.plans[id];
-    return [id, { ...base, name: edit.name, priceAud: edit.priceAud, price: formatAud(edit.priceAud), durationDays: edit.durationDays, period: periodLabel(edit.durationDays), examinerAttempts: edit.examinerAttempts, summary: edit.summary, features: edit.features }];
-  })) as ResolvedPricing["plans"];
-  const products = Object.fromEntries(Object.values(defaultProducts).map((base) => {
-    const edit = config.products[base.id] ?? defaultPricing.products[base.id];
-    return [base.id, { ...base, name: edit.name, priceAud: edit.priceAud, tokens: edit.tokens }];
-  })) as ResolvedPricing["products"];
-  return { plans, products };
+const fallbackPricing: ResolvedPricing = {
+  plans: Object.fromEntries(planIds.map((id) => [id, { ...defaultPlans[id], features: defaultPlanFeatures[id] }])) as ResolvedPricing["plans"],
+  products: defaultProducts,
+};
+
+export function usePricingQuery() {
+  return useQuery<PricingResponse>("pricing", billingApi.pricing);
 }
 
-/** Current prices, plans and products (defaults merged with the administrator's edits). */
+/** Current prices, plans and products. */
 export function usePricing(): ResolvedPricing {
-  const config = useStoredValue(KEY, defaultPricing);
-  return useMemo(() => resolve(config), [config]);
+  const data = usePricingQuery().data;
+  return useMemo(() => (data ? { plans: data.plans, products: data.products } : fallbackPricing), [data]);
 }
 
-export function useStoredPricing(): PricingConfig {
-  return useStoredValue(KEY, defaultPricing);
+// ---- Admin pricing management (PR1–PR3) ----
+export function useAdminPricing() {
+  return useQuery<PricingConfig>("admin/pricing", adminApi.pricing);
 }
 
-export function readPricing(): ResolvedPricing {
-  return resolve(readValue(KEY, defaultPricing));
+function stored(config: PricingConfig) {
+  setQueryData<PricingConfig>("admin/pricing", config);
+  invalidate("pricing");
+  return config;
 }
 
-export function savePricing(config: PricingConfig) {
-  return writeValue(KEY, config);
+export async function savePricing(config: PricingConfig) {
+  return stored(await adminApi.savePricing(config));
 }
 
-export function resetPricing() {
-  removeValue(KEY);
+export async function resetPricing() {
+  return stored(await adminApi.restorePricing());
 }
