@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { SessionUser } from "@/lib/session";
 import { useAuth } from "./SessionProvider";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 export function homeFor(user: SessionUser) {
   return user.role === "admin" ? "/admin/dashboard" : "/student/dashboard";
@@ -12,7 +13,7 @@ export function homeFor(user: SessionUser) {
 /** Set while signing out so the guard does not bounce the visitor to the login page. */
 export const signOutState = { active: false };
 
-const Pending = () => <div className="min-h-screen bg-background" aria-busy="true" />;
+const Pending = () => <BrandLoader variant="screen" label="Loading" />;
 
 /** Protects a route: signed-out visitors go to login and return afterwards. */
 export function RequireAuth({ children, role }: { children: (user: SessionUser) => ReactNode; role?: "admin" }) {

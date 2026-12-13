@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Contrast, Info, Maximize2, Minus, Plus, RotateCcw, X } from "lucide-react";
-import type { CaseItem } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { XrayImage } from "./XrayImage";
 
 interface XrayViewerProps {

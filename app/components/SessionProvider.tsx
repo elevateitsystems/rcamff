@@ -1,16 +1,15 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Ban } from "lucide-react";
 import type { SessionUser } from "@/lib/session";
 import { signOutState } from "./RouteGuards";
 import { logout, useAuthState, type AuthState } from "@/lib/auth/store";
-import { findUser, registerActivity, useUsers } from "@/lib/store/users";
 
 const AuthContext = createContext<AuthState>({ user: null, ready: false });
 
-/** Provides the localStorage demo session to the whole app. */
+/** Provides the backend session (GET /auth/me) to the whole app. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const state = useAuthState();
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
@@ -26,22 +25,16 @@ export function useLogout() {
   return () => {
     signOutState.active = true;
     router.replace("/");
-    logout();
+    void logout();
     window.setTimeout(() => { signOutState.active = false; }, 3000);
   };
 }
 
-/** Records activity for the member registry and blocks suspended accounts. */
+/** Blocks suspended accounts (the backend reports them with status "suspended"). */
 export function SessionGate({ user, children }: { user: SessionUser; children: ReactNode }) {
-  const users = useUsers();
   const signOut = useLogout();
-  const suspended = findUser(users, user.id, user.email)?.status === "suspended";
 
-  useEffect(() => {
-    registerActivity({ id: user.id, name: user.name, email: user.email, role: user.role, plan: user.plan });
-  }, [user]);
-
-  if (suspended) {
+  if (user.status === "suspended") {
     return (
       <div className="grid min-h-screen place-items-center bg-background px-4 text-center text-white">
         <div className="max-w-md rounded-2xl border border-border-subtle bg-surface p-8">

@@ -104,8 +104,8 @@ const trustItems = [
     icon: <RefreshIcon className="h-5 w-5" />,
   },
   {
-    title: "Demo checkout",
-    description: "Purchases in this preview are simulated — no card details are collected and nothing is charged.",
+    title: "Secure checkout",
+    description: "Paid plans and attempt packs are processed by Stripe — card details are never handled by this site.",
     icon: <LockIcon className="h-5 w-5" />,
   },
   {
@@ -148,7 +148,7 @@ export default function PricingPage() {
             <h2 id="topups-title" className="mt-2 text-2xl font-bold text-white">Need more exam practice?</h2>
             <p className="mt-2 max-w-xl text-sm text-white/60">Add Examiner attempts to any account. Each attempt is used only when you confirm the start of a timed Examiner session.</p>
           </div>
-          <p className="text-xs text-white/45">Simulated purchase in this demo — no payment is processed.</p>
+          <p className="text-xs text-white/45">Paid securely through Stripe checkout.</p>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {topUpIds.map((id) => (
@@ -222,7 +222,7 @@ export default function PricingPage() {
               </div>
               <div className="text-right">
                 <PurchaseButton productId="exam-elite" className="inline-flex items-center justify-center rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold px-6 py-3 text-sm shadow-lg shadow-violet-500/30 transition-all">
-                  {user ? "Get Exam Elite™ (demo)" : "Log in to get Exam Elite™"}
+                  {user ? "Get Exam Elite™" : "Log in to get Exam Elite™"}
                 </PurchaseButton>
                 <p className="mt-2 text-[11px] text-white/40">
                   {products["exam-elite"].tokens} attempts. No expiry. Prepare at your pace.

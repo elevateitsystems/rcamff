@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Activity, ArrowRight, BarChart3, CalendarDays, Coins, FileText, FlaskConical, Mail, Save, Settings2, Target, UserRound, WalletCards } from "lucide-react";
+import { Activity, ArrowRight, BarChart3, CalendarDays, Coins, FileText, Mail, Save, Settings2, Target, UserRound, WalletCards } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { initials } from "@/app/components/SidebarContent";
-import { ResetDemoDataButton } from "@/app/components/ui/Demo";
 import { updateUser } from "@/lib/auth/store";
+import { errorMessage } from "@/lib/api/errors";
 import { formatDate, summariseProgress } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { useReports } from "@/lib/store/reports";
@@ -19,14 +19,20 @@ export function OverviewTab({ adminOnly = false }: { adminOnly?: boolean }) {
   const user = useSessionUser();
   const reports = useReports(user.id);
   const entitlements = useEntitlements(user);
-  const [state, setState] = useState<{ error?: string; message?: string }>({});
-  const save = (event: React.FormEvent<HTMLFormElement>) => {
+  const [state, setState] = useState<{ error?: string; message?: string; saving?: boolean }>({});
+  const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (state.saving) return;
     const data = new FormData(event.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "").trim();
     if (!text("name")) return setState({ error: "Please enter your name." });
-    updateUser(user.id, { name: text("name"), profession: text("profession"), institution: text("institution"), studyYear: text("studyYear") });
-    setState({ message: "Your details have been saved." });
+    setState({ saving: true });
+    try {
+      await updateUser({ name: text("name"), profession: text("profession"), institution: text("institution"), studyYear: text("studyYear") });
+      setState({ message: "Your details have been saved." });
+    } catch (error) {
+      setState({ error: errorMessage(error, "We couldn't save your details. Please try again.") });
+    }
   };
   const progress = useMemo(() => summariseProgress(reports), [reports]);
   const isStudent = user.accountType === "student";
@@ -40,14 +46,14 @@ export function OverviewTab({ adminOnly = false }: { adminOnly?: boolean }) {
           {state?.error && <p role="alert" className="pf-alert error">{state.error}</p>}
           {state?.message && <p role="status" className="pf-alert">{state.message}</p>}
           <label className="pf-field"><span>Full name</span><input name="name" defaultValue={user.name} required autoComplete="name" className="pf-control" /></label>
-          <label className="pf-field"><span>Email</span><span className="pf-control placeholder"><Mail size={16} /> {user.email}</span><small className="pf-note">Your sign-in email can&apos;t be changed in this demo.</small></label>
+          <label className="pf-field"><span>Email</span><span className="pf-control placeholder"><Mail size={16} /> {user.email}</span><small className="pf-note">Contact support to change your sign-in email.</small></label>
           <div className="pf-field"><span>Account type</span><span className="pf-control placeholder">{accountTypeLabel[user.accountType]}</span></div>
           <div className="pf-form-row">
             <label className="pf-field"><span>{isStudent ? "Field of study" : user.accountType === "educator" ? "Role" : "Profession"}</span><input name="profession" defaultValue={user.profession} className="pf-control" /></label>
             {isStudent ? <label className="pf-field"><span>Year of study</span><input name="studyYear" defaultValue={user.studyYear} placeholder="e.g. Year 3" className="pf-control" /></label> : <input type="hidden" name="studyYear" value={user.studyYear} />}
           </div>
           <label className="pf-field"><span>{user.accountType === "professional" ? "Workplace / organisation" : "Institution"}</span><input name="institution" defaultValue={user.institution} list={user.accountType === "professional" ? undefined : "institution-options"} autoComplete="off" className="pf-control" />{user.accountType !== "professional" && <datalist id="institution-options">{institutions.map((name) => <option key={name} value={name} />)}</datalist>}</label>
-          <div className="pf-actions"><button type="submit" className="pf-btn primary"><Save size={16} /> Save details</button>{!adminOnly && <Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link>}</div>
+          <div className="pf-actions"><button type="submit" disabled={state.saving} className="pf-btn primary"><Save size={16} /> {state.saving ? "Saving…" : "Save details"}</button>{!adminOnly && <Link href="/settings" className="pf-btn secondary"><Settings2 size={16} /> Settings</Link>}</div>
         </form>
       </Card>
       {!adminOnly && <>
@@ -67,11 +73,6 @@ export function OverviewTab({ adminOnly = false }: { adminOnly?: boolean }) {
           <div><dt>Examiner attempts</dt><dd><Coins size={14} style={{ display: "inline", marginRight: 4, color: "#cfa6ff" }} />{entitlements.examiner.remaining} remaining</dd></div>
         </dl>
         <div className="pf-foot"><p className="pf-note">Plans, top-ups and receipts</p><Link href="/profile?tab=billing" className="pf-link">Billing & Payments <ArrowRight size={14} /></Link></div>
-      </Card>
-      <Card id="demo-data">
-        <CardHead icon={FlaskConical} title="Demo data" hint="This Phase 1 demo stores everything in this browser." />
-        <p className="pf-note" style={{ marginTop: 16 }}>Sign-in, marking, coaching, payments and referrals are simulated. Built-in demo accounts start with clearly labelled sample history. Resetting restores that starting point and removes anything you have added.</p>
-        <div className="pf-actions"><ResetDemoDataButton userId={user.id} /></div>
       </Card>
     </div>}</div>
   );

@@ -8,12 +8,13 @@ import { caseLocked } from "@/lib/entitlements";
 import { reportDomains, type DomainResult } from "@/lib/feedback/engine";
 import { formatDateTime, recommendNextCase } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
-import { usePublished, usePublishedCase } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
-import { useReport, useReports, type ReportRecord } from "@/lib/store/reports";
+import { usePublished, usePublishedCaseQuery } from "@/lib/store/content";
+import { useReportQuery, useReports, type ReportRecord } from "@/lib/store/reports";
+import { errorMessage, isApiError } from "@/lib/api/errors";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { Chip, EmptyState, Panel, ScoreRing, buttonStyles } from "@/app/components/ui/Primitives";
 import { CaseAttributionCard } from "@/app/components/ui/Attribution";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 const tabs = [
   { id: "feedback", label: "AI Feedback" },
@@ -79,9 +80,12 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
   const { id } = use(params);
   const query = use(searchParams);
   const user = useSessionUser();
-  const hydrated = useHydrated();
-  const caseData = usePublishedCase(id);
-  const report = useReport(user.id, query.report ?? null);
+  const caseQuery = usePublishedCaseQuery(id);
+  const reportQuery = useReportQuery(query.report ?? null);
+  const caseData = caseQuery.data;
+  const report = reportQuery.data;
+  const hydrated = !caseQuery.loading && !reportQuery.loading;
+  const loadFailed = [caseQuery.error, reportQuery.error].some((error) => error && !isApiError(error, "NOT_FOUND"));
   const reports = useReports(user.id);
   const cases = usePublished("cases");
   const articles = usePublished("articles");
@@ -93,7 +97,14 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
   const titleFor = (slug: string) => articles.find((article) => article.slug === slug)?.title;
   const recommended = (report?.feedback.recommendedArticles ?? []).map((slug) => articles.find((article) => article.slug === slug)).filter((article): article is NonNullable<typeof article> => Boolean(article));
 
-  if (!hydrated) return <div className="min-h-screen bg-background" aria-busy="true" />;
+  if (!hydrated) return <BrandLoader label="Loading your feedback" />;
+  if (loadFailed) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-20 text-white">
+        <EmptyState icon={FileCheck2} title="Feedback unavailable" description={errorMessage(reportQuery.error ?? caseQuery.error, "We couldn't load this feedback. Please try again.")} action={<button type="button" onClick={() => { caseQuery.refetch(); reportQuery.refetch(); }} className={buttonStyles.primary}>Try again</button>} />
+      </main>
+    );
+  }
   if (!report || !caseData || report.caseId !== caseData.id) {
     return (
       <main className="mx-auto max-w-lg px-4 py-20 text-white">
@@ -104,7 +115,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
 
   const { feedback } = report;
   const isCoach = report.mode === "coach";
-  const gold = caseData.goldStandard.sections;
+  const gold = report.goldStandard?.sections;
   const allOpen = openDomains.length === feedback.domains.length;
 
   return (
@@ -133,7 +144,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
             <div className="lg:text-center"><p className="text-sm font-bold">{feedback.gradeLabel}</p><p className="text-[11px] text-white/50">Overall score · sum of six sections</p></div>
           </div>
         </div>
-        <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-sky-100/75"><FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" />Demo assessment: marked by deterministic rule-based demo scoring against the case rubric. No AI model assessed this report in Phase 1.</p>
+        <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-sky-100/75"><FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" />Marked automatically against this case&apos;s rubric when you submitted. Use the feedback to guide your next attempt.</p>
       </Panel>
 
       <div className="mt-5 flex overflow-x-auto border-b border-border-subtle" role="tablist" aria-label="Feedback views">
@@ -178,8 +189,8 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
             <Panel className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-bold"><Award className="h-5 w-5 text-brand-400" /> Model / Gold Standard report</h2><Chip>Educational reference</Chip></div>
               <p className="mt-1 text-xs text-white/55">An educational reference for comparison — sample content pending clinical review. Compare it with your own report and note what you would change.</p>
-              <dl className="mt-5 space-y-3 text-sm leading-6">{reportDomains.map((domain) => <div key={domain.key} className={`rounded-lg border p-4 ${domain.key === "impression" ? "border-brand-400/50 bg-brand-400/[0.06]" : "border-border-subtle bg-background"}`}><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 text-white/85">{gold[domain.key]}</dd></div>)}</dl>
-              <p className="mt-4 text-[11px] text-white/45">{caseData.goldStandard.author}</p>
+              <dl className="mt-5 space-y-3 text-sm leading-6">{reportDomains.map((domain) => <div key={domain.key} className={`rounded-lg border p-4 ${domain.key === "impression" ? "border-brand-400/50 bg-brand-400/[0.06]" : "border-border-subtle bg-background"}`}><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 text-white/85">{gold?.[domain.key] || <span className="italic text-white/40">Not available</span>}</dd></div>)}</dl>
+              <p className="mt-4 text-[11px] text-white/45">{report.goldStandard?.author}</p>
               <Link href={`/workspace/${caseData.id}/gold-standard?report=${report.id}`} className={`${buttonStyles.secondary} mt-4`}>Compare side by side <ArrowRight className="h-4 w-4" /></Link>
             </Panel>
           )}

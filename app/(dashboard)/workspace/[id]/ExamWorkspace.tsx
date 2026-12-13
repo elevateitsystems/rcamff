@@ -4,17 +4,20 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlarmClock, ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Coins, CloudCheck, Layers, ListChecks, Lock, LogOut, MicOff, Pencil, ScanEye, ShieldCheck, Timer, UserRound } from "lucide-react";
-import { caseTypeLabel, type CaseItem } from "@/lib/demo-data";
+import { caseTypeLabel } from "@/lib/demo-data";
+import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { examBlocker } from "@/lib/entitlements";
-import { assessReport, countWords } from "@/lib/feedback/engine";
-import { activeAttemptFor, attemptSecondsLeft, completeAttempt, readAttempt, updateAttempt, useEntitlements, type ExamAttempt } from "@/lib/store/account";
-import { saveReport } from "@/lib/store/reports";
+import { countWords } from "@/lib/feedback/engine";
+import { errorMessage, isApiError } from "@/lib/api/errors";
+import type { AttemptView } from "@/lib/api/types";
+import { activeAttemptFor, attemptSecondsLeft, refreshEntitlements, saveAttempt, serverTime, submitAttempt, useAttemptQuery, useEntitlements } from "@/lib/store/account";
 import type { SessionUser } from "@/lib/session";
 import { ConfirmDialog, Dialog } from "@/app/components/ui/Dialog";
 import { ExamStartDialog } from "@/app/components/ui/ExamStartDialog";
 import { XrayViewer } from "@/app/components/ui/XrayViewer";
 import "./coach-workspace.css";
 import "./exam-workspace.css";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 const REPORT_LIMIT = 4000;
 const IMPRESSION_LIMIT = 600;
@@ -30,12 +33,19 @@ const EXAM_RULES = [
 
 export function ExamWorkspace({ caseData, user, attemptParam }: { caseData: CaseItem; user: SessionUser; attemptParam?: string }) {
   const entitlements = useEntitlements(user);
-  const requested = attemptParam ? entitlements.account.attempts.find((attempt) => attempt.id === attemptParam && attempt.caseId === caseData.id) : undefined;
-  const active = requested?.status === "active" ? requested : activeAttemptFor(entitlements.account, caseData.id);
+  // The attempt in the URL, else this case's attempt in progress (GET /me/exam-attempts auto-submits expired ones).
+  const listed = activeAttemptFor(entitlements.account, caseData.id);
+  const targetId = attemptParam ?? listed?.id ?? null;
+  const attemptQuery = useAttemptQuery(entitlements.ready ? targetId : null);
+  const attempt = attemptQuery.data?.attempt;
 
-  if (!active) return <ExamGate caseData={caseData} user={user} submittedReportId={requested?.reportId} />;
+  if (!entitlements.ready || (targetId && attemptQuery.loading)) {
+    return <div className="wk-page wk-exam grid place-items-center"><BrandLoader label="Loading Examiner Mode" /></div>;
+  }
+  const matches = attempt && attempt.caseId === caseData.id;
+  if (!matches || attempt.status !== "active") return <ExamGate caseData={caseData} user={user} submittedReportId={matches ? attempt.reportId ?? undefined : undefined} />;
   // Keyed so a newly started attempt always gets fresh editor state.
-  return <ExamAttemptView key={active.id} caseData={caseData} user={user} attempt={active} />;
+  return <ExamAttemptView key={attempt.id} caseData={caseData} user={user} attempt={attempt} />;
 }
 
 /** Shown before an attempt starts. Viewing it never consumes a token. */
@@ -67,17 +77,18 @@ function ExamGate({ caseData, user, submittedReportId }: { caseData: CaseItem; u
           <Link href={`/cases/${caseData.id}`} className="wk-prev"><ArrowLeft size={16} /> Back to case</Link>
         </div>
       </div>
-      <ExamStartDialog open={open} onClose={() => setOpen(false)} caseItem={caseData} userId={user.id} remaining={entitlements.examiner.remaining} planAllowance={entitlements.examiner.planAllowance} />
+      <ExamStartDialog open={open} onClose={() => setOpen(false)} caseItem={caseData} remaining={entitlements.examiner.remaining} />
     </div>
   );
 }
 
-function useSecondsLeft(attempt: Pick<ExamAttempt, "startedAt" | "durationSeconds">) {
-  const [now, setNow] = useState(() => Date.now());
+/** Seconds left on the backend's clock (the timer keeps running if the student leaves). */
+function useSecondsLeft(attempt: Pick<AttemptView, "startedAt" | "durationSeconds">) {
+  const [now, setNow] = useState(() => serverTime());
   const left = attemptSecondsLeft(attempt, now);
   useEffect(() => {
     if (left <= 0) return;
-    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    const interval = window.setInterval(() => setNow(serverTime()), 1000);
     return () => window.clearInterval(interval);
   }, [left]);
   return left;
@@ -98,13 +109,13 @@ function TimerRing({ left, total }: { left: number; total: number }) {
   );
 }
 
-function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user: SessionUser; attempt: ExamAttempt }) {
+function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user: SessionUser; attempt: AttemptView }) {
   const router = useRouter();
   const entitlements = useEntitlements(user);
-  const [initial] = useState(() => readAttempt(user.id, attempt.id) ?? attempt);
-  const [text, setText] = useState(initial.text);
-  const [impression, setImpression] = useState(initial.impression);
+  const [text, setText] = useState(attempt.text);
+  const [impression, setImpression] = useState(attempt.impression);
   const [dirty, setDirty] = useState(false);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [error, setError] = useState("");
@@ -114,27 +125,60 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
   const expired = left === 0;
   const words = countWords(`${text} ${impression}`);
 
+  // The backend auto-submits an attempt after its deadline (+10 s grace): open the marked report.
+  const openSubmittedReport = async () => {
+    submitted.current = true;
+    refreshEntitlements();
+    try {
+      const { report } = await submitAttempt(attempt.id, { text, impression, timedOut: true });
+      router.replace(`/workspace/${caseData.id}/feedback?report=${report.id}&submitted=1`);
+    } catch {
+      router.replace("/my-reports");
+    }
+  };
+
   // Persist the in-progress attempt so a refresh or navigation never loses work.
   useEffect(() => {
     if (!dirty) return;
     const timeout = window.setTimeout(() => {
       if (submitted.current) return;
-      updateAttempt(user.id, attempt.id, { text, impression });
       setDirty(false);
+      setSaveState("saving");
+      saveAttempt(attempt.id, text, impression).then(() => setSaveState("saved"), (reason) => {
+        if (isApiError(reason, "ATTEMPT_EXPIRED", "ATTEMPT_NOT_ACTIVE")) return void openSubmittedReport();
+        setSaveState("error");
+      });
     }, 500);
     return () => window.clearTimeout(timeout);
-  }, [attempt.id, dirty, impression, text, user.id]);
+    // openSubmittedReport only reads stable values
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt.id, dirty, impression, text]);
 
-  const submit = (timedOut: boolean) => {
+  const submit = async (timedOut: boolean) => {
     if (submitted.current) return; // Prevent duplicate submission.
     submitted.current = true;
     setSubmitting(true);
     setDirty(false);
-    const content = { mode: "exam" as const, text, impression };
-    const feedback = assessReport(caseData, content);
-    const record = saveReport(user.id, { caseId: caseData.id, caseCode: caseData.code, caseTitle: caseData.title, region: caseData.region, ...content, feedback, attemptId: attempt.id, startedAt: attempt.startedAt, timedOut });
-    completeAttempt(user.id, attempt.id, record.id, timedOut);
-    router.replace(`/workspace/${caseData.id}/feedback?report=${record.id}&submitted=1`);
+    try {
+      // Idempotent on the backend: a repeat returns the report already created for this attempt.
+      const { report } = await submitAttempt(attempt.id, { text, impression, timedOut });
+      router.replace(`/workspace/${caseData.id}/feedback?report=${report.id}&submitted=1`);
+    } catch (reason) {
+      submitted.current = false;
+      setSubmitting(false);
+      setConfirmSubmit(false);
+      setError(errorMessage(reason, "Your report couldn't be submitted. Please try again."));
+    }
+  };
+
+  const leave = async () => {
+    setConfirmLeave(false);
+    try {
+      await saveAttempt(attempt.id, text, impression);
+    } catch {
+      // The last autosave is kept; the attempt can be resumed from the case page.
+    }
+    router.push(`/cases/${caseData.id}`);
   };
 
   const requestSubmit = () => {
@@ -193,7 +237,7 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
             <div className="wke-count"><span className="wkc-count">{impression.length} / {IMPRESSION_LIMIT}</span></div>
             {expired && <p role="alert" className="wkc-error">Time is up. Your report is locked — submit it for marking.</p>}
             {error && <p role="alert" className="wkc-error">{error}</p>}
-            <div className="wkc-autosave"><span><CloudCheck size={15} /> Your attempt saves automatically on this device.</span><span>{text.length + impression.length} characters</span></div>
+            <div className="wkc-autosave"><span aria-live="polite"><CloudCheck size={15} /> {saveState === "saving" ? "Saving your attempt…" : saveState === "error" ? "Not saved — check your connection" : "Your attempt saves automatically."}</span><span>{text.length + impression.length} characters</span></div>
           </section>
         </div>
 
@@ -201,7 +245,7 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
           <section className="wkc-card wkc-pad wke-timer-card" aria-label="Time remaining">
             <TimerRing left={left} total={attempt.durationSeconds} />
             <div className="wke-timer-info">
-              <div className="wkc-ttl"><span className="wkc-tile"><Timer size={17} /></span><div><h2>Time Remaining</h2><p>{caseData.examMinutes}-minute demo timer for this case.</p></div></div>
+              <div className="wkc-ttl"><span className="wkc-tile"><Timer size={17} /></span><div><h2>Time Remaining</h2><p>{caseData.examMinutes}-minute timer for this case.</p></div></div>
               <div className="wke-stats">
                 <div><span>Time allowed</span><b>{caseData.examMinutes} min</b></div>
                 <div><span>Elapsed</span><b>{clock(elapsed)}</b></div>
@@ -235,12 +279,12 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
         <p className="text-xs text-white/70">{clock(left)} remaining · {words} words.</p>
       </ConfirmDialog>
       <Dialog open={expired && !submitting} onClose={() => undefined} dismissible={false} tone="exam" title="Time is up"
-        description="The demo timer for this attempt has ended. Your report is locked as written and will be marked as submitted at the time limit."
+        description="The timer for this attempt has ended. Your report is locked as written and will be marked as submitted at the time limit."
         footer={<button type="button" data-autofocus onClick={() => submit(true)} className="h-10 rounded-xl bg-[#b57bff] px-5 text-xs font-bold text-[#170633]">Submit for marking</button>}>
         <p className="text-xs text-white/70">{words} words written. Empty sections receive no marks.</p>
       </Dialog>
       <ConfirmDialog open={confirmLeave} tone="exam" title="Leave the exam?" confirmLabel="Leave exam" cancelLabel="Keep working" onCancel={() => setConfirmLeave(false)}
-        onConfirm={() => { updateAttempt(user.id, attempt.id, { text, impression }); router.push(`/cases/${caseData.id}`); }}
+        onConfirm={leave}
         description="Your work is saved, but the timer keeps running. Resume from the case page or My Reports before time runs out — no additional attempt will be used." />
     </div>
   );

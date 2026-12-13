@@ -6,7 +6,8 @@ import { ArrowRight, Bone, ChevronLeft, ChevronRight, BookOpen, FileText, Ruler,
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { filterByBodyRegion, filterByCategory, glossaryCategories, glossaryRegions, searchGlossary, type GlossaryCategory, type GlossaryRegion } from "@/lib/content/glossary";
-import { usePublished } from "@/lib/store/content";
+import { usePublished, usePublishedQuery } from "@/lib/store/content";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 const categoryIcons: Record<GlossaryCategory, typeof Bone> = {
   Anatomy: Bone, Pathology: Sparkles, Measurements: Ruler, "Lines of Mensuration": ArrowRight,
@@ -48,6 +49,7 @@ function Pagination({ page, pageCount, total, onChange }: { page: number; pageCo
 
 function GlossaryBrowser() {
   const params = useSearchParams();
+  const termsQuery = usePublishedQuery("glossary");
   const terms = usePublished("glossary");
   // Search, Category and Body Region are three alternative ways to browse — choosing one resets the others.
   const [query, setQuery] = useState(params.get("q") ?? "");
@@ -88,7 +90,11 @@ function GlossaryBrowser() {
     <div className="glossary-region-grid">{glossaryRegions.map((name) => <button type="button" key={name} aria-pressed={region === name} onClick={() => chooseRegion(region === name ? null : name)} className={`glossary-region ${region === name ? "is-active" : ""}`}><div><Image src={regionImages[name]} alt="" fill sizes="170px"/></div><b>{name}</b><small>{terms.filter((term) => term.bodyRegion === name).length} terms</small></button>)}</div>
 
     <div className="glossary-section-heading" id="glossary-results"><h2>{heading}</h2></div>
-    {results.length === 0 ? (
+    {termsQuery.loading ? (
+      <BrandLoader label="Loading the glossary" />
+    ) : termsQuery.error && !termsQuery.data ? (
+      <p className="glossary-empty" role="alert">We couldn&apos;t load the glossary. <button type="button" onClick={() => termsQuery.refetch()}>Try again</button></p>
+    ) : results.length === 0 ? (
       <p className="glossary-empty">No terms match. Try a different word or <button type="button" onClick={clear}>clear the filters</button>.</p>
     ) : (
       <ul className="glossary-results">{visible.map((term) => <li key={term.slug}><Link href={`/glossary/${term.slug}`}><span><b>{term.term}</b><small>{term.category} · {term.bodyRegion}</small></span><p>{term.definition}</p><ArrowRight size={16}/></Link></li>)}</ul>

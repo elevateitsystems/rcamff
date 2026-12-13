@@ -6,12 +6,11 @@ import { BarChartIcon, CheckIcon, FileTextIcon, RocketIcon, TargetIcon, TrophyIc
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { domainArticles, formatDate, recommendNextCase, summariseProgress } from "@/lib/progress";
 import { usePublished } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
-import { useReports } from "@/lib/store/reports";
+import { useReports, useReportsQuery } from "@/lib/store/reports";
 import { useLearning } from "@/lib/store/learning";
 import { useEntitlements } from "@/lib/store/account";
 import { caseLocked } from "@/lib/entitlements";
-import { SampleDataNotice } from "@/app/components/ui/Demo";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 function MetricCard({ icon: Icon, label, value, detail }: { icon: typeof FileTextIcon; label: string; value: string; detail: string }) {
   return (
@@ -45,7 +44,8 @@ function ScoreChart({ points }: { points: Array<{ date: string; score: number; m
 
 export default function ProgressPage() {
   const user = useSessionUser();
-  const hydrated = useHydrated();
+  const reportsQuery = useReportsQuery();
+  const hydrated = !!reportsQuery.data;
   const reports = useReports(user.id);
   const cases = usePublished("cases");
   const articles = usePublished("articles");
@@ -55,6 +55,14 @@ export default function ProgressPage() {
   const nextCase = useMemo(() => recommendNextCase(cases, reports, { canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, entitlements]);
   const weakRegions = progress.regions.filter((region) => region.average < 70).slice(0, 3);
   const practiseCases = useMemo(() => cases.filter((item) => weakRegions.some((region) => region.region === item.region) || !reports.some((report) => report.caseId === item.id)).slice(0, 4), [cases, reports, weakRegions]);
+
+  if (!hydrated) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center text-white" aria-busy={!reportsQuery.error}>
+        {reportsQuery.error ? <p role="alert" className="text-sm text-red-200">We couldn&apos;t load your progress. <button type="button" onClick={() => reportsQuery.refetch()} className="font-semibold underline">Try again</button></p> : <BrandLoader label="Loading your progress" />}
+      </main>
+    );
+  }
 
   if (hydrated && progress.totalReports === 0) {
     return (
@@ -79,7 +87,6 @@ export default function ProgressPage() {
           </div>
           {nextCase && <Link href={`/cases/${nextCase.id}`} className="flex w-fit items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background">Practise your next case →</Link>}
         </header>
-        {hydrated && progress.hasSample && <SampleDataNotice />}
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard icon={FileTextIcon} label="Reports Written" value={String(progress.totalReports)} detail={`${progress.casesCompleted} different cases · ${progress.coachReports} Coach / ${progress.examReports} Examiner`} />

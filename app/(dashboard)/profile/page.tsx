@@ -41,7 +41,7 @@ function Profile() {
       {tab === "overview" && <OverviewTab adminOnly={isAdmin} />}
       {tab === "preferences" && <PreferencesTab />}
       {tab === "saved" && <SavedTab />}
-      {tab === "billing" && <BillingTab updated={params.get("updated") === "1"} />}
+      {tab === "billing" && <BillingTab updated={params.get("updated") === "1" || params.get("checkout") === "success"} checkout={params.get("checkout") === "cancel" || params.get("checkout") === "canceled" ? "canceled" : null} />}
       {tab === "buddy" && <StudyBuddyTab />}
     </div></div>
   );

@@ -1,17 +1,16 @@
-import type { CaseItem } from "@/lib/demo-data";
+import type { CaseAccess } from "@/lib/demo-data";
 import type { ReportMode } from "@/lib/feedback/engine";
-import type { PlanDefinition, PlanId } from "@/lib/plans";
+import type { PlanDefinition } from "@/lib/plans";
 
-interface AccountLike {
-  grants: Array<{ amount: number }>;
-  attempts: Array<unknown>;
-}
+// Display-side access rules. The backend enforces the same rules on every request (403 CASE_LOCKED,
+// 422 COACH_LIMIT_REACHED / NO_EXAMINER_ATTEMPTS / EXAM_NOT_AVAILABLE); these only drive the UI.
 
 interface ReportLike {
   caseId: string;
   mode: ReportMode;
 }
 
+/** Plan state and Examiner balance, as returned by GET /me/entitlements. */
 export interface Entitlements {
   plan: PlanDefinition;
   planActive: boolean;
@@ -23,33 +22,13 @@ export interface Entitlements {
   examiner: { planAllowance: number; bonus: number; used: number; total: number; remaining: number };
 }
 
-const DAY = 86_400_000;
-
-export function getEntitlements(user: { plan: PlanId; planStartedAt: string | null }, account: AccountLike, now: number, plan: PlanDefinition): Entitlements {
-  const started = user.planStartedAt ? Date.parse(user.planStartedAt) : null;
-  const ends = started !== null && plan.durationDays ? started + plan.durationDays * DAY : null;
-  const planActive = ends === null || ends > now;
-  const planAllowance = plan.examinerAttempts;
-  const bonus = account.grants.reduce((sum, grant) => sum + grant.amount, 0);
-  const used = account.attempts.length;
-  return {
-    plan,
-    planActive,
-    startedAt: user.planStartedAt,
-    endsAt: ends === null ? null : new Date(ends).toISOString(),
-    daysLeft: ends === null ? null : Math.max(0, Math.ceil((ends - now) / DAY)),
-    fullLibrary: plan.fullLibrary && planActive,
-    examiner: { planAllowance, bonus, used, total: planAllowance + bonus, remaining: Math.max(0, planAllowance + bonus - used) },
-  };
-}
-
 /** Whether the case can be opened for reporting on the current access. Previewing is always allowed. */
-export function caseLocked(entitlements: Entitlements, caseItem: Pick<CaseItem, "access">) {
+export function caseLocked(entitlements: Entitlements, caseItem: { access: CaseAccess }) {
   return caseItem.access === "premium" && !entitlements.fullLibrary;
 }
 
 /** Why a new Coach Mode report can't be started/submitted for this case, or null. */
-export function coachBlocker(entitlements: Entitlements, caseItem: Pick<CaseItem, "id" | "access">, reports: ReportLike[]): string | null {
+export function coachBlocker(entitlements: Entitlements, caseItem: { id: string; access: CaseAccess }, reports: ReportLike[]): string | null {
   if (caseLocked(entitlements, caseItem)) {
     return entitlements.plan.fullLibrary && !entitlements.planActive
       ? `Your ${entitlements.plan.name} has ended. Renew to keep practising the full case library.`
@@ -62,7 +41,7 @@ export function coachBlocker(entitlements: Entitlements, caseItem: Pick<CaseItem
 }
 
 /** Why an Examiner attempt can't be started for this case, or null. */
-export function examBlocker(entitlements: Entitlements, caseItem: Pick<CaseItem, "access" | "modes">): string | null {
+export function examBlocker(entitlements: Entitlements, caseItem: { access: CaseAccess; modes: ReportMode[] }): string | null {
   if (!caseItem.modes.includes("exam")) return "Examiner Mode isn't available for this case.";
   if (caseLocked(entitlements, caseItem)) return "This case is part of the full library. Choose a pass to unlock it.";
   if (entitlements.examiner.remaining <= 0) {

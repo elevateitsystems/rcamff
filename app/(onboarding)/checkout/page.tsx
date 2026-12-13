@@ -25,7 +25,7 @@ function Checkout() {
 
   return (
     <>
-      <StepHeader title="Confirm your access" description="Review your selection and confirm. No payment is taken in this demo." />
+      <StepHeader title="Confirm your access" description="Review your selection, then continue to secure payment." />
       <section className="mx-auto mt-10 max-w-xl rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-400">{plan.name}</p><p className="mt-2 text-4xl font-bold">{plan.price}<span className="ml-2 text-sm font-medium text-white/50">{plan.period}</span></p></div>
@@ -35,8 +35,8 @@ function Checkout() {
         <ul className="mt-6 space-y-3 border-t border-border-subtle pt-6 text-sm text-white/80">
           {includes.map((item) => <li key={item} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />{item}</li>)}
         </ul>
-        {paid && <p className="mt-6 flex items-start gap-3 rounded-xl border border-border-subtle bg-background p-4 text-xs leading-5 text-white/60"><ShieldCheck className="h-5 w-5 shrink-0 text-brand-400" />Demo checkout: no payment provider is connected and no card details are collected. Confirming activates the pass without a charge and adds a demo receipt to Billing & Payments.</p>}
-        <CheckoutForm userId={user.id} planId={plan.id} planName={plan.name} priceAud={plan.priceAud} label={paid ? `Confirm ${plan.name} (demo)` : "Start free"} />
+        {paid && <p className="mt-6 flex items-start gap-3 rounded-xl border border-border-subtle bg-background p-4 text-xs leading-5 text-white/60"><ShieldCheck className="h-5 w-5 shrink-0 text-brand-400" />You&apos;ll pay securely with Stripe. Your pass starts as soon as the payment is confirmed — buying while a pass is active extends it — and the receipt appears in Billing & Payments.</p>}
+        <CheckoutForm planId={plan.id} label={paid ? `Continue to payment · ${plan.price}` : user.plan === "free" ? "Start free" : "Switch to Free Access"} />
       </section>
     </>
   );

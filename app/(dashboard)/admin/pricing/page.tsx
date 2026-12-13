@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, RotateCcw, Save } from "lucide-react";
-import { planIds, topUpIds, type PlanId, type ProductId } from "@/lib/plans";
-import { defaultPricing, formatAud, resetPricing, savePricing, useStoredPricing, type PricingConfig } from "@/lib/store/pricing";
-import { useHydrated } from "@/lib/store/local";
+import { planIds, plans, topUpIds, type PlanId, type ProductId } from "@/lib/plans";
+import { errorMessage } from "@/lib/api/errors";
+import { formatAud, resetPricing, savePricing, useAdminPricing, type PricingConfig } from "@/lib/store/pricing";
 
 const fieldClass = "w-full rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400";
 const labelClass = "mb-1.5 block text-xs font-semibold text-white/80";
@@ -13,11 +13,24 @@ const labelClass = "mb-1.5 block text-xs font-semibold text-white/80";
 const productOrder: ProductId[] = [...topUpIds, "exam-elite"];
 
 export default function AdminPricingPage() {
-  const stored = useStoredPricing();
-  const hydrated = useHydrated();
+  const pricing = useAdminPricing();
+  if (!pricing.data) {
+    return (
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 text-white sm:px-6 lg:px-8">
+        <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-xs font-semibold text-brand-400"><ArrowLeft className="h-4 w-4" /> Admin Dashboard</Link>
+        <h1 className="mt-4 text-3xl font-bold">Pricing Management</h1>
+        {pricing.error ? <p role="alert" className="mt-5 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-200">{errorMessage(pricing.error, "We couldn't load the pricing settings.")} <button type="button" onClick={() => pricing.refetch()} className="font-semibold underline">Try again</button></p> : <p className="mt-5 text-sm text-white/60">Loading pricing…</p>}
+      </main>
+    );
+  }
+  return <PricingEditor stored={pricing.data} />;
+}
+
+function PricingEditor({ stored }: { stored: PricingConfig }) {
   const [draft, setDraft] = useState<PricingConfig | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const config = draft ?? stored;
 
   const setPlan = (id: PlanId, changes: Partial<PricingConfig["plans"][PlanId]>) => setDraft({ ...config, plans: { ...config.plans, [id]: { ...config.plans[id], ...changes } } });
@@ -37,18 +50,22 @@ export default function AdminPricingPage() {
       if (!(product.priceAud >= 0)) return setError(`${product.name}: enter a valid price.`);
       if (!Number.isInteger(product.tokens) || product.tokens < 1) return setError(`${product.name}: attempts must be a whole number of at least 1.`);
     }
-    if (!savePricing(config)) return setError("Your browser couldn't save these changes (storage is full or disabled).");
-    setDraft(null);
+    setBusy(true);
     setError("");
-    setNotice("Pricing saved. The Pricing page, home page, checkout and billing now show the new prices.");
+    savePricing(config).then(() => {
+      setDraft(null);
+      setNotice("Pricing saved. New purchases use these prices straight away; existing passes and tokens are unchanged.");
+    }, (reason) => setError(errorMessage(reason, "The pricing couldn't be saved. Please try again."))).finally(() => setBusy(false));
   };
 
   const reset = () => {
-    if (!window.confirm("Restore the original prices, allowances and plan features? Your pricing edits in this browser will be discarded.")) return;
-    resetPricing();
-    setDraft(null);
+    if (!window.confirm("Restore the shipped default prices, allowances and plan features? Your saved pricing edits will be replaced.")) return;
+    setBusy(true);
     setError("");
-    setNotice("Original pricing restored.");
+    resetPricing().then(() => {
+      setDraft(null);
+      setNotice("Default pricing restored.");
+    }, (reason) => setError(errorMessage(reason, "The default prices couldn't be restored."))).finally(() => setBusy(false));
   };
 
   return (
@@ -61,8 +78,8 @@ export default function AdminPricingPage() {
           <p className="mt-2 max-w-2xl text-sm text-white/60">Set plan prices, access length, included Examiner attempts, top-up bundles and Exam Elite™. All prices are in AUD and appear immediately on the public Pricing page, home page, checkout and student billing.</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold text-white/70 hover:text-white"><RotateCcw className="h-4 w-4" /> Restore defaults</button>
-          <button type="button" onClick={save} disabled={!draft || !hydrated} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" /> Save changes</button>
+          <button type="button" onClick={reset} disabled={busy} className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2.5 text-xs font-semibold text-white/70 hover:text-white disabled:opacity-50"><RotateCcw className="h-4 w-4" /> Restore defaults</button>
+          <button type="button" onClick={save} disabled={!draft || busy} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-xs font-bold text-background hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" /> Save changes</button>
         </div>
       </div>
 
@@ -107,7 +124,7 @@ export default function AdminPricingPage() {
           );
         })}
       </div>
-      <p className="mt-4 text-[11px] text-white/45">Changes apply to future purchases and new plan selections. Receipts and balances students already have are not changed. Defaults: {planIds.map((id) => `${defaultPricing.plans[id].name} ${formatAud(defaultPricing.plans[id].priceAud)}`).join(" · ")}.</p>
+      <p className="mt-4 text-[11px] text-white/45">Changes apply to future purchases and new plan selections. Receipts and balances students already have are not changed. Shipped defaults: {planIds.map((id) => `${plans[id].name} ${formatAud(plans[id].priceAud)}`).join(" · ")}.</p>
     </main>
   );
 }

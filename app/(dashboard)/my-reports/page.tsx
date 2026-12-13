@@ -8,13 +8,11 @@ import { reportDomains, type ReportMode } from "@/lib/feedback/engine";
 import { formatDate, formatDateTime, scoreTone } from "@/lib/progress";
 import { attemptSecondsLeft, useEntitlements } from "@/lib/store/account";
 import { usePublished } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
-import { deleteDraft, useDrafts, useReports } from "@/lib/store/reports";
+import { deleteDraft, useDrafts, useDraftsQuery, useReports, useReportsQuery } from "@/lib/store/reports";
 import { useSessionUser } from "@/app/components/SessionProvider";
-import { SampleDataNotice } from "@/app/components/ui/Demo";
 import { ConfirmDialog } from "@/app/components/ui/Dialog";
 import { Chip, EmptyState, PageHeader, buttonStyles } from "@/app/components/ui/Primitives";
-import { toast } from "@/app/components/ui/Toast";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 type Status = "draft" | "in-progress" | "submitted";
 type DateRange = "all" | "7" | "30" | "90";
@@ -44,11 +42,14 @@ const labelClass = "mb-1.5 block text-[10px] font-bold uppercase tracking-wider 
 
 export default function MyReportsPage() {
   const user = useSessionUser();
-  const hydrated = useHydrated();
+  const reportsQuery = useReportsQuery();
+  const draftsQuery = useDraftsQuery();
   const reports = useReports(user.id);
   const drafts = useDrafts(user.id);
   const cases = usePublished("cases");
-  const { account } = useEntitlements(user);
+  const { account, ready } = useEntitlements(user);
+  const hydrated = !!reportsQuery.data && !!draftsQuery.data && ready;
+  const loadError = (!!reportsQuery.error && !reportsQuery.data) || (!!draftsQuery.error && !draftsQuery.data);
   const [now] = useState(() => Date.now());
   const [status, setStatus] = useState<Status | "all">("all");
   const [mode, setMode] = useState<ReportMode | "all">("all");
@@ -62,16 +63,16 @@ export default function MyReportsPage() {
     const draftRows: Row[] = drafts.map((draft) => {
       const item = caseFor(draft.caseId);
       const done = reportDomains.filter((domain) => draft.sections[domain.key]?.trim()).length;
-      return { key: draft.id, status: "draft", caseId: draft.caseId, caseCode: item?.code ?? draft.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "coach", date: draft.updatedAt, score: null, detail: `${done}/${reportDomains.length} sections written`, draftId: draft.id, sample: draft.sample };
+      return { key: draft.id, status: "draft", caseId: draft.caseId, caseCode: item?.code ?? draft.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "coach", date: draft.updatedAt, score: null, detail: `${done}/${reportDomains.length} sections written`, draftId: draft.id };
     });
     const attemptRows: Row[] = account.attempts.filter((attempt) => attempt.status === "active").map((attempt) => {
       const item = caseFor(attempt.caseId);
-      const left = attemptSecondsLeft(attempt, now);
-      return { key: attempt.id, status: "in-progress", caseId: attempt.caseId, caseCode: item?.code ?? attempt.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "exam", date: attempt.startedAt, score: null, detail: left > 0 ? `${Math.ceil(left / 60)} min remaining` : "Time expired — submit for marking", attemptId: attempt.id, expired: left === 0 };
+      const left = attemptSecondsLeft(attempt);
+      return { key: attempt.id, status: "in-progress", caseId: attempt.caseId, caseCode: item?.code ?? attempt.caseCode ?? attempt.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "exam", date: attempt.startedAt, score: null, detail: left > 0 ? `${Math.ceil(left / 60)} min remaining` : "Time expired — submit for marking", attemptId: attempt.id, expired: left === 0 };
     });
     const reportRows: Row[] = reports.map((report) => ({ key: report.id, status: "submitted", caseId: report.caseId, caseCode: report.caseCode, caseTitle: report.caseTitle, region: report.region, mode: report.mode, date: report.submittedAt, score: report.feedback.score, detail: `${report.feedback.gradeLabel}${report.timedOut ? " · submitted at time limit" : ""}`, reportId: report.id, sample: report.sample }));
     return [...attemptRows, ...draftRows, ...reportRows].sort((a, b) => (a.status === "submitted" ? 1 : 0) - (b.status === "submitted" ? 1 : 0) || b.date.localeCompare(a.date));
-  }, [account.attempts, cases, drafts, now, reports]);
+  }, [account.attempts, cases, drafts, reports]);
 
   const visible = rows.filter((row) => {
     if (status !== "all" && row.status !== status) return false;
@@ -93,7 +94,7 @@ export default function MyReportsPage() {
   return (
     <main className="mx-auto w-full max-w-[1480px] space-y-4 px-3 py-4 text-white sm:px-5 sm:py-6 lg:px-6">
       <PageHeader eyebrow="Report history" title="My Reports" description="Resume drafts, revisit feedback and Gold Standard comparisons, or start a fresh attempt. Submitted reports are locked and read-only." actions={<Link href="/cases" className={buttonStyles.primary}><Plus className="h-4 w-4" /> Start new report</Link>} />
-      {hydrated && reports.some((report) => report.sample) && <SampleDataNotice />}
+      {loadError && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-100">We couldn&apos;t load your reports. <button type="button" onClick={() => { reportsQuery.refetch(); draftsQuery.refetch(); }} className="font-semibold underline">Try again</button></p>}
 
       <div className="grid grid-cols-3 gap-3">
         {(["draft", "in-progress", "submitted"] as const).map((key) => (
@@ -116,7 +117,7 @@ export default function MyReportsPage() {
       </section>
 
       <section className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-        {!hydrated ? <p className="px-6 py-10 text-center text-xs text-white/50">Loading your reports…</p> : visible.length === 0 ? (
+        {!hydrated ? <BrandLoader label="Loading your reports" /> : visible.length === 0 ? (
           <div className="p-5"><EmptyState icon={FileText} title={rows.length ? "No reports match these filters" : "No reports yet"} description={rows.length ? "Try clearing a filter." : "Choose a case, write your report and your drafts and feedback will be saved here."} action={rows.length ? <button type="button" onClick={clear} className={buttonStyles.primary}>Clear filters</button> : <Link href="/cases" className={buttonStyles.primary}>Browse cases</Link>} /></div>
         ) : (
           <ul className="divide-y divide-border-subtle">
@@ -156,10 +157,15 @@ export default function MyReportsPage() {
         description={pendingDelete ? `${pendingDelete.caseCode} · ${pendingDelete.caseTitle}. The draft and everything written in it will be removed. This can't be undone.` : undefined}
         confirmLabel="Delete draft"
         onCancel={() => setPendingDelete(null)}
-        onConfirm={() => {
-          if (pendingDelete?.draftId) deleteDraft(user.id, pendingDelete.draftId);
+        onConfirm={async () => {
+          const draftId = pendingDelete?.draftId;
           setPendingDelete(null);
-          toast("Draft deleted.", "info");
+          if (!draftId) return;
+          try {
+            await deleteDraft(draftId);
+          } catch {
+            // The failure is reported by the shared notification layer.
+          }
         }}
       />
     </main>

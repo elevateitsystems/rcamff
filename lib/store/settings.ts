@@ -1,9 +1,10 @@
 "use client";
 
+import { useHasSession } from "@/lib/auth/store";
+import { setQueryData, useQuery } from "@/lib/api/query";
+import { meApi } from "@/lib/api/services";
 import type { BodyRegion } from "@/lib/demo-data";
 import type { ReportMode } from "@/lib/feedback/engine";
-import { useStoredValue, writeValue } from "./local";
-import { userPrefix } from "./reports";
 
 export interface UserSettings {
   defaultMode: ReportMode;
@@ -36,13 +37,22 @@ export const defaultSettings: UserSettings = {
   examDate: "",
 };
 
-const settingsKey = (userId: string) => `${userPrefix(userId)}settings`;
+const KEY = "me/settings";
 
-export function useSettings(userId: string): UserSettings {
-  const stored = useStoredValue<Partial<UserSettings>>(settingsKey(userId), defaultSettings);
-  return stored === defaultSettings ? defaultSettings : { ...defaultSettings, ...stored };
+export function useSettingsQuery() {
+  const hasSession = useHasSession();
+  return useQuery<UserSettings>(hasSession ? KEY : null, meApi.settings);
 }
 
-export function saveSettings(userId: string, settings: UserSettings) {
-  writeValue(settingsKey(userId), settings);
+/** The member's settings (GET /me/settings returns the defaults until they are first saved). */
+export function useSettings(userId?: string): UserSettings {
+  void userId;
+  const data = useSettingsQuery().data;
+  return data ? { ...defaultSettings, ...data } : defaultSettings;
+}
+
+export async function saveSettings(settings: UserSettings) {
+  const saved = await meApi.saveSettings(settings);
+  setQueryData<UserSettings>(KEY, saved ?? settings);
+  return saved;
 }

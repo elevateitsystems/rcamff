@@ -5,15 +5,17 @@ import Link from "next/link";
 import { ArrowRight, Clock3, FlaskConical, Search, SearchX, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { kbRegions, knowledgeTypes, searchableText } from "@/lib/content/knowledge-base";
-import { usePublished } from "@/lib/store/content";
+import { usePublished, usePublishedQuery } from "@/lib/store/content";
 import { useLearning } from "@/lib/store/learning";
 import { useOptionalSessionUser } from "@/app/components/SessionProvider";
 import { Chip } from "@/app/components/ui/Primitives";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 const selectClass = "h-11 w-full rounded-lg border border-border-subtle bg-background px-3 text-sm text-white outline-none transition focus:border-brand-400";
 const labelClass = "mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-white/45";
 
 export default function KnowledgeBasePage() {
+  const articlesQuery = usePublishedQuery("articles");
   const articles = usePublished("articles");
   const user = useOptionalSessionUser();
   const learning = useLearning(user?.id ?? "guest");
@@ -72,7 +74,11 @@ export default function KnowledgeBasePage() {
           </div>
         </section>
 
-        {visible.length === 0 ? (
+        {articlesQuery.loading ? (
+          <BrandLoader label="Loading articles" />
+        ) : articlesQuery.error && !articlesQuery.data ? (
+          <p role="alert" className="mt-6 rounded-xl border border-red-400/40 bg-red-500/10 px-6 py-8 text-center text-sm text-red-100">We couldn&apos;t load the Knowledge Base. <button type="button" onClick={() => articlesQuery.refetch()} className="font-semibold underline">Try again</button></p>
+        ) : visible.length === 0 ? (
           <div className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-border-subtle px-6 py-12 text-center">
             <SearchX className="h-8 w-8 text-brand-400" />
             <p className="mt-3 text-sm font-semibold">{savedOnly && !filtering ? "No saved articles" : "No articles match your search"}</p>

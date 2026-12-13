@@ -4,11 +4,13 @@ import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin
 import { bodyRegions, difficulties } from "@/lib/demo-data";
 import { reportDomains } from "@/lib/feedback/engine";
 import { XrayImage } from "@/app/components/ui/XrayImage";
-import { useCaseAttribution } from "@/app/components/ui/Attribution";
+import { useFaculty } from "@/lib/store/users";
 
 /** Contributor and reviewer credited on a case, as shown in the case list. */
-function AttributionCell({ contributorId, reviewerId }: { contributorId?: string; reviewerId?: string }) {
-  const { contributor, reviewer } = useCaseAttribution({ contributorId, reviewerId });
+function AttributionCell({ contributorId, reviewerId }: { contributorId?: string | null; reviewerId?: string | null }) {
+  const faculty = useFaculty().data ?? [];
+  const contributor = contributorId ? faculty.find((member) => member.id === contributorId) : undefined;
+  const reviewer = reviewerId ? faculty.find((member) => member.id === reviewerId) : undefined;
   if (!contributor && !reviewer) return <span className="text-[11px] text-amber-200/80">Not assigned</span>;
   return (
     <dl className="space-y-1 text-[11px] leading-4">
@@ -74,8 +76,13 @@ export default function AdminCasesPage() {
       titleField="title"
       fields={fields}
       previewHref={(item) => `/cases/${item.id}`}
-      validate={(item) => (item.contributorId && item.contributorId === item.reviewerId ? "Contributor and reviewer must be different members — the review has to be independent." : null)}
-      transform={(item) => ({ ...item, caseType: Array.isArray(item.views) && item.views.length > 1 ? "series" : "single" })}
+      validate={(item) => {
+        if (item.contributorId && item.contributorId === item.reviewerId) return "Contributor and reviewer must be different members — the review has to be independent.";
+        const rubric = (item.rubric ?? {}) as Record<string, { maxPoints?: number }>;
+        const total = reportDomains.reduce((sum, domain) => sum + (Number(rubric[domain.key]?.maxPoints) || 0), 0);
+        return total === 100 ? null : `Rubric points across the six sections must total 100 (currently ${total}).`;
+      }}
+      transform={(item) => ({ ...item, contributorId: item.contributorId || null, reviewerId: item.reviewerId || null, caseType: Array.isArray(item.views) && item.views.length > 1 ? "series" : "single" })}
       searchText={(item) => `${item.title} ${item.code} ${item.subtitle} ${item.region} ${item.pathology}`}
       columns={[
         { header: "Photo", cell: (item) => <CaseThumbs views={Array.isArray(item.views) ? (item.views as Array<{ label: string; image?: string }>) : []} /> },

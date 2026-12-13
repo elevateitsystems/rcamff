@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, BookOpen, ChevronRight, Clock3, ExternalLink, FlaskConical, Lightbulb, ListChecks, Microscope, Quote, Scale, Stethoscope, Target, XCircle } from "lucide-react";
 import { getKnowledgeArticle, type KnowledgeArticle } from "@/lib/content/knowledge-base";
-import { usePublished } from "@/lib/store/content";
+import { usePublished, usePublishedQuery } from "@/lib/store/content";
 import { recordLearning } from "@/lib/store/learning";
-import { useHydrated } from "@/lib/store/local";
 import { useOptionalSessionUser } from "@/app/components/SessionProvider";
 import { BookmarkButton } from "@/app/components/ui/BookmarkButton";
 import { Chip } from "@/app/components/ui/Primitives";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 interface NavSection { id: string; label: string }
 
@@ -50,8 +50,9 @@ function buildNav(article: KnowledgeArticle, hasCases: boolean, hasLearning: boo
 }
 
 export function ArticleView({ slug }: { slug: string }) {
-  const hydrated = useHydrated();
+  const articlesQuery = usePublishedQuery("articles");
   const articles = usePublished("articles");
+  const hydrated = !articlesQuery.loading;
   const cases = usePublished("cases");
   const glossary = usePublished("glossary");
   const user = useOptionalSessionUser();
@@ -59,7 +60,7 @@ export function ArticleView({ slug }: { slug: string }) {
   const [active, setActive] = useState("");
 
   useEffect(() => {
-    if (user && article) recordLearning(user.id, { kind: "article", ref: article.slug, label: article.title });
+    if (user && article) recordLearning({ kind: "article", ref: article.slug, label: article.title });
   }, [article, user]);
 
   const relatedCases = useMemo(() => (article?.relatedCases ?? []).map((id) => cases.find((item) => item.id === id)).filter((item): item is NonNullable<typeof item> => Boolean(item)), [article, cases]);
@@ -80,7 +81,7 @@ export function ArticleView({ slug }: { slug: string }) {
   }, [nav]);
 
   if (!article) {
-    return <div className="kb-reading-page"><div className="mx-auto max-w-xl rounded-xl border border-border-subtle bg-surface p-10 text-center">{hydrated && <><h1 className="text-2xl font-bold">Article not found</h1><p className="mt-2 text-sm text-white/60">This article has been removed or is not yet published.</p><Link href="/knowledge-base" className="mt-5 inline-flex text-sm font-semibold text-brand-400">Browse the Knowledge Base →</Link></>}</div></div>;
+    return <div className="kb-reading-page"><div className="mx-auto max-w-xl rounded-xl border border-border-subtle bg-surface p-10 text-center">{!hydrated && <BrandLoader label="Loading article" />}{hydrated && <><h1 className="text-2xl font-bold">{articlesQuery.error && !articlesQuery.data ? "Article unavailable" : "Article not found"}</h1><p className="mt-2 text-sm text-white/60">{articlesQuery.error && !articlesQuery.data ? "We couldn't load the Knowledge Base. Please refresh the page." : "This article has been removed or is not yet published."}</p><Link href="/knowledge-base" className="mt-5 inline-flex text-sm font-semibold text-brand-400">Browse the Knowledge Base →</Link></>}</div></div>;
   }
 
   const index = articles.findIndex((item) => item.slug === article.slug);

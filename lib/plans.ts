@@ -1,5 +1,5 @@
 // Phase 1 access options. Prices (AUD) and allowances mirror the Pricing page.
-// All purchases in this phase are simulated — no payment provider is connected.
+// Plan catalogue defaults — used only until the live pricing (GET /pricing) loads; purchases go through Stripe checkout.
 export type PlanId = "free" | "semester" | "annual";
 
 export interface PlanDefinition {
@@ -57,7 +57,7 @@ export function isProductId(value: unknown): value is ProductId {
 
 export const formatAud = (amount: number) => (amount === 0 ? "$0" : `AUD $${amount.toLocaleString("en-AU")}`);
 
-/** Study Buddy referral rewards (simulated in Phase 1). */
+/** Study Buddy referral rewards (granted by the backend). */
 export const REFERRER_REWARD = 3;
 export const NEW_STUDENT_REWARD = 2;
 

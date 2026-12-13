@@ -1,4 +1,3 @@
-import type { CaseItem } from "@/lib/demo-data";
 import { reportDomains, type ReportDomain } from "@/lib/feedback/engine";
 import type { ReportRecord } from "@/lib/store/reports";
 
@@ -91,7 +90,7 @@ export function summariseProgress(reports: ReportRecord[]): ProgressSummary {
  * The case to practise next: an unattempted case in the weakest region, else any unattempted case,
  * else the lowest-scoring case. Cases the student can open are preferred.
  */
-export function recommendNextCase(cases: CaseItem[], reports: ReportRecord[], options: { excludeId?: string; canOpen?: (item: CaseItem) => boolean } = {}): CaseItem | undefined {
+export function recommendNextCase<T extends { id: string; region: string }>(cases: T[], reports: ReportRecord[], options: { excludeId?: string; canOpen?: (item: T) => boolean } = {}): T | undefined {
   const all = cases.filter((item) => item.id !== options.excludeId);
   const openable = options.canOpen ? all.filter(options.canOpen) : all;
   const pool = openable.length ? openable : all;

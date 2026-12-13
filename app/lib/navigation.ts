@@ -53,6 +53,7 @@ const studentGroups: NavGroup[] = [
       { label: "Profile", href: "/profile", icon: UserRoundIcon },
       { label: "Settings", href: "/settings", icon: SettingsIcon },
       { label: "Billing & Attempts", href: "/profile?tab=billing", icon: DollarCircleIcon },
+      { label: "Study Buddy", href: "/profile?tab=buddy", icon: UsersIcon },
     ],
   },
 ];

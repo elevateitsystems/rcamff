@@ -5,11 +5,11 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Lightbulb, List, Tag, ThumbsDown, ThumbsUp, UserRound } from "lucide-react";
 import { use, useEffect, useMemo } from "react";
 import type { GlossaryRegion } from "@/lib/content/glossary";
-import { usePublished } from "@/lib/store/content";
-import { useHydrated } from "@/lib/store/local";
+import { usePublished, usePublishedQuery } from "@/lib/store/content";
 import { recordLearning } from "@/lib/store/learning";
 import { useOptionalSessionUser } from "@/app/components/SessionProvider";
 import { BookmarkButton } from "@/app/components/ui/BookmarkButton";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 const regionImages: Record<GlossaryRegion, string> = {
   Axial: "/assets/chest_xray.png", "Upper Limb": "/assets/chest_xray1.png", "Lower Limb": "/assets/xray_white.png",
@@ -18,20 +18,22 @@ const regionImages: Record<GlossaryRegion, string> = {
 
 export default function GlossaryTermPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const hydrated = useHydrated();
+  const termsQuery = usePublishedQuery("glossary");
   const terms = usePublished("glossary");
+  const hydrated = !termsQuery.loading;
   const sorted = useMemo(() => [...terms].sort((a, b) => a.term.localeCompare(b.term)), [terms]);
   const index = sorted.findIndex((item) => item.slug === slug);
   const term = sorted[index];
   const user = useOptionalSessionUser();
 
   useEffect(() => {
-    if (user && term) recordLearning(user.id, { kind: "glossary", ref: term.slug, label: term.term });
+    if (user && term) recordLearning({ kind: "glossary", ref: term.slug, label: term.term });
   }, [term, user]);
 
   if (!term) {
     return <div className="glossary-page"><div className="glossary-shell glossary-term-shell">
-      {hydrated && <div className="glossary-empty"><p>This term isn&apos;t in the glossary.</p><Link href="/glossary" className="mt-3 inline-flex text-brand-400">Browse all terms →</Link></div>}
+      {!hydrated && <BrandLoader label="Loading term" />}
+      {hydrated && <div className="glossary-empty"><p>{termsQuery.error && !termsQuery.data ? "We couldn't load the glossary. Please refresh the page." : "This term isn't in the glossary."}</p><Link href="/glossary" className="mt-3 inline-flex text-brand-400">Browse all terms →</Link></div>}
     </div></div>;
   }
 

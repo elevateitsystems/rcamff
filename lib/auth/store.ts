@@ -1,143 +1,145 @@
 "use client";
 
-import { useMemo } from "react";
-import type { AccountType, ProfileFields, SessionUser } from "@/lib/session";
-import { createId, readValue, removeValue, useHydrated, useStoredValue, writeValue } from "@/lib/store/local";
+import { toast } from "@/lib/toast";
+import { useMemo, useSyncExternalStore } from "react";
+import type { ProfileFields, SessionUser } from "@/lib/session";
+import { apiUrl } from "@/lib/api/config";
+import { errorMessage } from "@/lib/api/errors";
+import { clearQueries, invalidate, setQueryData, useQuery } from "@/lib/api/query";
+import { authApi, meApi } from "@/lib/api/services";
+import { onTokensChange, readTokens, writeTokens } from "@/lib/api/tokens";
+import type { RegisterRequest, SessionUserView, UserResponse } from "@/lib/api/types";
+import { useHydrated } from "@/lib/store/local";
 
-// Demo-only authentication for Phase 1. Accounts and the session live in this browser's
-// localStorage. There is no backend, database or token: this is NOT a security boundary.
-// Passwords are kept only as a salted SHA-256 hash so plain text is never stored.
+// Authentication against the WriteXrayReports backend. POST /auth/login returns an access token and a
+// rotating refresh token (see lib/api/client.ts); the signed-in user comes from GET /auth/me.
 
-interface Account extends SessionUser {
-  salt: string;
-  passwordHash: string;
-  createdAt: string;
+export type AuthResult = { ok: true; user: SessionUser } | { ok: false; error: string; code?: string };
+
+const ME_KEY = "auth/me";
+
+export function toSessionUser(view: SessionUserView): SessionUser {
+  return {
+    id: view.id,
+    name: view.name,
+    email: view.email,
+    role: view.role,
+    accountType: view.accountType ?? "student",
+    profession: view.profession ?? "",
+    institution: view.institution ?? "",
+    studyYear: view.studyYear ?? "",
+    experience: view.experience ?? "",
+    goal: view.goal ?? "",
+    onboarded: true,
+    plan: view.plan ?? "free",
+    planStartedAt: view.planStartedAt,
+    status: view.status ?? "active",
+  };
 }
 
-interface Session {
-  userId: string;
+// When the session ends anywhere (logout, rejected refresh token, another tab), forget cached data.
+let watching = false;
+let hadSession = false;
+function watchSession() {
+  if (watching || typeof window === "undefined") return;
+  watching = true;
+  hadSession = !!readTokens();
+  onTokensChange(() => {
+    const has = !!readTokens();
+    if (hadSession !== has) clearQueries();
+    hadSession = has;
+  });
 }
 
-export type AuthResult = { ok: true; user: SessionUser } | { ok: false; error: string };
+const subscribeTokens = (callback: () => void) => {
+  watchSession();
+  return onTokensChange(callback);
+};
 
-const ACCOUNTS_KEY = "wxr:auth:accounts";
-const SESSION_KEY = "wxr:auth:session";
-const NO_SESSION: Session | null = null;
-
-const base = { accountType: "student" as AccountType, experience: "", goal: "", onboarded: true };
-
-// Built-in demo accounts (always available). Passwords: demo123student / demo123admin.
-const seedAccounts: Account[] = [
-  { ...base, id: "demo-student-writexray-edu-au", name: "Sarah Jenkins", email: "student@writexray.edu.au", role: "student", profession: "Radiography", institution: "University of Sydney (USYD)", studyYear: "3rd Year (B.Rad.Sci)", plan: "semester", planStartedAt: "2026-07-16", salt: "seed", passwordHash: "c0edcb4195508d20f7423047f953e241b051b3b495e4dc648b4519c4f2657144", createdAt: "2025-05-12T00:00:00.000Z" },
-  { ...base, id: "demo-admin-writexray-edu-au", name: "Dr. Marcus Vance", email: "admin@writexray.edu.au", role: "admin", accountType: "educator", profession: "Radiography", institution: "Monash University", studyYear: "Academic Coordinator", plan: "annual", planStartedAt: "2026-07-16", salt: "seed", passwordHash: "6a667187f480d3c30b595fda8819aa69bf93b8cbaa42ce189c3a764455ac7e5d", createdAt: "2025-01-10T00:00:00.000Z" },
-];
-
-async function hashPassword(salt: string, password: string) {
-  const input = `${salt}:${password}`;
-  if (typeof crypto !== "undefined" && crypto.subtle) {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
-    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  }
-  // Insecure-context fallback (e.g. plain http on a LAN address): a simple non-cryptographic hash.
-  let hash = 5381;
-  for (let index = 0; index < input.length; index += 1) hash = ((hash << 5) + hash + input.charCodeAt(index)) | 0;
-  return `fallback-${(hash >>> 0).toString(16)}`;
-}
-
-const normaliseEmail = (email: string) => email.trim().toLowerCase();
-
-function readAccounts(): Account[] {
-  const stored = readValue<Account[] | null>(ACCOUNTS_KEY, null);
-  if (!stored) return seedAccounts;
-  // Built-in accounts are always present; stored copies (with later profile edits) take precedence.
-  return [...stored, ...seedAccounts.filter((seed) => !stored.some((account) => account.id === seed.id))];
-}
-
-function saveAccounts(accounts: Account[]) {
-  writeValue(ACCOUNTS_KEY, accounts);
-}
-
-function publicUser(account: Account): SessionUser {
-  const { salt, passwordHash, createdAt, ...user } = account;
-  void salt; void passwordHash; void createdAt;
-  // There is no onboarding step: every account is ready to use as soon as it exists.
-  return { ...user, onboarded: true };
+/** The access token's presence, reactive across tabs. */
+export function useHasSession() {
+  return useSyncExternalStore(subscribeTokens, () => !!readTokens(), () => false);
 }
 
 export interface AuthState {
   /** The signed-in user, or null when signed out. */
   user: SessionUser | null;
-  /** False during server rendering and until localStorage has been read in the browser. */
+  /** False during server rendering and until the session has been checked with the backend. */
   ready: boolean;
 }
 
 export function useAuthState(): AuthState {
-  const ready = useHydrated();
-  const session = useStoredValue<Session | null>(SESSION_KEY, NO_SESSION);
-  const accounts = useStoredValue<Account[] | null>(ACCOUNTS_KEY, null);
-  const user = useMemo(() => {
-    if (!session) return null;
-    const account = (accounts ? [...accounts, ...seedAccounts.filter((seed) => !accounts.some((item) => item.id === seed.id))] : seedAccounts).find((item) => item.id === session.userId);
-    return account ? publicUser(account) : null;
-  }, [accounts, session]);
-  return { user, ready };
+  const hydrated = useHydrated();
+  const hasSession = useHasSession();
+  const me = useQuery<UserResponse>(hasSession ? ME_KEY : null, authApi.me);
+  const user = useMemo(() => (me.data?.user ? toSessionUser(me.data.user) : null), [me.data]);
+  return { user: hasSession ? user : null, ready: hydrated && (!hasSession || !!me.data || !!me.error) };
 }
 
-export async function login(emailInput: string, password: string): Promise<AuthResult> {
-  const email = normaliseEmail(emailInput);
-  if (!email || !password) return { ok: false, error: "Please enter your email and password." };
-  const account = readAccounts().find((item) => item.email === email);
-  if (!account || (await hashPassword(account.salt, password)) !== account.passwordHash) return { ok: false, error: "Incorrect email or password." };
-  writeValue<Session>(SESSION_KEY, { userId: account.id });
-  return { ok: true, user: publicUser(account) };
+export async function login(email: string, password: string): Promise<AuthResult> {
+  if (!email.trim() || !password) return { ok: false, error: "Please enter your email and password." };
+  try {
+    const result = await authApi.login(email.trim().toLowerCase(), password);
+    clearQueries();
+    writeTokens({ accessToken: result.accessToken, accessTokenExpiresAt: result.accessTokenExpiresAt, refreshToken: result.refreshToken, refreshTokenExpiresAt: result.refreshTokenExpiresAt });
+    setQueryData<UserResponse>(ME_KEY, { user: result.user });
+    return { ok: true, user: toSessionUser(result.user) };
+  } catch (error) {
+    return { ok: false, error: errorMessage(error, "We couldn't log you in. Please try again."), code: (error as { code?: string }).code };
+  }
 }
 
-export interface RegisterInput {
-  name: string;
-  email: string;
-  password: string;
-  accountType: AccountType;
-  profession: string;
-  institution: string;
-  studyYear: string;
-}
+export type RegisterInput = Omit<RegisterRequest, "accountType"> & { accountType: "student" };
 
+/** Creates a student account (the backend does not sign the new member in). */
 export async function register(input: RegisterInput): Promise<AuthResult> {
-  const email = normaliseEmail(input.email);
-  if (readAccounts().some((item) => item.email === email)) return { ok: false, error: "An account with this email already exists. Try logging in." };
-  const salt = createId("salt");
-  const account: Account = {
-    id: createId("usr"), name: input.name.trim(), email, role: "student", accountType: input.accountType, profession: input.profession, institution: input.institution,
-    studyYear: input.studyYear, experience: "", goal: "", onboarded: true, plan: "free", planStartedAt: null,
-    salt, passwordHash: await hashPassword(salt, input.password), createdAt: new Date().toISOString(),
-  };
-  saveAccounts([...readAccounts(), account]);
-  return { ok: true, user: publicUser(account) };
+  try {
+    const { user } = await authApi.register({ ...input, email: input.email.trim().toLowerCase(), name: input.name.trim() });
+    return { ok: true, user: toSessionUser(user) };
+  } catch (error) {
+    return { ok: false, error: errorMessage(error, "We couldn't create your account. Please try again."), code: (error as { code?: string }).code };
+  }
 }
 
-export function logout() {
-  removeValue(SESSION_KEY);
+/** Ends the session on the backend (best effort) and locally. */
+export async function logout() {
+  const tokens = readTokens();
+  writeTokens(null);
+  clearQueries();
+  if (tokens) toast("You've been signed out safely.", "info", { title: "Signed out" });
+  if (tokens) {
+    // The access token is already discarded locally, so send the refresh token in the body.
+    await fetchLogout(tokens.accessToken, tokens.refreshToken).catch(() => undefined);
+  }
 }
 
-/** Updates the signed-in user's profile or plan. */
-export function updateUser(userId: string, changes: ProfileFields) {
-  const accounts = readAccounts();
-  if (!accounts.some((account) => account.id === userId)) return;
-  saveAccounts(accounts.map((account) => (account.id === userId ? { ...account, ...changes } : account)));
+async function fetchLogout(accessToken: string, refreshToken: string) {
+  await fetch(apiUrl("/auth/logout"), { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` }, body: JSON.stringify({ refreshToken }) });
 }
 
-/** Demo password reset: sets a new password for an existing account (no email is sent). */
-export async function resetPassword(emailInput: string, password: string): Promise<AuthResult> {
-  const email = normaliseEmail(emailInput);
-  const accounts = readAccounts();
-  const account = accounts.find((item) => item.email === email);
-  if (!account) return { ok: false, error: "No account was found for that email address." };
-  const salt = createId("salt");
-  const updated = { ...account, salt, passwordHash: await hashPassword(salt, password) };
-  saveAccounts(accounts.map((item) => (item.id === account.id ? updated : item)));
-  return { ok: true, user: publicUser(updated) };
+/** Updates the signed-in member's own profile (PATCH /me). */
+export async function updateUser(changes: ProfileFields): Promise<SessionUser> {
+  const { user } = await meApi.updateProfile(changes);
+  setQueryData<UserResponse>(ME_KEY, { user });
+  return toSessionUser(user);
 }
 
-export function accountExists(emailInput: string) {
-  return readAccounts().some((item) => item.email === normaliseEmail(emailInput));
+/** Reloads the signed-in user (e.g. after a plan change). */
+export function refreshUser() {
+  invalidate(ME_KEY);
+}
+
+/** Emails a reset link. Always succeeds for a valid email (the backend never reveals whether an account exists). */
+export async function requestPasswordReset(email: string) {
+  return authApi.forgotPassword(email.trim().toLowerCase());
+}
+
+/** Sets a new password with the emailed single-use token (signs out every device). */
+export async function resetPassword(token: string, password: string) {
+  return authApi.resetPassword(token, password);
+}
+
+/** Changes the password of the signed-in member (signs out other devices). */
+export async function changePassword(currentPassword: string, newPassword: string) {
+  return authApi.changePassword(currentPassword, newPassword);
 }

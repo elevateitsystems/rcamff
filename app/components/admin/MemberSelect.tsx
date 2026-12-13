@@ -3,8 +3,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { designationMeta, type Designation } from "@/lib/faculty";
-import { facultyMembers, useUsers, type UserRecord } from "@/lib/store/users";
+import { useFaculty, type Faculty } from "@/lib/store/users";
 import { DesignationBadge, MemberAvatar } from "@/app/components/ui/Attribution";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 interface MemberSelectProps {
   value: string;
@@ -15,11 +16,12 @@ interface MemberSelectProps {
   placeholder?: string;
 }
 
-const searchText = (member: UserRecord) => `${member.name} ${member.credentials ?? ""} ${member.email} ${designationMeta(member.designation)?.label ?? ""}`.toLowerCase();
+const searchText = (member: Faculty) => `${member.name} ${member.credentials ?? ""} ${member.email ?? ""} ${designationMeta(member.designation)?.label ?? ""}`.toLowerCase();
 
-/** Searchable member dropdown showing each member's name, post-nominals and academic designation. */
+/** Searchable faculty dropdown (GET /admin/faculty) showing each member's name, post-nominals and designation. */
 export function MemberSelect({ value, onChange, label, preferred, placeholder = "Select a member…" }: MemberSelectProps) {
-  const users = useUsers();
+  const faculty = useFaculty();
+  const users = useMemo(() => faculty.data ?? [], [faculty.data]);
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -30,8 +32,8 @@ export function MemberSelect({ value, onChange, label, preferred, placeholder = 
   const selected = users.find((user) => user.id === value);
   const options = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return facultyMembers(users)
-      .filter((member) => member.status === "active" || member.id === value)
+    return users
+      .filter((member) => member.active || member.id === value)
       .filter((member) => !term || searchText(member).includes(term))
       .sort((a, b) => Number(b.designation === preferred) - Number(a.designation === preferred) || a.name.localeCompare(b.name));
   }, [preferred, query, users, value]);
@@ -64,7 +66,7 @@ export function MemberSelect({ value, onChange, label, preferred, placeholder = 
         {selected ? (
           <>
             <MemberAvatar member={selected} size="sm" />
-            <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-white">{selected.name}</span><span className="block truncate text-[11px] text-white/55">{selected.credentials || selected.email}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-white">{selected.name}</span><span className="block truncate text-[11px] text-white/55">{selected.credentials || selected.email || ""}</span></span>
             <DesignationBadge member={selected} className="hidden sm:inline-flex" />
           </>
         ) : <span className="flex-1 py-1.5 text-white/45">{placeholder}</span>}
@@ -78,13 +80,13 @@ export function MemberSelect({ value, onChange, label, preferred, placeholder = 
             <input ref={search} value={query} onChange={(event) => { setQuery(event.target.value); setCursor(0); }} placeholder="Search name, post-nominals or designation…" aria-label={`Search ${label.toLowerCase()}`} aria-controls={listId} className="h-11 w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40" />
           </label>
           <ul id={listId} role="listbox" aria-label={label} className="max-h-72 overflow-y-auto p-1.5">
-            {options.length === 0 && <li className="px-3 py-4 text-center text-xs text-white/50">No members match “{query}”.</li>}
+            {faculty.loading ? <li className="px-3 py-4 text-center"><BrandLoader variant="inline" label="Loading faculty" /></li> : faculty.error && !faculty.data ? <li className="px-3 py-4 text-center text-xs text-red-200">Faculty couldn&apos;t be loaded.</li> : options.length === 0 && <li className="px-3 py-4 text-center text-xs text-white/50">{query ? <>No faculty match “{query}”.</> : "No active faculty yet — add them in User Management."}</li>}
             {options.map((member, index) => (
               <li key={member.id} role="option" aria-selected={member.id === value}>
                 <button type="button" onClick={() => choose(member.id)} onMouseEnter={() => setCursor(index)}
                   className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition ${index === cursor ? "bg-white/[0.07]" : ""}`}>
                   <MemberAvatar member={member} size="sm" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-white">{member.name}</span><span className="block truncate text-[11px] text-white/55">{member.credentials || member.email}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-white">{member.name}</span><span className="block truncate text-[11px] text-white/55">{member.credentials || member.email || ""}</span></span>
                   <DesignationBadge member={member} />
                   {member.id === value && <Check className="h-4 w-4 shrink-0 text-brand-400" />}
                 </button>
