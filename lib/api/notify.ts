@@ -48,6 +48,8 @@ const rules: Rule[] = [
   { method: "POST", path: /^\/admin\/pricing\/restore-defaults$/, success: { title: "Defaults restored", message: "Pricing has been reset.", tone: "info" } },
   { method: "POST", path: /^\/admin\/members$/, success: { title: "Admin added", message: "The new admin account has been created." } },
   { method: "PATCH", path: /^\/admin\/members\//, success: { title: "Member updated", message: "The account status has been changed." } },
+  { method: "POST", path: /^\/admin\/members\/[^/]+\/tokens$/, success: { title: "Attempts updated", message: "The Examiner attempt balance has been adjusted." } },
+  { method: "POST", path: /^\/admin\/payments\/[^/]+\/refund$/, success: { title: "Payment refunded", message: "The purchase has been reversed and the member notified." } },
   { method: "POST", path: /^\/admin\/faculty$/, success: { title: "Faculty added", message: "The faculty member has been created." } },
   { method: "PATCH", path: /^\/admin\/faculty\//, success: { title: "Faculty updated", message: "Your changes have been saved." } },
   { method: "DELETE", path: /^\/admin\/faculty\//, success: { title: "Faculty removed", message: "The faculty member has been deleted.", tone: "info" } },

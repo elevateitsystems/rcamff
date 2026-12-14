@@ -9,6 +9,8 @@ import { errorMessage } from "@/lib/api/errors";
 import { designations, designationTitle, type Designation } from "@/lib/faculty";
 import { usePricing } from "@/lib/store/pricing";
 import { formatDate } from "@/lib/progress";
+import { Dialog } from "@/app/components/ui/Dialog";
+import { grantTokens } from "@/lib/store/payments";
 import { createAdmin, createFaculty, deleteFaculty, setMemberStatus, updateFaculty, useFaculty, useFacultyCredits, useMembers, type Faculty, type Member } from "@/lib/store/users";
 import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
@@ -77,6 +79,9 @@ export default function AdminUsersPage() {
   const [busy, setBusy] = useState(false);
   const [addingAdmin, setAddingAdmin] = useState(false);
   const [adminDraft, setAdminDraft] = useState({ name: "", email: "" });
+  const [adjusting, setAdjusting] = useState<Member | null>(null);
+  const [adjustment, setAdjustment] = useState({ amount: "1", reason: "" });
+  const [adjustError, setAdjustError] = useState("");
 
   const visibleMembers = useMemo(() => members.filter((member) => {
     if (filter === "suspended" ? member.status !== "suspended" : filter !== "all" && member.role !== filter) return false;
@@ -90,6 +95,26 @@ export default function AdminUsersPage() {
 
   const report = (message: string) => { setError(""); setNotice(message); };
   const fail = (reason: unknown, fallback: string) => { setNotice(""); setError(errorMessage(reason, fallback)); };
+
+  const openAdjust = (member: Member) => { setAdjusting(member); setAdjustment({ amount: "1", reason: "" }); setAdjustError(""); };
+  const submitAdjust = async () => {
+    if (!adjusting || busy) return;
+    const amount = Number(adjustment.amount);
+    const reason = adjustment.reason.trim();
+    if (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 100) return setAdjustError("Enter a whole number of attempts between -100 and 100 (not 0).");
+    if (!reason) return setAdjustError("Add a short reason — it appears in the member's billing history.");
+    setBusy(true);
+    setAdjustError("");
+    try {
+      const result = await grantTokens(adjusting.id, amount, reason);
+      report(`${adjusting.name}: ${amount > 0 ? "+" : ""}${amount} Examiner attempt${Math.abs(amount) === 1 ? "" : "s"} (${result.remaining} remaining).`);
+      setAdjusting(null);
+    } catch (reason) {
+      setAdjustError(errorMessage(reason, "The attempts couldn't be adjusted. Please try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const toggleStatus = async (member: Member) => {
     const status = member.status === "active" ? "suspended" : "active";
@@ -210,7 +235,7 @@ export default function AdminUsersPage() {
                 <td className="whitespace-nowrap px-3 py-3 text-[11px] leading-5 text-white/70">{member.role === "admin" ? (member.superAdmin ? "Super admin" : "Admin") : "Student"}<br /><span className="text-white/50">{(plans[member.plan] ?? plans.free).name}</span></td>
                 <td className="whitespace-nowrap px-3 py-3 text-[11px] leading-5 text-white/70">Joined {formatDate(member.joinedAt)}<br /><span className="text-white/50">{member.lastActiveAt ? `Active ${formatDate(member.lastActiveAt)}` : member.canSignIn ? "Not signed in yet" : "Invitation pending"}</span></td>
                 <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${member.status === "active" ? "bg-brand-400/15 text-brand-300" : "bg-red-500/15 text-red-300"}`}>{member.status === "active" ? "Active" : "Suspended"}</span></td>
-                <td className="px-3 py-3 text-right">{member.id === currentUser.id ? <span className="px-3 py-1.5 text-[11px] text-white/40">You</span> : (member.role === "admin" && !me?.superAdmin) ? <span className="px-3 py-1.5 text-[11px] text-white/40" title="Only a super admin can suspend admins">—</span> : <button type="button" onClick={() => toggleStatus(member)} className={`rounded-md px-3 py-1.5 text-[11px] font-semibold ${member.status === "active" ? "text-red-300 hover:bg-red-500/10" : "text-brand-300 hover:bg-white/5"}`}>{member.status === "active" ? "Suspend" : "Reactivate"}</button>}</td>
+                <td className="px-3 py-3 text-right"><div className="flex items-center justify-end gap-1">{member.role === "student" && <button type="button" onClick={() => openAdjust(member)} className="rounded-md px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:bg-white/5">Attempts</button>}{member.id === currentUser.id ? <span className="px-3 py-1.5 text-[11px] text-white/40">You</span> : (member.role === "admin" && !me?.superAdmin) ? <span className="px-3 py-1.5 text-[11px] text-white/40" title="Only a super admin can suspend admins">—</span> : <button type="button" onClick={() => toggleStatus(member)} className={`rounded-md px-3 py-1.5 text-[11px] font-semibold ${member.status === "active" ? "text-red-300 hover:bg-red-500/10" : "text-brand-300 hover:bg-white/5"}`}>{member.status === "active" ? "Suspend" : "Reactivate"}</button>}</div></td>
               </tr>
             ))}
           </tbody>
@@ -305,6 +330,20 @@ export default function AdminUsersPage() {
           </div>
         </div>
       )}
+
+      <Dialog
+        open={!!adjusting}
+        onClose={() => (busy ? undefined : setAdjusting(null))}
+        title="Adjust Examiner attempts"
+        description={adjusting ? <>Add or remove Examiner attempts for <b>{adjusting.name}</b>. Use a positive number to add and a negative number to remove; the balance can&apos;t go below zero.</> : undefined}
+        footer={<><button type="button" onClick={() => setAdjusting(null)} disabled={busy} className="rounded-lg border border-border-subtle px-4 py-2 text-xs font-semibold text-white/80 disabled:opacity-50">Cancel</button><button type="button" onClick={submitAdjust} disabled={busy} className="rounded-lg bg-brand-500 px-4 py-2 text-xs font-bold text-background hover:brightness-110 disabled:opacity-50">{busy ? "Saving…" : "Apply adjustment"}</button></>}
+      >
+        <div className="space-y-3">
+          <label className="block"><span className="mb-1.5 block text-xs font-semibold text-white/80">Attempts (-100 to 100)</span><input type="number" step={1} min={-100} max={100} value={adjustment.amount} onChange={(event) => setAdjustment((current) => ({ ...current, amount: event.target.value }))} className={fieldClass} /></label>
+          <label className="block"><span className="mb-1.5 block text-xs font-semibold text-white/80">Reason</span><input value={adjustment.reason} maxLength={160} onChange={(event) => setAdjustment((current) => ({ ...current, reason: event.target.value }))} placeholder="e.g. Goodwill credit after a technical issue" className={fieldClass} /></label>
+          {adjustError && <p role="alert" className="text-xs text-red-200">{adjustError}</p>}
+        </div>
+      </Dialog>
     </main>
   );
 }

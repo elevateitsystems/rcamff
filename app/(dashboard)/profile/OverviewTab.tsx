@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Activity, ArrowRight, BarChart3, CalendarDays, Coins, FileText, Mail, Save, Settings2, Target, UserRound, WalletCards } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
 import { initials } from "@/app/components/SidebarContent";
 import { updateUser } from "@/lib/auth/store";
 import { errorMessage } from "@/lib/api/errors";
-import { formatDate, summariseProgress } from "@/lib/progress";
+import { formatDate } from "@/lib/progress";
+import { useProgress } from "@/lib/store/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { useReports } from "@/lib/store/reports";
 import { Card, CardHead, Stat } from "./ProfileCard";
@@ -34,7 +35,7 @@ export function OverviewTab({ adminOnly = false }: { adminOnly?: boolean }) {
       setState({ error: errorMessage(error, "We couldn't save your details. Please try again.") });
     }
   };
-  const progress = useMemo(() => summariseProgress(reports), [reports]);
+  const { progress } = useProgress(reports);
   const isStudent = user.accountType === "student";
 
   return (

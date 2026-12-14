@@ -28,7 +28,6 @@ export interface ProgressSummary {
   strengths: DomainAverage[];
   weaknesses: DomainAverage[];
   regions: Array<{ region: string; average: number; count: number }>;
-  hasSample: boolean;
 }
 
 const dayKey = (iso: string) => iso.slice(0, 10);
@@ -82,7 +81,6 @@ export function summariseProgress(reports: ReportRecord[]): ProgressSummary {
     strengths: ordered.length ? ranked.filter((domain) => domain.average >= 70).slice(0, 3) : [],
     weaknesses: ordered.length ? [...ranked].reverse().filter((domain) => domain.average < 75).slice(0, 3) : [],
     regions: [...byRegion.entries()].map(([region, values]) => ({ region, average: average(values) ?? 0, count: values.length })).sort((a, b) => a.average - b.average),
-    hasSample: ordered.some((report) => report.sample),
   };
 }
 
@@ -102,6 +100,16 @@ export function recommendNextCase<T extends { id: string; region: string }>(case
     pool.find((item) => !attempted.has(item.id)) ??
     [...pool].sort((a, b) => bestScoreFor(reports, a.id) - bestScoreFor(reports, b.id))[0]
   );
+}
+
+/**
+ * The next case to show: the one the server recommends (GET /me/progress) when the student can open it,
+ * otherwise the local fallback above.
+ */
+export function chooseNextCase<T extends { id: string; region: string }>(cases: T[], reports: ReportRecord[], recommendedId: string | null | undefined, options: { excludeId?: string; canOpen?: (item: T) => boolean } = {}): T | undefined {
+  const recommended = recommendedId ? cases.find((item) => item.id === recommendedId) : undefined;
+  if (recommended && recommended.id !== options.excludeId && (!options.canOpen || options.canOpen(recommended))) return recommended;
+  return recommendNextCase(cases, reports, options);
 }
 
 export function bestScoreFor(reports: ReportRecord[], caseId: string) {

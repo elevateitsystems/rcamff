@@ -8,9 +8,9 @@ import type { UserSettings } from "@/lib/store/settings";
 import { api, newIdempotencyKey } from "./client";
 import type {
   AdminDashboardResponse, AttemptListItem, AttemptResponse, AuthTokensResponse, BillingResponse, CheckoutResponse, CoachMessageView, CoachRequest,
-  CreditedCase, DraftView, EntitlementsResponse, FacultyView, GlossaryTerm, GoldStandard, ImportPreview, ImportResult, KnowledgeArticle, LastImport,
-  LearningStateResponse, MemberView, OkResponse, PricingConfig, PricingResponse, PublishStatus, ReferralView, ReferralsResponse, RegisterRequest,
-  ReportView, StartAttemptResponse, StudentCase, SubmitAttemptResponse, Testimonial, ToolkitResource, UpdateProfileRequest, UploadPurpose, UploadResponse, UserResponse,
+  AdminPaymentView, CreditedCase, DraftView, EntitlementsResponse, FacultyView, GlossaryTerm, GoldStandard, ImportPreview, ImportResult, KnowledgeArticle, LastImport,
+  GrantTokensResponse, LearningStateResponse, MemberView, OkResponse, PricingConfig, PricingResponse, PublishStatus, ReferralView, ReferralsResponse, RegisterRequest,
+  ProgressResponse, ReportView, StartAttemptResponse, StudentCase, SubmitAttemptResponse, Testimonial, ToolkitResource, UpdateProfileRequest, UploadPurpose, UploadResponse, UserResponse,
 } from "./types";
 
 const enc = encodeURIComponent;
@@ -69,6 +69,7 @@ export const practiceApi = {
     api.post<ReportView>("/me/reports/coach", body, { idempotencyKey }),
   reports: () => api.get<{ reports: ReportView[] }>("/me/reports").then((data) => data.reports),
   report: (id: string) => api.get<ReportView>(`/me/reports/${enc(id)}`),
+  progress: () => api.get<ProgressResponse>("/me/progress"),
   startAttempt: (caseId: string) => api.post<StartAttemptResponse>("/me/exam-attempts", { caseId }),
   attempts: (status?: "active" | "submitted") => api.get<{ attempts: AttemptListItem[]; serverNow: string }>("/me/exam-attempts", { query: { status } }),
   attempt: (id: string) => api.get<AttemptResponse>(`/me/exam-attempts/${enc(id)}`),
@@ -117,6 +118,9 @@ export const adminApi = {
   createFaculty: (body: { name: string; email?: string | null; credentials?: string; designation?: Designation | null; founding?: boolean }) => api.post<FacultyView>("/admin/faculty", body),
   updateFaculty: (id: string, body: { name?: string; email?: string | null; credentials?: string; designation?: Designation | null; founding?: boolean; active?: boolean }) => api.patch<FacultyView>(`/admin/faculty/${enc(id)}`, body),
   deleteFaculty: (id: string) => api.delete<void>(`/admin/faculty/${enc(id)}`),
+  payments: (query?: { status?: AdminPaymentView["status"]; q?: string }) => api.get<{ payments: AdminPaymentView[] }>("/admin/payments", { query }).then((data) => data.payments),
+  refundPayment: (id: string) => api.post<AdminPaymentView>(`/admin/payments/${enc(id)}/refund`),
+  grantTokens: (memberId: string, amount: number, label: string) => api.post<GrantTokensResponse>(`/admin/members/${enc(memberId)}/tokens`, { amount, label }),
   facultyCredits: (id: string) => api.get<{ cases: CreditedCase[] }>(`/admin/faculty/${enc(id)}/credits`).then((data) => data.cases),
 };
 

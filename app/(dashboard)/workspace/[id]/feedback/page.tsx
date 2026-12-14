@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, ChevronDow
 import { caseTypeLabel } from "@/lib/demo-data";
 import { caseLocked } from "@/lib/entitlements";
 import { reportDomains, type DomainResult } from "@/lib/feedback/engine";
-import { formatDateTime, recommendNextCase } from "@/lib/progress";
+import { chooseNextCase, formatDateTime } from "@/lib/progress";
+import { useProgress } from "@/lib/store/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { usePublished, usePublishedCaseQuery } from "@/lib/store/content";
 import { useReportQuery, useReports, type ReportRecord } from "@/lib/store/reports";
@@ -87,13 +88,14 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
   const hydrated = !caseQuery.loading && !reportQuery.loading;
   const loadFailed = [caseQuery.error, reportQuery.error].some((error) => error && !isApiError(error, "NOT_FOUND"));
   const reports = useReports(user.id);
+  const { recommendedCaseId } = useProgress(reports);
   const cases = usePublished("cases");
   const articles = usePublished("articles");
   const entitlements = useEntitlements(user);
   const [tab, setTab] = useState<TabId>(tabs.some((item) => item.id === query.tab) ? (query.tab as TabId) : "feedback");
   const [openDomains, setOpenDomains] = useState<string[]>([]);
 
-  const nextCase = useMemo(() => recommendNextCase(cases, reports, { excludeId: id, canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, id, entitlements]);
+  const nextCase = useMemo(() => chooseNextCase(cases, reports, recommendedCaseId, { excludeId: id, canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, recommendedCaseId, id, entitlements]);
   const titleFor = (slug: string) => articles.find((article) => article.slug === slug)?.title;
   const recommended = (report?.feedback.recommendedArticles ?? []).map((slug) => articles.find((article) => article.slug === slug)).filter((article): article is NonNullable<typeof article> => Boolean(article));
 
@@ -130,7 +132,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
       <Panel className="mt-4 p-5 sm:p-6">
         <div className="grid items-center gap-6 lg:grid-cols-[1fr_auto]">
           <div className="min-w-0">
-            <div className="flex flex-wrap gap-1.5"><Chip tone="brand">{caseData.code}</Chip><Chip tone={isCoach ? "coach" : "exam"}>{isCoach ? "Coach Mode" : "Examiner Mode"}</Chip><Chip>{caseData.difficulty}</Chip><Chip>{caseTypeLabel(caseData)}</Chip>{report.sample && <Chip>Sample report</Chip>}</div>
+            <div className="flex flex-wrap gap-1.5"><Chip tone="brand">{caseData.code}</Chip><Chip tone={isCoach ? "coach" : "exam"}>{isCoach ? "Coach Mode" : "Examiner Mode"}</Chip><Chip>{caseData.difficulty}</Chip><Chip>{caseTypeLabel(caseData)}</Chip></div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{caseData.title}</h1>
             <p className="mt-1 text-xs text-white/50">Submitted {formatDateTime(report.submittedAt)} · {feedback.wordCount} words</p>
             <div className="mt-4 rounded-lg border border-border-subtle bg-background p-4">
