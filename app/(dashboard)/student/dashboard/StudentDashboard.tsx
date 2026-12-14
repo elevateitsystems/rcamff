@@ -94,7 +94,7 @@ export function StudentDashboard() {
   const activity = useMemo(() => {
     const items = [
       ...reports.slice(0, 6).map((report) => ({ key: report.id, at: report.submittedAt, label: `Submitted ${report.caseCode} in ${report.mode === "coach" ? "Coach" : "Examiner"} Mode`, detail: `${report.feedback.score}% · ${report.feedback.gradeLabel}`, href: `/workspace/${report.caseId}/feedback?report=${report.id}`, icon: FileText })),
-      ...learning.activity.slice(0, 6).map((event) => ({ key: `${event.kind}-${event.ref}`, at: event.at, label: `${event.kind === "article" ? "Read" : event.kind === "glossary" ? "Looked up" : "Opened"} ${event.label}`, detail: event.kind === "article" ? "Knowledge Base" : event.kind === "glossary" ? "Glossary" : "Reporting Toolkit", href: event.kind === "article" ? `/knowledge-base/${event.ref}` : event.kind === "glossary" ? `/glossary/${event.ref}` : "/toolkit", icon: event.kind === "article" ? LibraryBig : BookOpen })),
+      ...learning.activity.slice(0, 6).map((event, index) => ({ key: `${event.kind}-${event.ref}-${event.at}-${index}`, at: event.at, label: `${event.kind === "article" ? "Read" : event.kind === "glossary" ? "Looked up" : "Opened"} ${event.label}`, detail: event.kind === "article" ? "Knowledge Base" : event.kind === "glossary" ? "Glossary" : "Reporting Toolkit", href: event.kind === "article" ? `/knowledge-base/${event.ref}` : event.kind === "glossary" ? `/glossary/${event.ref}` : "/toolkit", icon: event.kind === "article" ? LibraryBig : BookOpen })),
     ];
     return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
   }, [learning.activity, reports]);
