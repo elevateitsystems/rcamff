@@ -33,7 +33,6 @@ interface Row {
   draftId?: string;
   attemptId?: string;
   expired?: boolean;
-  sample?: boolean;
 }
 
 const statusLabel: Record<Status, string> = { draft: "Draft", "in-progress": "Exam in progress", submitted: "Submitted" };
@@ -70,7 +69,7 @@ export default function MyReportsPage() {
       const left = attemptSecondsLeft(attempt);
       return { key: attempt.id, status: "in-progress", caseId: attempt.caseId, caseCode: item?.code ?? attempt.caseCode ?? attempt.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "exam", date: attempt.startedAt, score: null, detail: left > 0 ? `${Math.ceil(left / 60)} min remaining` : "Time expired — submit for marking", attemptId: attempt.id, expired: left === 0 };
     });
-    const reportRows: Row[] = reports.map((report) => ({ key: report.id, status: "submitted", caseId: report.caseId, caseCode: report.caseCode, caseTitle: report.caseTitle, region: report.region, mode: report.mode, date: report.submittedAt, score: report.feedback.score, detail: `${report.feedback.gradeLabel}${report.timedOut ? " · submitted at time limit" : ""}`, reportId: report.id, sample: report.sample }));
+    const reportRows: Row[] = reports.map((report) => ({ key: report.id, status: "submitted", caseId: report.caseId, caseCode: report.caseCode, caseTitle: report.caseTitle, region: report.region, mode: report.mode, date: report.submittedAt, score: report.feedback.score, detail: `${report.feedback.gradeLabel}${report.timedOut ? " · submitted at time limit" : ""}`, reportId: report.id }));
     return [...attemptRows, ...draftRows, ...reportRows].sort((a, b) => (a.status === "submitted" ? 1 : 0) - (b.status === "submitted" ? 1 : 0) || b.date.localeCompare(a.date));
   }, [account.attempts, cases, drafts, reports]);
 
@@ -127,7 +126,7 @@ export default function MyReportsPage() {
                   <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-xs font-bold ${row.score === null ? "border-border-subtle text-white/50" : scoreTone(row.score)}`}>{row.score === null ? (row.status === "draft" ? <PencilLine className="h-4 w-4" /> : <Timer className="h-4 w-4" />) : `${row.score}%`}</span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{row.caseTitle}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5"><Chip>{row.caseCode}</Chip><Chip tone={row.mode === "coach" ? "coach" : "exam"}>{row.mode === "coach" ? "Coach" : "Examiner"}</Chip><Chip tone={row.status === "submitted" ? "brand" : "warn"}>{statusLabel[row.status]}</Chip>{row.sample && <Chip>Sample</Chip>}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5"><Chip>{row.caseCode}</Chip><Chip tone={row.mode === "coach" ? "coach" : "exam"}>{row.mode === "coach" ? "Coach" : "Examiner"}</Chip><Chip tone={row.status === "submitted" ? "brand" : "warn"}>{statusLabel[row.status]}</Chip></div>
                   </div>
                 </div>
                 <div className="text-xs text-white/60"><p>{row.status === "submitted" ? `Submitted ${formatDate(row.date)}` : row.status === "draft" ? `Saved ${formatDateTime(row.date)}` : `Started ${formatDateTime(row.date)}`}</p><p className="text-white/45">{row.region} · {row.detail}</p></div>

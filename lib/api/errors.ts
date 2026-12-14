@@ -33,8 +33,8 @@ const fallbackMessages: Partial<Record<ApiErrorCode, string>> = {
 /** A user-facing message for any thrown value (the backend's own message when it sent one). */
 export function errorMessage(error: unknown, fallback = "Something went wrong. Please try again.") {
   if (error instanceof ApiError) {
-    const fields = error.fields ? Object.values(error.fields).filter(Boolean) : [];
-    if (error.code === "VALIDATION_ERROR" && fields.length) return fields[0];
+    const fields = error.fields ? [...new Set(Object.values(error.fields).filter(Boolean))] : [];
+    if (error.code === "VALIDATION_ERROR" && fields.length) return fields.slice(0, 3).join(" ");
     return error.message || fallbackMessages[error.code] || fallback;
   }
   return error instanceof Error && error.message ? error.message : fallback;

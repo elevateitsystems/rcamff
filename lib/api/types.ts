@@ -137,7 +137,6 @@ export interface ReportView {
   timedOut?: boolean;
   feedback: FeedbackResult;
   goldStandard?: GoldStandard;
-  sample?: boolean;
 }
 export interface AttemptView {
   id: string;
@@ -232,3 +231,30 @@ export interface ImportRow { row: number; kbId: string; title: string; region?: 
 export interface ImportPreview { id: string; fileName: string; columns: string[]; counts: { rows: number; new: number; update: number; unchanged: number; error: number }; rows: ImportRow[] }
 export interface ImportResult { added: string[]; updated: number; skipped: number; appliedAt: string }
 export interface LastImport { at: string; file: string; added: number; updated: number; skipped: number }
+
+/** GET /me/progress (R4): the server's own summary of the member's submitted reports. */
+export interface ProgressResponse {
+  timeline: Array<{ mode: "coach" | "exam"; date: string; score: number }>;
+  domains: Array<{ key: string; title: string; average: number }>;
+  strengths: Array<{ key: string; title: string; average: number }>;
+  weaknesses: Array<{ key: string; title: string; average: number }>;
+  regions: Array<{ region: string; average: number; count: number }>;
+  totalReports: number;
+  averageScore: number | null;
+  bestScore: number | null;
+  latestScore: number | null;
+  trend: number | null;
+  streakDays: number;
+  casesCompleted: number;
+  coachReports: number;
+  examReports: number;
+  examAverage: number | null;
+  recommendedCaseId: string | null;
+}
+
+/** GET /admin/payments (admin view of a payment, with the purchasing member). */
+export interface AdminPaymentView extends PaymentView {
+  member: { id: string; name: string; email: string };
+  tokens: number;
+}
+export interface GrantTokensResponse { grant: TokenGrantView; remaining: number }

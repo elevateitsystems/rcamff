@@ -60,6 +60,12 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-xs text-white/55">Plans, Examiner top-ups and Exam Elite™</p>
           <p className="mt-4 flex items-center justify-between text-xs text-white/70"><span>{formatAud(plans.semester.priceAud)} Semester · {formatAud(plans.annual.priceAud)} Annual</span><ArrowRight className="h-4 w-4 text-brand-400 transition group-hover:translate-x-0.5" /></p>
         </Link>
+        <Link href="/admin/payments" className="group rounded-xl border border-border-subtle bg-surface p-5 transition hover:border-brand-400">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-brand-400"><CircleDollarSign className="h-5 w-5" /></span>
+          <h2 className="mt-4 text-base font-bold">Payments</h2>
+          <p className="mt-1 text-xs text-white/55">Purchases, receipts and refunds</p>
+          <p className="mt-4 flex items-center justify-between text-xs text-white/70"><span>{hydrated ? `${formatAud(stats!.revenue.totalAud)} total · ${stats!.revenue.paidPayments} paid` : "Loading…"}</span><ArrowRight className="h-4 w-4 text-brand-400 transition group-hover:translate-x-1" /></p>
+        </Link>
         <Link href="/admin/users" className="group rounded-xl border border-border-subtle bg-surface p-5 transition hover:border-brand-400">
           <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-brand-400"><Users className="h-5 w-5" /></span>
           <h2 className="mt-4 text-base font-bold">User Management</h2>

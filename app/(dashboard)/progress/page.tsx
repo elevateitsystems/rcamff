@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { BarChartIcon, CheckIcon, FileTextIcon, RocketIcon, TargetIcon, TrophyIcon } from "@/app/components/icons";
 import { useSessionUser } from "@/app/components/SessionProvider";
-import { domainArticles, formatDate, recommendNextCase, summariseProgress } from "@/lib/progress";
+import { chooseNextCase, domainArticles, formatDate } from "@/lib/progress";
+import { useProgress } from "@/lib/store/progress";
 import { usePublished } from "@/lib/store/content";
 import { useReports, useReportsQuery } from "@/lib/store/reports";
 import { useLearning } from "@/lib/store/learning";
@@ -51,8 +52,8 @@ export default function ProgressPage() {
   const articles = usePublished("articles");
   const learning = useLearning(user.id);
   const entitlements = useEntitlements(user);
-  const progress = useMemo(() => summariseProgress(reports), [reports]);
-  const nextCase = useMemo(() => recommendNextCase(cases, reports, { canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, entitlements]);
+  const { progress, recommendedCaseId } = useProgress(reports);
+  const nextCase = useMemo(() => chooseNextCase(cases, reports, recommendedCaseId, { canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, recommendedCaseId, entitlements]);
   const weakRegions = progress.regions.filter((region) => region.average < 70).slice(0, 3);
   const practiseCases = useMemo(() => cases.filter((item) => weakRegions.some((region) => region.region === item.region) || !reports.some((report) => report.caseId === item.id)).slice(0, 4), [cases, reports, weakRegions]);
 
@@ -152,7 +153,7 @@ export default function ProgressPage() {
           <article className="rounded-lg border border-border-subtle bg-surface p-5 shadow-xl">
             <h2 className="text-base font-bold">Learning history</h2>
             <p className="mt-1 text-xs text-white/55">Resources you&apos;ve opened recently.</p>
-            {learning.activity.length ? <ul className="mt-4 space-y-2.5 text-xs">{learning.activity.slice(0, 6).map((event) => <li key={`${event.kind}-${event.ref}`} className="flex items-center justify-between gap-3"><Link href={event.kind === "article" ? `/knowledge-base/${event.ref}` : event.kind === "glossary" ? `/glossary/${event.ref}` : "/toolkit"} className="truncate font-semibold hover:text-brand-300">{event.label}</Link><span className="shrink-0 text-white/45">{event.kind === "article" ? "Knowledge Base" : event.kind === "glossary" ? "Glossary" : "Toolkit"} · {formatDate(event.at)}</span></li>)}</ul> : <p className="mt-4 text-xs text-white/55">Open Knowledge Base articles, Glossary entries or Toolkit checklists and they&apos;ll appear here.</p>}
+            {learning.activity.length ? <ul className="mt-4 space-y-2.5 text-xs">{learning.activity.slice(0, 6).map((event, index) => <li key={`${event.kind}-${event.ref}-${event.at}-${index}`} className="flex items-center justify-between gap-3"><Link href={event.kind === "article" ? `/knowledge-base/${event.ref}` : event.kind === "glossary" ? `/glossary/${event.ref}` : "/toolkit"} className="truncate font-semibold hover:text-brand-300">{event.label}</Link><span className="shrink-0 text-white/45">{event.kind === "article" ? "Knowledge Base" : event.kind === "glossary" ? "Glossary" : "Toolkit"} · {formatDate(event.at)}</span></li>)}</ul> : <p className="mt-4 text-xs text-white/55">Open Knowledge Base articles, Glossary entries or Toolkit checklists and they&apos;ll appear here.</p>}
           </article>
           <article className="rounded-lg border border-border-subtle bg-surface p-5 shadow-xl">
             <h2 className="text-base font-bold">Recommended resources</h2>
@@ -165,7 +166,7 @@ export default function ProgressPage() {
           <div className="flex items-center justify-between p-5"><h2 className="text-base font-bold">Recent Reports</h2><Link href="/my-reports" className="text-xs font-semibold text-brand-400">View all reports</Link></div>
           <ul className="divide-y divide-border-subtle border-t border-border-subtle">
             {reports.slice(0, 5).map((report) => (
-              <li key={report.id} className="flex items-center justify-between gap-4 px-5 py-3 text-xs"><span className="min-w-0"><span className="block truncate font-semibold">{report.caseCode} · {report.caseTitle}{report.sample && <span className="ml-2 rounded-full border border-border-subtle px-1.5 py-0.5 text-[10px] text-white/55">Sample</span>}</span><span className="text-white/50">{report.mode === "coach" ? "Coach Mode" : "Examiner Mode"} · {formatDate(report.submittedAt)}</span></span><span className="flex items-center gap-4"><span className="font-bold text-brand-400">{report.feedback.score}%</span><Link href={`/workspace/${report.caseId}/feedback?report=${report.id}`} className="font-semibold text-brand-400">Review</Link></span></li>
+              <li key={report.id} className="flex items-center justify-between gap-4 px-5 py-3 text-xs"><span className="min-w-0"><span className="block truncate font-semibold">{report.caseCode} · {report.caseTitle}</span><span className="text-white/50">{report.mode === "coach" ? "Coach Mode" : "Examiner Mode"} · {formatDate(report.submittedAt)}</span></span><span className="flex items-center gap-4"><span className="font-bold text-brand-400">{report.feedback.score}%</span><Link href={`/workspace/${report.caseId}/feedback?report=${report.id}`} className="font-semibold text-brand-400">Review</Link></span></li>
             ))}
           </ul>
         </section>

@@ -21,6 +21,10 @@ interface Entry {
   hasData: boolean;
   fetching: boolean;
   stale: boolean;
+  /** Bumped by every write (invalidate, setQueryData, refetch) so responses requested earlier can be recognised as outdated. */
+  version: number;
+  /** When the cached data was last confirmed by the server (ms since epoch). */
+  fetchedAt?: number;
   promise?: Promise<unknown>;
 }
 
@@ -34,7 +38,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 const update = (key: string, changes: Partial<Entry>) => {
-  const current = entries.get(key) ?? { hasData: false, fetching: false, stale: true };
+  const current = entries.get(key) ?? { hasData: false, fetching: false, stale: true, version: 0 };
   entries.set(key, { ...current, ...changes });
   notify();
 };
@@ -44,13 +48,22 @@ export function fetchQuery<T>(key: string, fetcher: () => Promise<T>): Promise<T
   const existing = entries.get(key);
   if (existing?.promise) return existing.promise as Promise<T>;
   const startedIn = generation;
+  const startedVersion = existing?.version ?? 0;
   const promise = fetcher().then(
     (data) => {
-      if (startedIn === generation) update(key, { data, error: undefined, hasData: true, fetching: false, stale: false, promise: undefined });
+      if (startedIn === generation && entries.get(key)?.promise === promise) {
+        // A write happened while this request was in flight: the response may predate it, so keep what the
+        // cache holds and ask for a fresh copy instead of overwriting newer state.
+        if ((entries.get(key)?.version ?? 0) !== startedVersion) update(key, { fetching: false, stale: true, promise: undefined });
+        else update(key, { data, error: undefined, hasData: true, fetching: false, stale: false, fetchedAt: Date.now(), promise: undefined });
+      }
       return data;
     },
     (error) => {
-      if (startedIn === generation) update(key, { error, fetching: false, stale: false, promise: undefined });
+      if (startedIn === generation && entries.get(key)?.promise === promise) {
+        if ((entries.get(key)?.version ?? 0) !== startedVersion) update(key, { fetching: false, stale: true, promise: undefined });
+        else update(key, { error, fetching: false, stale: false, promise: undefined });
+      }
       throw error;
     },
   );
@@ -64,7 +77,7 @@ export function invalidate(match: string | ((key: string) => boolean)) {
   let changed = false;
   for (const [key, entry] of entries) {
     if (test(key)) {
-      entries.set(key, { ...entry, stale: true });
+      entries.set(key, { ...entry, stale: true, version: entry.version + 1 });
       changed = true;
     }
   }
@@ -75,7 +88,8 @@ export function invalidate(match: string | ((key: string) => boolean)) {
 export function setQueryData<T>(key: string, updater: T | ((current: T | undefined) => T)) {
   const current = entries.get(key)?.data as T | undefined;
   const data = typeof updater === "function" ? (updater as (value: T | undefined) => T)(current) : updater;
-  update(key, { data, hasData: true, error: undefined });
+  const version = (entries.get(key)?.version ?? 0) + 1;
+  update(key, { data, hasData: true, error: undefined, version });
 }
 
 export function getQueryData<T>(key: string): T | undefined {
@@ -89,7 +103,10 @@ export function clearQueries() {
   notify();
 }
 
-const EMPTY: Entry = { hasData: false, fetching: false, stale: true };
+/** Cached reads older than this are refreshed in the background the next time a page asks for them. */
+const REVALIDATE_AFTER_MS = 60_000;
+
+const EMPTY: Entry = { hasData: false, fetching: false, stale: true, version: 0 };
 
 /**
  * Reads `key` from the cache and fetches it when missing or stale. Pass `null` as the key to
@@ -110,10 +127,22 @@ export function useQuery<T>(key: string | null, fetcher: () => Promise<T>): Quer
     fetchQuery(key, () => fetcherRef.current()).catch(() => undefined);
   }, [key, entry.stale, entry.fetching]);
 
+  // When a component mounts for a key: retry it if it failed earlier, and refresh it quietly if the cached copy is
+  // older than REVALIDATE_AFTER_MS (the cached data stays on screen meanwhile). Runs per mount, never per render,
+  // so an endpoint that keeps failing cannot cause a request loop.
+  useEffect(() => {
+    if (!key) return;
+    const current = entries.get(key);
+    if (!current || current.fetching) return;
+    const expired = current.fetchedAt !== undefined && Date.now() - current.fetchedAt > REVALIDATE_AFTER_MS;
+    if (current.error || expired) fetchQuery(key, () => fetcherRef.current()).catch(() => undefined);
+  }, [key]);
+
   const refetch = useCallback(async () => {
     if (!key) return undefined;
     const current = entries.get(key);
-    if (current) entries.set(key, { ...current, stale: true, promise: undefined });
+    // Bump the version so a response still in flight from before this call cannot overwrite the newer one.
+    if (current) entries.set(key, { ...current, stale: true, version: current.version + 1, promise: undefined });
     return fetchQuery(key, () => fetcherRef.current()).catch(() => undefined) as Promise<T | undefined>;
   }, [key]);
 

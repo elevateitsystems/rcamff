@@ -5,6 +5,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { ProfileFields, SessionUser } from "@/lib/session";
 import { apiUrl } from "@/lib/api/config";
 import { errorMessage } from "@/lib/api/errors";
+import { refreshSession } from "@/lib/api/client";
 import { clearQueries, invalidate, setQueryData, useQuery } from "@/lib/api/query";
 import { authApi, meApi } from "@/lib/api/services";
 import { onTokensChange, readTokens, writeTokens } from "@/lib/api/tokens";
@@ -66,6 +67,10 @@ export interface AuthState {
   user: SessionUser | null;
   /** False during server rendering and until the session has been checked with the backend. */
   ready: boolean;
+  /** True when the user is signed in but the session check could not reach the backend (network or server error). */
+  unavailable?: boolean;
+  /** Repeats the session check. */
+  retry?: () => void;
 }
 
 export function useAuthState(): AuthState {
@@ -73,7 +78,10 @@ export function useAuthState(): AuthState {
   const hasSession = useHasSession();
   const me = useQuery<UserResponse>(hasSession ? ME_KEY : null, authApi.me);
   const user = useMemo(() => (me.data?.user ? toSessionUser(me.data.user) : null), [me.data]);
-  return { user: hasSession ? user : null, ready: hydrated && (!hasSession || !!me.data || !!me.error) };
+  // A rejected token (401) ends the session in the API client, so an error here with tokens still present means the
+  // backend could not be reached: keep the session and offer a retry instead of treating the member as signed out.
+  const unavailable = hasSession && !me.data && !!me.error;
+  return { user: hasSession ? user : null, ready: hydrated && (!hasSession || !!me.data || !!me.error), unavailable, retry: () => void me.refetch() };
 }
 
 export async function login(email: string, password: string): Promise<AuthResult> {
@@ -103,14 +111,16 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
 
 /** Ends the session on the backend (best effort) and locally. */
 export async function logout() {
-  const tokens = readTokens();
+  let tokens = readTokens();
+  // POST /auth/logout needs a valid access token. If it has lapsed, trade the refresh token for a new pair first,
+  // otherwise the server could not revoke the refresh token and it would stay usable until it expires.
+  if (tokens && Date.parse(tokens.accessTokenExpiresAt) - Date.now() < 5_000) {
+    tokens = await refreshSession(tokens).catch(() => null);
+  }
   writeTokens(null);
   clearQueries();
-  if (tokens) toast("You've been signed out safely.", "info", { title: "Signed out" });
-  if (tokens) {
-    // The access token is already discarded locally, so send the refresh token in the body.
-    await fetchLogout(tokens.accessToken, tokens.refreshToken).catch(() => undefined);
-  }
+  toast("You've been signed out safely.", "info", { title: "Signed out" });
+  if (tokens) await fetchLogout(tokens.accessToken, tokens.refreshToken).catch(() => undefined);
 }
 
 async function fetchLogout(accessToken: string, refreshToken: string) {

@@ -172,7 +172,7 @@ export default function CaseOverviewPage({ params }: { params: Promise<{ id: str
           <ul className="divide-y divide-border-subtle border-t border-border-subtle">
             {attempts.map((attempt) => (
               <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs">
-                <span className="flex items-center gap-2"><Chip tone={attempt.mode === "coach" ? "coach" : "exam"}>{attempt.mode === "coach" ? "Coach" : "Examiner"}</Chip><span className="text-white/60">{formatDate(attempt.submittedAt)}</span>{attempt.sample && <Chip>Sample</Chip>}</span>
+                <span className="flex items-center gap-2"><Chip tone={attempt.mode === "coach" ? "coach" : "exam"}>{attempt.mode === "coach" ? "Coach" : "Examiner"}</Chip><span className="text-white/60">{formatDate(attempt.submittedAt)}</span></span>
                 <span className="flex items-center gap-4"><b className="text-brand-300">{attempt.feedback.score}%</b><Link href={`/workspace/${caseData.id}/feedback?report=${attempt.id}`} className="font-semibold text-brand-400 hover:underline">Feedback</Link><Link href={`/workspace/${caseData.id}/gold-standard?report=${attempt.id}`} className="font-semibold text-white/60 hover:text-white">Gold Standard</Link></span>
               </li>
             ))}

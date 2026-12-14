@@ -121,6 +121,8 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submitted = useRef(false);
+  // Autosaves run one at a time, in order, so a slow earlier request can never overwrite a newer one on the server.
+  const saveChain = useRef<Promise<unknown>>(Promise.resolve());
   const left = useSecondsLeft(attempt);
   const expired = left === 0;
   const words = countWords(`${text} ${impression}`);
@@ -144,7 +146,9 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
       if (submitted.current) return;
       setDirty(false);
       setSaveState("saving");
-      saveAttempt(attempt.id, text, impression).then(() => setSaveState("saved"), (reason) => {
+      saveChain.current = saveChain.current.catch(() => undefined).then(() => saveAttempt(attempt.id, text, impression)).then(() => setSaveState("saved"), (reason) => {
+        // Already submitting (or submitted) here: nothing more to do.
+        if (submitted.current) return;
         if (isApiError(reason, "ATTEMPT_EXPIRED", "ATTEMPT_NOT_ACTIVE")) return void openSubmittedReport();
         setSaveState("error");
       });
@@ -174,6 +178,7 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
   const leave = async () => {
     setConfirmLeave(false);
     try {
+      await saveChain.current.catch(() => undefined);
       await saveAttempt(attempt.id, text, impression);
     } catch {
       // The last autosave is kept; the attempt can be resumed from the case page.

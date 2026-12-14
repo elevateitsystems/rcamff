@@ -9,7 +9,8 @@ import { bodyRegions, caseThumbnail } from "@/lib/demo-data";
 import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { caseLocked } from "@/lib/entitlements";
 import { domainArticles, reportDomains } from "@/lib/feedback/engine";
-import { formatDate, recommendNextCase, scoreTone, summariseProgress } from "@/lib/progress";
+import { chooseNextCase, formatDate, scoreTone } from "@/lib/progress";
+import { useProgress } from "@/lib/store/progress";
 import { useEntitlements } from "@/lib/store/account";
 import { usePublished } from "@/lib/store/content";
 import { useLearning } from "@/lib/store/learning";
@@ -68,9 +69,9 @@ export function StudentDashboard() {
   const hydrated = !!reportsQuery.data && entitlements.ready;
   const [dayOfMonth] = useState(() => new Date().getDate());
 
-  const progress = useMemo(() => summariseProgress(reports), [reports]);
+  const { progress, recommendedCaseId } = useProgress(reports);
   const canOpen = (item: CaseItem) => !caseLocked(entitlements, item);
-  const nextCase = useMemo(() => recommendNextCase(cases, reports, { canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, entitlements]);
+  const nextCase = useMemo(() => chooseNextCase(cases, reports, recommendedCaseId, { canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, recommendedCaseId, entitlements]);
   const latestDraft = useMemo(() => [...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0], [drafts]);
   const draftCase = latestDraft ? cases.find((item) => item.id === latestDraft.caseId) : undefined;
   const activeAttempt = entitlements.account.attempts.find((attempt) => attempt.status === "active");
@@ -93,7 +94,7 @@ export function StudentDashboard() {
   const activity = useMemo(() => {
     const items = [
       ...reports.slice(0, 6).map((report) => ({ key: report.id, at: report.submittedAt, label: `Submitted ${report.caseCode} in ${report.mode === "coach" ? "Coach" : "Examiner"} Mode`, detail: `${report.feedback.score}% · ${report.feedback.gradeLabel}`, href: `/workspace/${report.caseId}/feedback?report=${report.id}`, icon: FileText })),
-      ...learning.activity.slice(0, 6).map((event) => ({ key: `${event.kind}-${event.ref}`, at: event.at, label: `${event.kind === "article" ? "Read" : event.kind === "glossary" ? "Looked up" : "Opened"} ${event.label}`, detail: event.kind === "article" ? "Knowledge Base" : event.kind === "glossary" ? "Glossary" : "Reporting Toolkit", href: event.kind === "article" ? `/knowledge-base/${event.ref}` : event.kind === "glossary" ? `/glossary/${event.ref}` : "/toolkit", icon: event.kind === "article" ? LibraryBig : BookOpen })),
+      ...learning.activity.slice(0, 6).map((event, index) => ({ key: `${event.kind}-${event.ref}-${event.at}-${index}`, at: event.at, label: `${event.kind === "article" ? "Read" : event.kind === "glossary" ? "Looked up" : "Opened"} ${event.label}`, detail: event.kind === "article" ? "Knowledge Base" : event.kind === "glossary" ? "Glossary" : "Reporting Toolkit", href: event.kind === "article" ? `/knowledge-base/${event.ref}` : event.kind === "glossary" ? `/glossary/${event.ref}` : "/toolkit", icon: event.kind === "article" ? LibraryBig : BookOpen })),
     ];
     return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
   }, [learning.activity, reports]);
