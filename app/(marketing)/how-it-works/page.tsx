@@ -5,9 +5,9 @@ import Image from "next/image";
 const AABCS_STEPS = [
   { letter: "A", label: "Adequacy", question: "Is the examination technically adequate?" },
   { letter: "A", label: "Alignment", question: "Are the anatomical relationships maintained?" },
-  { letter: "B", label: "Bone", question: "What do the osseous structures show?" },
-  { letter: "C", label: "Cartilage", question: "What do the joint spaces and cartilaginous structures show?" },
-  { letter: "S", label: "Soft Tissue", question: "What do the surrounding soft tissues show?" },
+  { letter: "B", label: "Bones", question: "What do the osseous structures show?" },
+  { letter: "C", label: "Cartilage / Joint Spaces", question: "What do the joint spaces and cartilaginous structures show?" },
+  { letter: "S", label: "Soft Tissues", question: "What do the surrounding soft tissues show?" },
 ];
 
 const FEEDBACK_ITEMS = [
