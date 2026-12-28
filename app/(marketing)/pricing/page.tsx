@@ -156,7 +156,7 @@ export default function PricingPage() {
               <p className="text-sm font-semibold text-white/70">{products[id].tokens} Examiner attempt{products[id].tokens > 1 ? "s" : ""}</p>
               <p className="mt-2 text-3xl font-bold text-white">{formatAud(products[id].priceAud)}</p>
               <p className="mt-1 text-xs text-white/50">{(products[id].priceAud / products[id].tokens).toFixed(2)} per attempt · non-expiring</p>
-              <PurchaseButton productId={id} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl border border-violet-400/50 px-4 text-xs font-bold text-violet-100 transition hover:bg-violet-500/20">{user ? "Buy top-up (demo)" : "Log in to buy"}</PurchaseButton>
+              <PurchaseButton productId={id} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl border border-violet-400/50 px-4 text-xs font-bold text-violet-100 transition hover:bg-violet-500/20">{user ? "Buy top-up" : "Log in to buy"}</PurchaseButton>
             </div>
           ))}
         </div>

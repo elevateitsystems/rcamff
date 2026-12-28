@@ -128,6 +128,8 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
   const isCoach = report.mode === "coach";
   const gold = report.goldStandard?.sections;
   const allOpen = openDomains.length === feedback.domains.length;
+  // The backend limits the total when the main diagnosis was missed.
+  const scoreLimited = feedback.score < feedback.domains.reduce((sum, domain) => sum + domain.score, 0);
 
   return (
     <main className="feedback-page mx-auto w-full max-w-[1480px] px-3 py-5 text-white sm:px-5 lg:px-6">
@@ -152,7 +154,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
           </div>
           <div className="flex items-center gap-5 lg:flex-col lg:items-center">
             <ScoreRing score={feedback.score} size={128} label={feedback.grade} />
-            <div className="lg:text-center"><p className="text-sm font-bold">{feedback.gradeLabel}</p><p className="text-[11px] text-white/50">Overall score · sum of six sections</p></div>
+            <div className="lg:text-center"><p className="text-sm font-bold">{feedback.gradeLabel}</p><p className="text-[11px] text-white/50">{scoreLimited ? "Limited because the main diagnosis was missed" : "Overall score · sum of six sections"}</p></div>
           </div>
         </div>
         <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-sky-100/75"><FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" />Marked automatically against this case&apos;s rubric when you submitted. Use the feedback to guide your next attempt.</p>
@@ -178,7 +180,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
 
           {tab === "marking" && (
             <Panel className="overflow-hidden">
-              <div className="p-5"><h2 className="text-base font-bold">Marking breakdown</h2><p className="mt-1 text-xs text-white/55">Rubric points for each reporting domain. The overall score is the total of these six sections.</p></div>
+              <div className="p-5"><h2 className="text-base font-bold">Marking breakdown</h2><p className="mt-1 text-xs text-white/55">Rubric points for each reporting domain. {scoreLimited ? "The total is limited because the main diagnosis was missed." : "The overall score is the total of these six sections."}</p></div>
               <table className="w-full text-left text-xs">
                 <thead className="border-y border-border-subtle bg-background/50 text-[10px] uppercase tracking-wider text-white/50"><tr><th className="px-5 py-2.5 font-bold">Domain</th><th className="hidden px-3 py-2.5 font-bold sm:table-cell">Key findings credited</th><th className="px-3 py-2.5 font-bold">Rating</th><th className="px-5 py-2.5 text-right font-bold">Score</th></tr></thead>
                 <tbody className="divide-y divide-border-subtle">

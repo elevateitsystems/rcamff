@@ -9,7 +9,7 @@ import { BookOpen, ClipboardCheck, Eye, LibraryBig, PencilLine, Scale } from "lu
 
 const workflow = [
   { icon: Eye, title: "Review the case", copy: "Read the presenting question and patient history, then examine each radiograph in the series." },
-  { icon: PencilLine, title: "Write your report", copy: "Report systematically — Adequacy, Alignment, Bone, Cartilage / Joints, Soft Tissue — and finish with a clinical impression." },
+  { icon: PencilLine, title: "Write your report", copy: "Report systematically — Adequacy, Alignment, Bones, Cartilage / Joint Spaces, Soft Tissues — and finish with a clinical impression." },
   { icon: ClipboardCheck, title: "Get educational feedback", copy: "See what you identified, what you missed and where marks were gained or lost in each domain." },
   { icon: Scale, title: "Compare with a Gold Standard", copy: "Put your report beside a reference report, section by section." },
   { icon: BarChartIcon, title: "Track your progress", copy: "Watch your scores, strongest domains and focus areas develop across every case." },
