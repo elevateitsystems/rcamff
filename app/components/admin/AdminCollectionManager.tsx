@@ -21,6 +21,8 @@ export interface FieldConfig {
   /** Dotted paths reach nested values, e.g. "patient.clinicalHistory". */
   key: string;
   label: string;
+  /** For a label that depends on other values in the form (keyed by field key); wins over `label`. */
+  labelFor?: (form: Record<string, string>) => string;
   type: FieldType;
   options?: string[];
   required?: boolean;
@@ -310,7 +312,7 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
     if (!editing || busy) return;
     const missing = fields.find((field) => field.required && !form[field.key]?.trim());
     if (missing) {
-      setError(`${missing.label} is required.`);
+      setError(`${missing.labelFor?.(form) ?? missing.label} is required.`);
       return;
     }
     const currentId = itemKey(editing.item);
@@ -446,7 +448,7 @@ export function AdminCollectionManager(props: AdminCollectionManagerProps) {
               {error && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">{error}</p>}
               {fields.map((field) => (
                 <Field key={field.key} as={field.type === "views" || field.type === "image" || field.type === "member" || field.type === "pdf" ? "div" : "label"}>
-                  <span className="mb-1.5 block text-xs font-semibold text-white/80">{field.label}{field.required && <span className="text-brand-400"> *</span>}</span>
+                  <span className="mb-1.5 block text-xs font-semibold text-white/80">{field.labelFor?.(form) ?? field.label}{field.required && <span className="text-brand-400"> *</span>}</span>
                   {field.type === "image" ? (
                     <ImageField value={form[field.key] ?? ""} label={field.label} purpose={field.upload ?? "article-image"} onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))} onError={setError} />
                   ) : field.type === "member" ? (

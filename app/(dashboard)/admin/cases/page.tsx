@@ -2,9 +2,10 @@
 
 import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin/AdminCollectionManager";
 import { useMemo } from "react";
-import { useRegions } from "@/lib/store/regions";
+import { mergeSections, useRegions } from "@/lib/store/regions";
+import type { RegionInfo } from "@/lib/api/types";
 import { difficulties } from "@/lib/demo-data";
-import { reportDomains } from "@/lib/feedback/engine";
+import { reportDomains, type ReportDomain } from "@/lib/feedback/engine";
 import { XrayImage } from "@/app/components/ui/XrayImage";
 import { useFaculty } from "@/lib/store/users";
 
@@ -35,11 +36,15 @@ function CaseThumbs({ views }: { views: Array<{ label: string; image?: string }>
   );
 }
 
-const caseFields = (regions: string[]): FieldConfig[] => [
+/** Section headings depend on the case's region (e.g. Chest: "Airways / Apices"). Only the label changes, never the key. */
+const sectionLabel = (regions: RegionInfo[], key: ReportDomain, wrap: (title: string) => string) => (form: Record<string, string>) =>
+  wrap(mergeSections(regions.find((item) => item.region === form.region)?.sections).find((section) => section.key === key)?.title ?? key);
+
+const caseFields = (regions: RegionInfo[]): FieldConfig[] => [
   { key: "title", label: "Case title (do not reveal the diagnosis)", type: "text", required: true },
   { key: "subtitle", label: "Presenting complaint (short)", type: "text", required: true },
   { key: "code", label: "Case ID", type: "text", required: true, help: "e.g. WXR-ELB-009" },
-  { key: "region", label: "Body region", type: "select", options: regions },
+  { key: "region", label: "Body region", type: "select", options: regions.map((item) => item.region) },
   { key: "difficulty", label: "Difficulty", type: "select", options: difficulties },
   { key: "views", label: "Images (views)", type: "views", wide: true },
   { key: "contributorId", label: "Contributor Name", type: "member", designation: "gold-standard-contributor", help: "The member who wrote the Gold Standard report. Shown to students on the case and its feedback." },
@@ -54,10 +59,10 @@ const caseFields = (regions: string[]): FieldConfig[] => [
   { key: "learningObjectives", label: "Learning objectives", type: "list" },
   { key: "patient.clinicalHistory", label: "Clinical history", type: "textarea", required: true, wide: true },
   { key: "patient.indication", label: "Referral indication", type: "text" },
-  ...reportDomains.map<FieldConfig>((domain) => ({ key: `goldStandard.sections.${domain.key}`, label: `Gold Standard — ${domain.title}`, type: "textarea", required: domain.key === "impression" })),
+  ...reportDomains.map<FieldConfig>((domain) => ({ key: `goldStandard.sections.${domain.key}`, label: `Gold Standard — ${domain.title}`, labelFor: sectionLabel(regions, domain.key, (title) => `Gold Standard — ${title}`), type: "textarea", required: domain.key === "impression" })),
   ...reportDomains.flatMap<FieldConfig>((domain) => [
-    { key: `rubric.${domain.key}.maxPoints`, label: `Rubric — ${domain.title} points`, type: "number" },
-    { key: `rubric.${domain.key}.keyPoints`, label: `Rubric — ${domain.title} key points`, type: "list", help: "One expected finding per line." },
+    { key: `rubric.${domain.key}.maxPoints`, label: `Rubric — ${domain.title} points`, labelFor: sectionLabel(regions, domain.key, (title) => `Rubric — ${title} points`), type: "number" },
+    { key: `rubric.${domain.key}.keyPoints`, label: `Rubric — ${domain.title} key points`, labelFor: sectionLabel(regions, domain.key, (title) => `Rubric — ${title} key points`), type: "list", help: "One expected finding per line." },
   ]),
   { key: "acceptedTerminology", label: "Accepted terminology", type: "list" },
   { key: "whyItMatters.missedFinding", label: "Why it matters — commonly missed finding", type: "text" },
@@ -69,7 +74,7 @@ const emptyDomains = Object.fromEntries(reportDomains.map((domain) => [domain.ke
 
 export default function AdminCasesPage() {
   const regions = useRegions();
-  const fields = useMemo(() => caseFields(regions.map((item) => item.region)), [regions]);
+  const fields = useMemo(() => caseFields(regions), [regions]);
   return (
     <AdminCollectionManager
       collection="cases"

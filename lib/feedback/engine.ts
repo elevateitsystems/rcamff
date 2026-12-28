@@ -92,10 +92,10 @@ const domainTips: Record<ReportDomain, string> = {
 
 export const domainArticles: Record<ReportDomain, string> = {
   adequacy: "technical-adequacy",
-  alignment: "systematic-chest-review",
+  alignment: "objective-description",
   bones: "mechanisms-of-injury",
   cartilage: "precise-language",
-  softTissues: "airspace-opacity",
+  softTissues: "objective-description",
   impression: "clear-impression",
 };
 
