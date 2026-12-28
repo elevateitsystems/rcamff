@@ -1,21 +1,20 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useFormStatus } from "react-dom";
 
 export function AuthSubmitButton({
   children,
   pendingLabel = "Please wait…",
   icon,
   className = "",
+  pending = false,
 }: {
   children: ReactNode;
   pendingLabel?: string;
   icon?: ReactNode;
   className?: string;
+  pending?: boolean;
 }) {
-  const { pending } = useFormStatus();
-
   return (
     <button
       type="submit"

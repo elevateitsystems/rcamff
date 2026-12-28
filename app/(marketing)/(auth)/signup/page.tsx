@@ -39,8 +39,8 @@ export default function SignupPage() {
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-white/10 bg-[#142536]/90 shadow-2xl shadow-black/25">
         <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
           <section className="order-2 border-b border-white/[0.08] p-7 sm:p-10 lg:order-2 lg:border-b-0 lg:border-l lg:p-12" aria-labelledby="signup-benefits-title">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-400">Start reporting smarter</p>
-            <h1 id="signup-benefits-title" className="mt-3 max-w-sm text-2xl font-extrabold leading-tight text-white sm:text-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-400">Start reporting smarter</p>
+            <h1 id="signup-benefits-title" className="mt-3 max-w-sm text-2xl font-bold leading-tight text-white sm:text-3xl">
               Practice. Get feedback.<br />Build confidence.
             </h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-white/55">
@@ -63,7 +63,7 @@ export default function SignupPage() {
 
             <blockquote className="mt-8 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-5">
               <div className="flex gap-3">
-                <span className="text-3xl font-black leading-none text-brand-400">“</span>
+                <span className="text-3xl font-bold leading-none text-brand-400">“</span>
                 <div>
                   <p className="text-sm font-semibold leading-6 text-white/80">The feedback shows me what to focus on before my next assessment.</p>
                   <footer className="mt-2 text-xs font-semibold text-brand-400">— Medical imaging student</footer>
@@ -74,7 +74,7 @@ export default function SignupPage() {
 
           <section className="order-1 flex items-center p-7 sm:p-10 lg:order-1 lg:p-12" aria-labelledby="signup-title">
             <div className="mx-auto w-full max-w-md">
-              <h2 id="signup-title" className="text-2xl font-extrabold text-white sm:text-3xl">Create your account</h2>
+              <h2 id="signup-title" className="text-2xl font-bold text-white sm:text-3xl">Create your account</h2>
               <p className="mt-2 text-sm text-white/50">Start getting feedback on your radiographic reports.</p>
 
               <div className="mt-7">

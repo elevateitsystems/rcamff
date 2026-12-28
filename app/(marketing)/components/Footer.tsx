@@ -7,16 +7,17 @@ const footerGroups = [
     title: "Platform",
     links: [
       { label: "How It Works", href: "/how-it-works" },
-      { label: "Cases", href: "/cases" },
       { label: "Pricing", href: "/pricing" },
-      { label: "FAQ", href: "/faq" },
+      { label: "Reporting Toolkit", href: "/toolkit" },
+      { label: "Glossary", href: "/glossary" },
+      { label: "Knowledge Base", href: "/knowledge-base" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "About Us", href: "/about" },
-      { label: "Support", href: "/support" },
+      { label: "Contact & Support", href: "/support" },
       { label: "Legal", href: "/legal" },
     ],
   },
@@ -37,7 +38,7 @@ export function Footer() {
 
           {footerGroups.map((group) => (
             <nav key={group.title} aria-label={`${group.title} links`}>
-              <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/85">{group.title}</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white/85">{group.title}</h2>
               <ul className="mt-4 space-y-3">
                 {group.links.map((link) => (
                   <li key={link.href}>
@@ -54,7 +55,7 @@ export function Footer() {
           ))}
 
           <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/85">Get in touch</h2>
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white/85">Get in touch</h2>
             <div className="mt-4 space-y-3 text-sm text-white/50">
               <a
                 href="mailto:help@writexrayreports.com"

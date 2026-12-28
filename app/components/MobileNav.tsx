@@ -5,13 +5,9 @@ import { BrandLogo } from "./BrandLogo";
 import { SidebarContent } from "./SidebarContent";
 import { CloseIcon, MenuIcon } from "./icons";
 
-interface MobileNavProps {
-  isAuthenticated: boolean;
-  userName?: string;
-  userEmail?: string;
-}
+import type { SessionUser } from "@/lib/session";
 
-export function MobileNav({ isAuthenticated, userName, userEmail }: MobileNavProps) {
+export function MobileNav({ user }: { user: SessionUser }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -48,9 +44,7 @@ export function MobileNav({ isAuthenticated, userName, userEmail }: MobileNavPro
           }`}
         >
           <SidebarContent
-            isAuthenticated={isAuthenticated}
-            userName={userName}
-            userEmail={userEmail}
+            user={user}
             onNavigate={() => setOpen(false)}
             headerExtra={
               <button

@@ -1,18 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { getNavGroups } from "../lib/navigation";
 
 interface NavListProps {
-  isAuthenticated: boolean;
+  role: "student" | "admin";
   onNavigate?: () => void;
 }
 
-export function NavList({ isAuthenticated, onNavigate }: NavListProps) {
+export function NavList({ role, onNavigate }: NavListProps) {
   const pathname = usePathname();
-  const isAdminPath = pathname.startsWith("/admin");
-  const navGroups = getNavGroups(isAuthenticated, isAdminPath ? "admin" : "student");
+  const tab = useSearchParams().get("tab");
+  const navGroups = getNavGroups(role);
+  // The most specific matching item wins, so "/admin/cases" doesn't also highlight "/admin".
+  // Items with a ?tab= query (e.g. Billing) only match that tab of the page.
+  const matches = (href: string) => {
+    const [path, query] = href.split("?");
+    const itemTab = query ? new URLSearchParams(query).get("tab") : null;
+    if (!(pathname === path || pathname.startsWith(`${path}/`))) return false;
+    return itemTab ? tab === itemTab : !navGroups.some((group) => group.items.some((item) => item.href.startsWith(`${path}?`) && tab === new URLSearchParams(item.href.split("?")[1]).get("tab")));
+  };
+  const activeHref = navGroups.flatMap((group) => group.items.map((item) => item.href))
+    .filter(matches)
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <nav className="flex flex-col gap-5">
@@ -23,13 +34,10 @@ export function NavList({ isAuthenticated, onNavigate }: NavListProps) {
           </h3>
           <ul className="mt-1.5 flex flex-col gap-0.5">
             {group.items.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const isActive = item.href === activeHref;
               const Icon = item.icon;
               return (
-                <li key={item.label}>
+                <li key={`${group.title}-${item.href}`}>
                   <Link
                     href={item.href}
                     onClick={onNavigate}

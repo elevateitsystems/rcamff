@@ -1,572 +1,172 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { demoReportHistory, type StudentReportSubmission } from "@/lib/demo-data";
-import { CheckIcon, ClockIcon, RefreshCwIcon, XIcon } from "@/app/components/icons";
+import { useMemo, useState } from "react";
+import { Award, Eye, FilePlus2, FileText, PencilLine, Plus, RotateCcw, Timer, Trash2 } from "lucide-react";
+import { type BodyRegion } from "@/lib/demo-data";
+import { reportDomains, type ReportMode } from "@/lib/feedback/engine";
+import { formatDate, formatDateTime, scoreTone } from "@/lib/progress";
+import { attemptSecondsLeft, useEntitlements } from "@/lib/store/account";
+import { usePublished } from "@/lib/store/content";
+import { deleteDraft, useDrafts, useDraftsQuery, useReports, useReportsQuery } from "@/lib/store/reports";
+import { useSessionUser } from "@/app/components/SessionProvider";
+import { ConfirmDialog } from "@/app/components/ui/Dialog";
+import { Chip, EmptyState, PageHeader, buttonStyles } from "@/app/components/ui/Primitives";
+import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
-/* ── Sorting ─────────────────────────────────── */
-type SortKey = "caseTitle" | "mode" | "status" | "score" | "mark" | "dateSubmitted";
-type SortDirection = "asc" | "desc";
+type Status = "draft" | "in-progress" | "submitted";
+type DateRange = "all" | "7" | "30" | "90";
+type ScoreBand = "all" | "85" | "65" | "50" | "0";
 
-const STATUS_ORDER: Record<string, number> = {
-  Completed: 0,
-  "In Progress": 1,
-  Draft: 2,
-};
-const MARK_ORDER: Record<string, number> = {
-  "High Distinction": 0,
-  Distinction: 1,
-  Credit: 2,
-};
-
-const REPORT_IMAGES: Record<string, string> = {
-  "chest-case-01": "/assets/chest_xray.png",
-  "wrist-case-03": "/assets/chest_xray1.png",
-};
-
-function getReportImage(caseId: string) {
-  return REPORT_IMAGES[caseId] ?? "/assets/chest_xray.png";
+interface Row {
+  key: string;
+  status: Status;
+  caseId: string;
+  caseCode: string;
+  caseTitle: string;
+  region: BodyRegion;
+  mode: ReportMode;
+  date: string;
+  score: number | null;
+  detail: string;
+  reportId?: string;
+  draftId?: string;
+  attemptId?: string;
+  expired?: boolean;
 }
 
-function parseDate(date: string, time: string) {
-  const ts = Date.parse(`${date} ${time}`);
-  return Number.isNaN(ts) ? 0 : ts;
-}
+const statusLabel: Record<Status, string> = { draft: "Draft", "in-progress": "Exam in progress", submitted: "Submitted" };
+const selectClass = "h-10 w-full rounded-lg border border-border-subtle bg-background px-3 text-xs text-white outline-none transition focus:border-brand-400";
+const labelClass = "mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-white/45";
 
-function sortReports(
-  list: StudentReportSubmission[],
-  key: SortKey,
-  dir: SortDirection,
-) {
-  return [...list].sort((a, b) => {
-    let r = 0;
-    if (key === "caseTitle") r = a.caseTitle.localeCompare(b.caseTitle);
-    else if (key === "mode") r = a.mode.localeCompare(b.mode);
-    else if (key === "status") r = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
-    else if (key === "score") r = (a.score ?? -1) - (b.score ?? -1);
-    else if (key === "mark") {
-      r =
-        (a.mark ? (MARK_ORDER[a.mark] ?? 99) : 100) -
-        (b.mark ? (MARK_ORDER[b.mark] ?? 99) : 100);
-    } else if (key === "dateSubmitted") {
-      r =
-        parseDate(a.dateSubmitted, a.timeSubmitted) -
-        parseDate(b.dateSubmitted, b.timeSubmitted);
-    }
-    return dir === "asc" ? r : -r;
-  });
-}
-
-/* ── Circular score ──────────────────────────── */
-function CircularScore({ score }: { score: number }) {
-  const radius = 15.9155;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
-  const stroke =
-    score >= 80
-      ? "#34d399"
-      : score >= 60
-        ? "var(--color-brand-400)"
-        : "#f87171";
-  const text =
-    score >= 80
-      ? "text-emerald-400"
-      : score >= 60
-        ? "text-brand-400"
-        : "text-red-400";
-
-  return (
-    <div className="relative h-11 w-11 shrink-0">
-      <svg className="h-11 w-11 -rotate-90" viewBox="0 0 36 36">
-        <circle
-          cx="18"
-          cy="18"
-          r={radius}
-          fill="transparent"
-          stroke="rgba(255,255,255,0.08)"
-          strokeWidth="3"
-        />
-        <circle
-          cx="18"
-          cy="18"
-          r={radius}
-          fill="transparent"
-          stroke={stroke}
-          strokeWidth="3"
-          strokeDasharray={`${circumference} ${circumference}`}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-        />
-      </svg>
-      <span
-        className={`absolute inset-0 flex items-center justify-center text-[11px] font-bold ${text}`}
-      >
-        {score}%
-      </span>
-    </div>
-  );
-}
-
-/* ── Sortable header ─────────────────────────── */
-function SortableHeader({
-  label,
-  sortKey,
-  currentKey,
-  direction,
-  onSort,
-}: {
-  label: string;
-  sortKey: SortKey;
-  currentKey: SortKey;
-  direction: SortDirection;
-  onSort: (k: SortKey) => void;
-}) {
-  const active = currentKey === sortKey;
-  return (
-    <th className="px-3 py-3 font-medium">
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="group inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-500 transition hover:text-brand-300"
-      >
-        {label}
-        <span
-          className={
-            active
-              ? "text-brand-400 opacity-100"
-              : "opacity-40 group-hover:opacity-70"
-          }
-        >
-          {active && direction === "asc" ? (
-            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-            </svg>
-          ) : (
-            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          )}
-        </span>
-      </button>
-    </th>
-  );
-}
-
-/* ── Page ────────────────────────────────────── */
 export default function MyReportsPage() {
-  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const user = useSessionUser();
+  const reportsQuery = useReportsQuery();
+  const draftsQuery = useDraftsQuery();
+  const reports = useReports(user.id);
+  const drafts = useDrafts(user.id);
+  const cases = usePublished("cases");
+  const { account, ready } = useEntitlements(user);
+  const hydrated = !!reportsQuery.data && !!draftsQuery.data && ready;
+  const loadError = (!!reportsQuery.error && !reportsQuery.data) || (!!draftsQuery.error && !draftsQuery.data);
+  const [now] = useState(() => Date.now());
+  const [status, setStatus] = useState<Status | "all">("all");
+  const [mode, setMode] = useState<ReportMode | "all">("all");
+  const [region, setRegion] = useState<BodyRegion | "all">("all");
+  const [range, setRange] = useState<DateRange>("all");
+  const [band, setBand] = useState<ScoreBand>("all");
+  const [pendingDelete, setPendingDelete] = useState<Row | null>(null);
 
-  const [activeTab, setActiveTab] = useState("All Reports");
-  const [previewTab, setPreviewTab] = useState("Preview");
-  const [sortKey, setSortKey] = useState<SortKey>("dateSubmitted");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const rows = useMemo<Row[]>(() => {
+    const caseFor = (id: string) => cases.find((item) => item.id === id);
+    const draftRows: Row[] = drafts.map((draft) => {
+      const item = caseFor(draft.caseId);
+      const done = reportDomains.filter((domain) => draft.sections[domain.key]?.trim()).length;
+      return { key: draft.id, status: "draft", caseId: draft.caseId, caseCode: item?.code ?? draft.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "—", mode: "coach", date: draft.updatedAt, score: null, detail: `${done}/${reportDomains.length} sections written`, draftId: draft.id };
+    });
+    const attemptRows: Row[] = account.attempts.filter((attempt) => attempt.status === "active").map((attempt) => {
+      const item = caseFor(attempt.caseId);
+      const left = attemptSecondsLeft(attempt);
+      return { key: attempt.id, status: "in-progress", caseId: attempt.caseId, caseCode: item?.code ?? attempt.caseCode ?? attempt.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "—", mode: "exam", date: attempt.startedAt, score: null, detail: left > 0 ? `${Math.ceil(left / 60)} min remaining` : "Time expired — submit for marking", attemptId: attempt.id, expired: left === 0 };
+    });
+    const reportRows: Row[] = reports.map((report) => ({ key: report.id, status: "submitted", caseId: report.caseId, caseCode: report.caseCode, caseTitle: report.caseTitle, region: report.region, mode: report.mode, date: report.submittedAt, score: report.feedback.score, detail: `${report.feedback.gradeLabel}${report.timedOut ? " · submitted at time limit" : ""}`, reportId: report.id }));
+    return [...attemptRows, ...draftRows, ...reportRows].sort((a, b) => (a.status === "submitted" ? 1 : 0) - (b.status === "submitted" ? 1 : 0) || b.date.localeCompare(a.date));
+  }, [account.attempts, cases, drafts, reports]);
 
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDirection(key === "dateSubmitted" || key === "score" ? "desc" : "asc");
+  const visible = rows.filter((row) => {
+    if (status !== "all" && row.status !== status) return false;
+    if (mode !== "all" && row.mode !== mode) return false;
+    if (region !== "all" && row.region !== region) return false;
+    if (range !== "all" && now - Date.parse(row.date) > Number(range) * 86_400_000) return false;
+    if (band !== "all") {
+      if (row.score === null) return false;
+      const min = Number(band);
+      const max = band === "85" ? 100 : band === "65" ? 84 : band === "50" ? 64 : 49;
+      if (row.score < min || row.score > max) return false;
     }
-  };
-
-  const reports = useMemo(() => {
-    let list = demoReportHistory;
-    if (activeTab === "In Progress") list = list.filter((r) => r.status === "In Progress");
-    else if (activeTab === "Completed") list = list.filter((r) => r.status === "Completed");
-    else if (activeTab === "Drafts") list = list.filter((r) => r.status === "Draft");
-    return sortReports(list, sortKey, sortDirection);
-  }, [activeTab, sortKey, sortDirection]);
-
-  const selectedReport =
-    reports.find((r) => r.id === selectedReportId) ??
-    demoReportHistory.find((r) => r.id === selectedReportId) ??
-    reports[0];
-
-  const tabs = ["All Reports", "In Progress", "Completed", "Drafts", "Flagged"];
+    return true;
+  });
+  const filtersOn = [status, mode, region, range, band].some((value) => value !== "all");
+  const clear = () => { setStatus("all"); setMode("all"); setRegion("all"); setRange("all"); setBand("all"); };
+  const counts = { draft: drafts.length, "in-progress": rows.filter((row) => row.status === "in-progress").length, submitted: reports.length };
 
   return (
-    <main className="min-h-screen text-white">
-      <div className="mx-auto w-full max-w-[1480px] px-3 py-5 sm:px-5 sm:py-6 lg:px-6">
-        {/* Page title – profile / top nav is in your app layout */}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">My Reports</h1>
-            <p className="mt-0.5 text-sm text-slate-400">
-              View, manage and continue your reporting practice.
-            </p>
-          </div>
-          <Link href="/new-report" className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-background transition hover:bg-brand-400 xl:mr-[380px]">
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            New Report
-          </Link>
-        </div>
+    <main className="mx-auto w-full max-w-[1480px] space-y-4 px-3 py-4 text-white sm:px-5 sm:py-6 lg:px-6">
+      <PageHeader eyebrow="Report history" title="My Reports" description="Resume drafts, revisit feedback and Gold Standard comparisons, or start a fresh attempt. Submitted reports are locked and read-only." actions={<Link href="/cases" className={buttonStyles.primary}><Plus className="h-4 w-4" /> Start new report</Link>} />
+      {loadError && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-100">We couldn&apos;t load your reports. <button type="button" onClick={() => { reportsQuery.refetch(); draftsQuery.refetch(); }} className="font-semibold underline">Try again</button></p>}
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
-          {/* LEFT */}
-          <div className="space-y-5">
-            {/* Tabs */}
-            <div className="flex gap-1 overflow-x-auto border-b border-white/10">
-              {tabs.map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`shrink-0 border-b-2 px-4 pb-3 text-sm font-medium ${
-                    activeTab === tab
-                      ? "border-brand-400 text-brand-300"
-                      : "border-transparent text-slate-400 hover:text-brand-300"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
-            {/* Search + filters */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 transition focus-within:border-brand-400/50">
-                <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
-                </svg>
-                <input
-                  type="text"
-                  placeholder="Search by case ID, region, keyword..."
-                  className="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none"
-                />
-              </div>
-              {["All Modes", "All Regions", "All Time"].map((f) => (
-                <button
-                  key={f}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300"
-                >
-                  {f}
-                  <svg className="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-              ))}
-              <button className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filters
-              </button>
-            </div>
-
-            {/* Smart Filters */}
-            <div className="flex items-center gap-3 overflow-x-auto pb-1">
-              <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Smart Filters
-              </span>
-              <div className="flex gap-2">
-                {[
-                  { icon: <ClockIcon className="h-3.5 w-3.5" />, label: "Recently completed" },
-                  {
-                    icon: (
-                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                    ),
-                    label: "Drafts",
-                  },
-                  {
-                    icon: (
-                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    ),
-                    label: "Needs review",
-                  },
-                  {
-                    icon: (
-                      <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ),
-                    label: "Favourites",
-                  },
-                  { icon: <RefreshCwIcon className="h-3.5 w-3.5" />, label: "Retry failed reports" },
-                ].map((f) => (
-                  <button
-                    key={f.label}
-                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300"
-                  >
-                    {f.icon}
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-hidden rounded-xl border border-white/10">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[780px] text-left text-xs">
-                  <thead className="bg-white/[0.04] text-[10px] uppercase tracking-wider text-slate-500">
-                    <tr>
-                      <th className="px-3 py-3 font-medium">Report</th>
-                      <SortableHeader label="Case Details" sortKey="caseTitle" currentKey={sortKey} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Mode" sortKey="mode" currentKey={sortKey} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Status" sortKey="status" currentKey={sortKey} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Score" sortKey="score" currentKey={sortKey} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Mark" sortKey="mark" currentKey={sortKey} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Last Updated" sortKey="dateSubmitted" currentKey={sortKey} direction={sortDirection} onSort={handleSort} />
-                      <th className="w-10 px-2 py-3" />
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.04]">
-                    {reports.map((rep) => {
-                      const selected = selectedReportId === rep.id;
-                      return (
-                        <tr
-                          key={rep.id}
-                          onClick={() => setSelectedReportId(rep.id)}
-                          className={`cursor-pointer transition-colors ${
-                            selected ? "bg-brand-500/10" : "hover:bg-white/[0.03]"
-                          }`}
-                        >
-                          <td className="px-3 py-3">
-                            <div
-                              className={`relative h-12 w-12 overflow-hidden rounded-lg border bg-slate-900/80 ${
-                                selected ? "border-brand-400/40" : "border-white/10"
-                              }`}
-                            >
-                              <Image src={getReportImage(rep.caseId)} alt="" fill sizes="48px" className="object-cover grayscale" />
-                            </div>
-                          </td>
-                          <td className="px-3 py-3">
-                            <div className="flex items-start gap-1.5">
-                              <div className="min-w-0">
-                                <p className="truncate font-semibold text-white">{rep.caseTitle}</p>
-                                <p className="mt-0.5 text-[11px] text-slate-500">ID: {rep.caseId}</p>
-                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                  <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
-                                    {rep.region}
-                                  </span>
-                                  <span className="text-[10px] text-slate-500">{rep.viewsLabel}</span>
-                                </div>
-                              </div>
-                              {rep.favourite && (
-                                <svg className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                </svg>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-3 py-3">
-                            <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-slate-300">
-                              {rep.mode === "Coach" ? "Coach Mode" : "Examiner Mode"}
-                            </span>
-                          </td>
-                          <td className="px-3 py-3">
-                            <span
-                              className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                                rep.status === "Completed"
-                                  ? "bg-emerald-500/15 text-emerald-400"
-                                  : rep.status === "In Progress"
-                                    ? "bg-brand-500/15 text-brand-400"
-                                    : "bg-slate-500/15 text-slate-400"
-                              }`}
-                            >
-                              {rep.status}
-                            </span>
-                            <p className="mt-1 text-[10px] text-slate-500">
-                              {rep.status === "Draft"
-                                ? "Not submitted"
-                                : rep.feedbackReceived
-                                  ? "Feedback received"
-                                  : "—"}
-                            </p>
-                          </td>
-                          <td className="px-3 py-3">
-                            {rep.score != null ? <CircularScore score={rep.score} /> : <span className="text-slate-600">—</span>}
-                          </td>
-                          <td className="px-3 py-3">
-                            {rep.mark ? (
-                              <span
-                                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                                  rep.mark === "High Distinction"
-                                    ? "bg-emerald-500/15 text-emerald-400"
-                                    : rep.mark === "Distinction"
-                                      ? "bg-brand-500/15 text-brand-400"
-                                      : "bg-slate-500/15 text-slate-400"
-                                }`}
-                              >
-                                {rep.mark}
-                              </span>
-                            ) : (
-                              <span className="text-slate-600">—</span>
-                            )}
-                          </td>
-                          <td className="px-3 py-3 text-slate-400">
-                            <p className="whitespace-nowrap">{rep.dateSubmitted}</p>
-                            <p className="text-[10px] text-slate-500">{rep.timeSubmitted}</p>
-                          </td>
-                          <td className="px-2 py-3">
-                            <button
-                              onClick={(e) => e.stopPropagation()}
-                              className="rounded p-1 text-slate-500 transition hover:bg-brand-400/10 hover:text-brand-300"
-                            >
-                              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
-                              </svg>
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Pagination */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
-                <span className="text-xs text-slate-500">
-                  Showing 1 to {reports.length} of 28 reports
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                    </svg>
-                  </button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded bg-brand-500 text-sm font-medium text-background">1</button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">2</button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">3</button>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-sm text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">4</button>
-                  <span className="px-1 text-slate-500">…</span>
-                  <button className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300">
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                </div>
-                <button className="flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
-                  7 per page
-                  <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT PANEL */}
-          {selectedReport && (
-            <div className="h-fit rounded-xl border border-white/10 bg-surface/55 p-5">
-              <div className="mb-4 flex items-start justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-white">{selectedReport.caseTitle}</h2>
-                  <p className="mt-1.5 text-[11px] text-slate-400">
-                    ID: {selectedReport.caseId}
-                    <span className="mx-1 text-slate-600">•</span>
-                    {selectedReport.viewsLabel}
-                    <span className="mx-1 text-slate-600">•</span>
-                    <span
-                      className={
-                        selectedReport.status === "Completed"
-                          ? "text-emerald-400"
-                          : selectedReport.status === "In Progress"
-                            ? "text-brand-400"
-                            : "text-slate-400"
-                      }
-                    >
-                      {selectedReport.status}
-                    </span>
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    {selectedReport.mode === "Coach" ? "Coach Mode" : "Examiner Mode"}
-                    <span className="mx-1 text-slate-600">•</span>
-                    {selectedReport.dateSubmitted} at {selectedReport.timeSubmitted}
-                  </p>
-                </div>
-                <button onClick={() => setSelectedReportId(null)} className="text-slate-500 transition hover:text-brand-300">
-                  <XIcon className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="mb-4 flex gap-4 border-b border-white/10">
-                {["Preview", "Feedback", "Details"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setPreviewTab(tab)}
-                    className={`pb-2.5 text-xs font-medium ${
-                      previewTab === tab
-                        ? "border-b-2 border-brand-400 text-brand-300"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mb-5 grid grid-cols-3 gap-2">
-                {(selectedReport.views ?? ["PA View", "Lateral View", "Oblique View"])
-                  .slice(0, 3)
-                  .map((view) => (
-                    <div key={view}>
-                      <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-slate-900">
-                        <Image src={getReportImage(selectedReport.caseId)} alt="" fill sizes="110px" className="object-cover grayscale" />
-                        <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1 py-0.5 text-[9px] font-bold text-white">
-                          R
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-center text-[10px] text-slate-400">{view}</p>
-                    </div>
-                  ))}
-              </div>
-
-              <div className="mb-5">
-                <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Report Summary (AABCS)
-                </h3>
-                <div className="space-y-2 text-xs">
-                  {["Adequacy", "Bones", "Cartilage / Joints", "Soft Tissues"].map((item) => (
-                    <div key={item} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-slate-300">
-                        <div className="flex h-5 w-5 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
-                          <CheckIcon className="h-3 w-3" />
-                        </div>
-                        {item}
-                      </div>
-                      <span className="text-slate-500">Completed</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <button className="mb-2 w-full rounded-lg bg-brand-500 py-3 text-sm font-bold text-background transition hover:bg-brand-400">
-                Open Full Report
-              </button>
-              <button className="mb-3 w-full rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
-                View AI Feedback
-              </button>
-              <div className="mb-2 grid grid-cols-2 gap-2">
-                <button className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
-                  <RefreshCwIcon className="h-3.5 w-3.5" /> Practice Again
-                </button>
-                <button className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300">
-                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  Download PDF
-                </button>
-              </div>
-              <button className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 py-2.5 text-xs font-semibold text-red-400 hover:bg-red-500/20">
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                </svg>
-                Archive Report
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="grid grid-cols-3 gap-3">
+        {(["draft", "in-progress", "submitted"] as const).map((key) => (
+          <button key={key} type="button" onClick={() => setStatus(status === key ? "all" : key)} aria-pressed={status === key} className={`rounded-xl border p-3 text-left transition sm:p-4 ${status === key ? "border-brand-400 bg-brand-400/10" : "border-border-subtle bg-surface hover:border-white/25"}`}>
+            <p className="text-xl font-bold sm:text-2xl">{hydrated ? counts[key] : "–"}</p>
+            <p className="text-[11px] text-white/55">{key === "draft" ? "Drafts" : key === "in-progress" ? "Exams in progress" : "Submitted reports"}</p>
+          </button>
+        ))}
       </div>
+
+      <section className="rounded-xl border border-border-subtle bg-surface p-4 sm:p-5" aria-label="Report filters">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <label><span className={labelClass}>Status</span><select value={status} onChange={(event) => setStatus(event.target.value as Status | "all")} className={selectClass}><option value="all">All statuses</option><option value="draft">Drafts</option><option value="in-progress">Exams in progress</option><option value="submitted">Submitted</option></select></label>
+          <label><span className={labelClass}>Mode</span><select value={mode} onChange={(event) => setMode(event.target.value as ReportMode | "all")} className={selectClass}><option value="all">Coach & Examiner</option><option value="coach">Coach Mode</option><option value="exam">Examiner Mode</option></select></label>
+          <label><span className={labelClass}>Body region</span><select value={region} onChange={(event) => setRegion(event.target.value as BodyRegion | "all")} className={selectClass}><option value="all">All regions</option>{[...new Set(rows.map((row) => row.region))].sort().map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label><span className={labelClass}>Date</span><select value={range} onChange={(event) => setRange(event.target.value as DateRange)} className={selectClass}><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
+          <label><span className={labelClass}>Score</span><select value={band} onChange={(event) => setBand(event.target.value as ScoreBand)} className={selectClass}><option value="all">Any score</option><option value="85">85–100% (HD)</option><option value="65">65–84%</option><option value="50">50–64%</option><option value="0">Below 50%</option></select></label>
+        </div>
+        <div className="mt-3 flex items-center justify-between text-xs text-white/60"><span><b className="text-brand-300">{visible.length}</b> of {rows.length} entries</span>{filtersOn && <button type="button" onClick={clear} className={buttonStyles.ghost}><RotateCcw className="h-3.5 w-3.5" /> Clear filters</button>}</div>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
+        {!hydrated ? <BrandLoader label="Loading your reports" /> : visible.length === 0 ? (
+          <div className="p-5"><EmptyState icon={FileText} title={rows.length ? "No reports match these filters" : "No reports yet"} description={rows.length ? "Try clearing a filter." : "Choose a case, write your report and your drafts and feedback will be saved here."} action={rows.length ? <button type="button" onClick={clear} className={buttonStyles.primary}>Clear filters</button> : <Link href="/cases" className={buttonStyles.primary}>Browse cases</Link>} /></div>
+        ) : (
+          <ul className="divide-y divide-border-subtle">
+            {visible.map((row) => (
+              <li key={row.key} className="grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] lg:items-center">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-xs font-bold ${row.score === null ? "border-border-subtle text-white/50" : scoreTone(row.score)}`}>{row.score === null ? (row.status === "draft" ? <PencilLine className="h-4 w-4" /> : <Timer className="h-4 w-4" />) : `${row.score}%`}</span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{row.caseTitle}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5"><Chip>{row.caseCode}</Chip><Chip tone={row.mode === "coach" ? "coach" : "exam"}>{row.mode === "coach" ? "Coach" : "Examiner"}</Chip><Chip tone={row.status === "submitted" ? "brand" : "warn"}>{statusLabel[row.status]}</Chip></div>
+                  </div>
+                </div>
+                <div className="text-xs text-white/60"><p>{row.status === "submitted" ? `Submitted ${formatDate(row.date)}` : row.status === "draft" ? `Saved ${formatDateTime(row.date)}` : `Started ${formatDateTime(row.date)}`}</p><p className="text-white/45">{row.region} · {row.detail}</p></div>
+                <div className="flex flex-wrap gap-2 lg:justify-end">
+                  {row.status === "draft" && <>
+                    <Link href={`/workspace/${row.caseId}?mode=coach&draft=${row.draftId}`} className={buttonStyles.coach}><PencilLine className="h-4 w-4" /> Resume & edit</Link>
+                    <button type="button" onClick={() => setPendingDelete(row)} className={buttonStyles.secondary} aria-label={`Delete draft for ${row.caseCode}`}><Trash2 className="h-4 w-4" /> Delete</button>
+                  </>}
+                  {row.status === "in-progress" && <Link href={`/workspace/${row.caseId}?mode=exam&attempt=${row.attemptId}`} className={buttonStyles.exam}><Timer className="h-4 w-4" /> {row.expired ? "Submit for marking" : "Resume exam"}</Link>}
+                  {row.status === "submitted" && <>
+                    <Link href={`/workspace/${row.caseId}/feedback?report=${row.reportId}`} className={buttonStyles.primary}>Feedback</Link>
+                    <Link href={`/workspace/${row.caseId}/feedback?report=${row.reportId}&tab=model`} className={buttonStyles.secondary}><Award className="h-4 w-4" /> Gold Standard</Link>
+                    <Link href={`/workspace/${row.caseId}/feedback?report=${row.reportId}&tab=report`} className={buttonStyles.secondary}><Eye className="h-4 w-4" /> Submission</Link>
+                    <Link href={`/cases/${row.caseId}`} className={buttonStyles.ghost}><FilePlus2 className="h-4 w-4" /> New attempt</Link>
+                  </>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        tone="danger"
+        title="Delete this draft?"
+        description={pendingDelete ? `${pendingDelete.caseCode} · ${pendingDelete.caseTitle}. The draft and everything written in it will be removed. This can't be undone.` : undefined}
+        confirmLabel="Delete draft"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={async () => {
+          const draftId = pendingDelete?.draftId;
+          setPendingDelete(null);
+          if (!draftId) return;
+          try {
+            await deleteDraft(draftId);
+          } catch {
+            // The failure is reported by the shared notification layer.
+          }
+        }}
+      />
     </main>
   );
 }

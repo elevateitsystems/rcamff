@@ -50,23 +50,25 @@ export default function AboutPage() {
     <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
       {/* ========== HERO ========== */}
       <section className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1a] min-h-[380px] sm:min-h-[420px] lg:min-h-[460px]">
-        {/* Background image - right side */}
-        <div className="absolute inset-0 -z-10">
+        {/* The reference uses a photographic panel on the right, fading into the copy. */}
+        <div className="absolute inset-y-0 right-0 -z-10 w-full lg:w-[72%]">
           <Image
-            src="/assets/AboutPage.png"
-            alt="Radiography student at desk"
+            src="/assets/about-hero.png"
+            alt="Smiling clinician in dark scrubs seated at a desk beside a spine model"
             fill
-            className="object-cover object-center"
-            sizes="(max-width: 1024px) 100vw, 100vw"
+            className="object-cover object-[66%_center]"
+            sizes="(max-width: 1024px) 100vw, 72vw"
             priority
           />
-          {/* Gradient overlay: strong on left, fade to transparent on right */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0f1a] from-30% via-[#0a0f1a]/80 via-55% to-[#0a0f1a]/10" />
+          <div className="about-hero-image-gradient absolute inset-0" />
         </div>
+
+        {/* Keep the left copy area deep navy, like the supplied reference. */}
+        <div className="absolute inset-y-0 left-0 -z-10 hidden w-[45%] bg-[#071b2b] lg:block" />
 
         <div className="relative flex min-h-[380px] items-center px-6 py-10 sm:min-h-[420px] sm:px-10 lg:min-h-[460px] lg:px-14">
           <div className="max-w-lg">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.1]">
               Built by a Student Who Wanted a Better Way to Learn Reporting
             </h1>
             <p className="mt-5 text-base text-white/65 leading-relaxed">
@@ -173,7 +175,7 @@ export default function AboutPage() {
 
       {/* ========== WHY WRITEXRAYREPORTS EXISTS ========== */}
       <section className="mt-16 max-w-3xl mx-auto text-center">
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-[1.15]">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-[1.15]">
           Why WriteXrayReports Exists
         </h2>
         <p className="mt-5 text-base text-white/65 leading-relaxed">

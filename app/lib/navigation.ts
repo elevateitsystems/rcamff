@@ -1,18 +1,21 @@
 import type { ComponentType } from "react";
+import { BookOpen, LibraryBig, Settings } from "lucide-react";
 import {
+  BarChartIcon,
   DollarCircleIcon,
   FileTextIcon,
+  GraduationCapIcon,
   HouseIcon,
   type IconProps,
-  LockIcon,
-  LoginIcon,
-  QuestionCircleIcon,
-  RocketIcon,
+  MessageSquareTextIcon,
   ShieldCheckIcon,
-  UserPlusIcon,
-  BarChartIcon,
-  GraduationCapIcon,
+  UserRoundIcon,
+  UsersIcon,
 } from "../components/icons";
+
+const BookIcon = BookOpen as ComponentType<IconProps>;
+const LibraryIcon = LibraryBig as ComponentType<IconProps>;
+const SettingsIcon = Settings as ComponentType<IconProps>;
 
 export interface NavItem {
   label: string;
@@ -26,86 +29,59 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export const learningNavItems: NavItem[] = [
-  { label: "Case Library", href: "/cases", icon: FileTextIcon, badge: "4 Cases" },
-  { label: "OSCE Exam Prep", href: "/how-it-works", icon: ShieldCheckIcon },
-  { label: "Reporting Rubrics", href: "/faq", icon: GraduationCapIcon },
+const studentGroups: NavGroup[] = [
+  {
+    title: "Navigation",
+    items: [
+      { label: "Dashboard", href: "/student/dashboard", icon: HouseIcon },
+      { label: "Case Library", href: "/cases", icon: GraduationCapIcon },
+      { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
+      { label: "Progress", href: "/progress", icon: BarChartIcon },
+    ],
+  },
+  {
+    title: "Learning Resources",
+    items: [
+      { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
+      { label: "Glossary", href: "/glossary", icon: BookIcon },
+      { label: "Knowledge Base", href: "/knowledge-base", icon: LibraryIcon },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { label: "Profile", href: "/profile", icon: UserRoundIcon },
+      { label: "Settings", href: "/settings", icon: SettingsIcon },
+      { label: "Billing & Attempts", href: "/profile?tab=billing", icon: DollarCircleIcon },
+      { label: "Study Buddy", href: "/profile?tab=buddy", icon: UsersIcon },
+    ],
+  },
 ];
 
-export function getNavGroups(isAuthenticated: boolean, role: string = "student"): NavGroup[] {
-  if (role === "admin") {
-    return [
-      {
-        title: "Educator Portal",
-        items: [
-          { label: "Admin Overview", href: "/admin", icon: BarChartIcon },
-          { label: "Case CMS", href: "/admin/cases", icon: FileTextIcon, badge: "Manage" },
-          { label: "Add New Case", href: "/admin/cases/new", icon: RocketIcon },
-          { label: "Knowledge Base", href: "/admin/knowledge-base", icon: GraduationCapIcon },
-          { label: "Glossary", href: "/admin/glossary", icon: FileTextIcon },
-          { label: "Reporting Toolkit", href: "/admin/toolkit", icon: ShieldCheckIcon },
-          { label: "Testimonials", href: "/admin/testimonials", icon: GraduationCapIcon },
-          { label: "User Management", href: "/admin/users", icon: LockIcon },
-        ],
-      },
-      {
-        title: "Account",
-        items: [
-          { label: "Account Settings", href: "/account", icon: LockIcon },
-          { label: "Platform Pricing", href: "/pricing", icon: DollarCircleIcon },
-        ],
-      },
-    ];
-  }
+// Administrators only manage the site: no practice, report, progress or billing items.
+const adminGroups: NavGroup[] = [
+  {
+    title: "Admin",
+    items: [
+      { label: "Admin Dashboard", href: "/admin/dashboard", icon: BarChartIcon },
+      { label: "Case Management", href: "/admin/cases", icon: FileTextIcon },
+      { label: "Knowledge Base Management", href: "/admin/knowledge-base", icon: LibraryIcon },
+      { label: "Glossary Management", href: "/admin/glossary", icon: BookIcon },
+      { label: "Reporting Toolkit Management", href: "/admin/toolkit", icon: ShieldCheckIcon },
+      { label: "Testimonial Management", href: "/admin/testimonials", icon: MessageSquareTextIcon },
+      { label: "Pricing Management", href: "/admin/pricing", icon: DollarCircleIcon },
+      { label: "User Management", href: "/admin/users", icon: UsersIcon },
+    ],
+  },
+  { title: "Account", items: [{ label: "Profile", href: "/profile", icon: UserRoundIcon }] },
+];
 
-  const gettingStartedItems: NavItem[] = isAuthenticated
-    ? [
-        { label: "Dashboard", href: "/dashboard", icon: HouseIcon },
-        { label: "Case Selection", href: "/cases", icon: GraduationCapIcon },
-        { label: "My Reports", href: "/my-reports", icon: FileTextIcon },
-      ]
-    : [
-        { label: "Home", href: "/", icon: HouseIcon },
-        { label: "How It Works", href: "/how-it-works", icon: RocketIcon },
-        { label: "Pricing", href: "/pricing", icon: DollarCircleIcon },
-        { label: "Support", href: "/support", icon: QuestionCircleIcon },
-      ];
-
-  const groups: NavGroup[] = [
-    { title: "Navigation", items: gettingStartedItems },
-  ];
-
-  if (isAuthenticated) {
-    groups.push({
-      title: "Learning Resources",
-      items: [
-        { label: "Reporting Toolkit", href: "/toolkit", icon: ShieldCheckIcon },
-        { label: "Glossary", href: "/glossary", icon: FileTextIcon },
-        { label: "Knowledge Base", href: "/knowledge-base", icon: GraduationCapIcon },
-      ],
-    });
-    groups.push({
-      title: "Account",
-      items: [
-        { label: "Profile", href: "/profile", icon: LockIcon },
-      ],
-    });
-  } else {
-    groups.push({
-      title: "Account",
-      items: [
-        { label: "Login", href: "/login", icon: LoginIcon },
-        { label: "Register", href: "/signup", icon: UserPlusIcon, badge: "Demo" },
-      ],
-    });
-  }
-
-  return groups;
+/** Sidebar groups for the signed-in app. */
+export function getNavGroups(role: "student" | "admin"): NavGroup[] {
+  return role === "admin" ? adminGroups : studentGroups;
 }
 
 export const startReportingHref = "/cases";
-export const viewExampleReportHref = "/workspace/chest-case-01/feedback";
-export const viewAllReportsHref = "/my-reports";
 
 export const contactSupportHref = "mailto:help@writexrayreports.com";
 export const documintCommunityHref = "https://writexrayreports.com/community";
