@@ -11,7 +11,7 @@ import { usePricing } from "@/lib/store/pricing";
 import { formatDate } from "@/lib/progress";
 import { Dialog } from "@/app/components/ui/Dialog";
 import { grantTokens } from "@/lib/store/payments";
-import { createAdmin, createFaculty, deleteFaculty, setMemberStatus, updateFaculty, useFaculty, useFacultyCredits, useMembers, type Faculty, type Member } from "@/lib/store/users";
+import { createAdmin, createFaculty, deleteFaculty, resendSetupLink, setMemberStatus, updateFaculty, useFaculty, useFacultyCredits, useMembers, type Faculty, type Member } from "@/lib/store/users";
 import { BrandLoader } from "@/app/components/ui/BrandLoader";
 
 const designationIcons: Record<Designation, LucideIcon> = {
@@ -127,6 +127,15 @@ export default function AdminUsersPage() {
     }
   };
 
+  const sendSetupLink = async (member: Member) => {
+    try {
+      await resendSetupLink(member.id);
+      report(`A new setup link was sent to ${member.email}.`);
+    } catch (reason) {
+      fail(reason, "The setup link couldn't be sent.");
+    }
+  };
+
   const addAdmin = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
@@ -235,7 +244,7 @@ export default function AdminUsersPage() {
                 <td className="whitespace-nowrap px-3 py-3 text-[11px] leading-5 text-white/70">{member.role === "admin" ? (member.superAdmin ? "Super admin" : "Admin") : "Student"}<br /><span className="text-white/50">{(plans[member.plan] ?? plans.free).name}</span></td>
                 <td className="whitespace-nowrap px-3 py-3 text-[11px] leading-5 text-white/70">Joined {formatDate(member.joinedAt)}<br /><span className="text-white/50">{member.lastActiveAt ? `Active ${formatDate(member.lastActiveAt)}` : member.canSignIn ? "Not signed in yet" : "Invitation pending"}</span></td>
                 <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${member.status === "active" ? "bg-brand-400/15 text-brand-300" : "bg-red-500/15 text-red-300"}`}>{member.status === "active" ? "Active" : "Suspended"}</span></td>
-                <td className="px-3 py-3 text-right"><div className="flex items-center justify-end gap-1">{member.role === "student" && <button type="button" onClick={() => openAdjust(member)} className="rounded-md px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:bg-white/5">Attempts</button>}{member.id === currentUser.id ? <span className="px-3 py-1.5 text-[11px] text-white/40">You</span> : (member.role === "admin" && !me?.superAdmin) ? <span className="px-3 py-1.5 text-[11px] text-white/40" title="Only a super admin can suspend admins">—</span> : <button type="button" onClick={() => toggleStatus(member)} className={`rounded-md px-3 py-1.5 text-[11px] font-semibold ${member.status === "active" ? "text-red-300 hover:bg-red-500/10" : "text-brand-300 hover:bg-white/5"}`}>{member.status === "active" ? "Suspend" : "Reactivate"}</button>}</div></td>
+                <td className="px-3 py-3 text-right"><div className="flex items-center justify-end gap-1">{member.role === "student" && <button type="button" onClick={() => openAdjust(member)} className="rounded-md px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:bg-white/5">Attempts</button>}{me?.superAdmin && member.role === "admin" && !member.canSignIn && member.status === "active" && <button type="button" onClick={() => sendSetupLink(member)} className="rounded-md px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:bg-white/5">Resend link</button>}{member.id === currentUser.id ? <span className="px-3 py-1.5 text-[11px] text-white/40">You</span> : (member.role === "admin" && !me?.superAdmin) ? <span className="px-3 py-1.5 text-[11px] text-white/40" title="Only a super admin can suspend admins">—</span> : <button type="button" onClick={() => toggleStatus(member)} className={`rounded-md px-3 py-1.5 text-[11px] font-semibold ${member.status === "active" ? "text-red-300 hover:bg-red-500/10" : "text-brand-300 hover:bg-white/5"}`}>{member.status === "active" ? "Suspend" : "Reactivate"}</button>}</div></td>
               </tr>
             ))}
           </tbody>

@@ -33,6 +33,9 @@ export async function createAdmin(name: string, email: string) {
   return member;
 }
 
+/** Super admin only: a new setup link for an admin who has no password yet (`canSignIn: false`). */
+export const resendSetupLink = (id: string) => adminApi.resendSetupLink(id);
+
 /** Every faculty member, active and inactive. */
 export function useFaculty() {
   return useQuery<Faculty[]>(FACULTY_KEY, () => adminApi.faculty());

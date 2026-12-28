@@ -44,6 +44,7 @@ The frontend was deliberately built so that **every read and write goes through 
 | 6 | [`ROLES_AND_PERMISSIONS.md`](./ROLES_AND_PERMISSIONS.md) | Roles, the permission matrix, and fields that must never reach students |
 | 7 | [`BACKEND_DEVELOPER_CHECKLIST.md`](./BACKEND_DEVELOPER_CHECKLIST.md) | A prioritised implementation checklist by module |
 | 8 | [`INTEGRATION_REQUIREMENTS.md`](./INTEGRATION_REQUIREMENTS.md) | What the frontend expects: function-to-endpoint mapping, auth/session, data contracts, errors |
+| 9 | [`AI_INTEGRATION.md`](./AI_INTEGRATION.md) | How AI marking, Examiner Mode and the AI Coach work: workflow, prompts, schemas, scoring, failures, tests. Replaces the AI notes in BUSINESS_LOGIC §5 and §9 |
 
 **Suggested reading order:** README → PROJECT_FEATURES → ROLES_AND_PERMISSIONS → BUSINESS_LOGIC → DATABASE_REQUIREMENTS → API_REQUIREMENTS → INTEGRATION_REQUIREMENTS → CHECKLIST.
 

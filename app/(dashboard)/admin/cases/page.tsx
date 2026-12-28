@@ -1,7 +1,9 @@
 "use client";
 
 import { AdminCollectionManager, type FieldConfig } from "@/app/components/admin/AdminCollectionManager";
-import { bodyRegions, difficulties } from "@/lib/demo-data";
+import { useMemo } from "react";
+import { useRegions } from "@/lib/store/regions";
+import { difficulties } from "@/lib/demo-data";
 import { reportDomains } from "@/lib/feedback/engine";
 import { XrayImage } from "@/app/components/ui/XrayImage";
 import { useFaculty } from "@/lib/store/users";
@@ -33,11 +35,11 @@ function CaseThumbs({ views }: { views: Array<{ label: string; image?: string }>
   );
 }
 
-const fields: FieldConfig[] = [
+const caseFields = (regions: string[]): FieldConfig[] => [
   { key: "title", label: "Case title (do not reveal the diagnosis)", type: "text", required: true },
   { key: "subtitle", label: "Presenting complaint (short)", type: "text", required: true },
   { key: "code", label: "Case ID", type: "text", required: true, help: "e.g. WXR-ELB-009" },
-  { key: "region", label: "Body region", type: "select", options: bodyRegions },
+  { key: "region", label: "Body region", type: "select", options: regions },
   { key: "difficulty", label: "Difficulty", type: "select", options: difficulties },
   { key: "views", label: "Images (views)", type: "views", wide: true },
   { key: "contributorId", label: "Contributor Name", type: "member", designation: "gold-standard-contributor", help: "The member who wrote the Gold Standard report. Shown to students on the case and its feedback." },
@@ -66,6 +68,8 @@ const fields: FieldConfig[] = [
 const emptyDomains = Object.fromEntries(reportDomains.map((domain) => [domain.key, ""]));
 
 export default function AdminCasesPage() {
+  const regions = useRegions();
+  const fields = useMemo(() => caseFields(regions.map((item) => item.region)), [regions]);
   return (
     <AdminCollectionManager
       collection="cases"

@@ -7,7 +7,8 @@ import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Cl
 import { caseTypeLabel } from "@/lib/demo-data";
 import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { coachBlocker } from "@/lib/entitlements";
-import { countWords, reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
+import { useSections } from "@/lib/store/regions";
+import { countWords, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
 import { newIdempotencyKey } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { practiceApi } from "@/lib/api/services";
@@ -82,7 +83,8 @@ function CoachEditor({ caseData, user, initial }: CoachWorkspaceProps & { initia
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const blocker = coachBlocker(entitlements, caseData, reports);
-  const completed = reportDomains.filter((domain) => sections[domain.key]?.trim()).length;
+  const sectionList = useSections(caseData);
+  const completed = sectionList.filter((domain) => sections[domain.key]?.trim()).length;
   const words = useMemo(() => countWords(Object.values(sections).join(" ")), [sections]);
   const hasContent = completed > 0;
 
@@ -117,10 +119,10 @@ function CoachEditor({ caseData, user, initial }: CoachWorkspaceProps & { initia
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [caseData.id, dirty, sections]);
 
-  const domainIndex = reportDomains.findIndex((domain) => domain.key === activeDomain);
-  const current = reportDomains[domainIndex];
-  const previous = reportDomains[domainIndex - 1];
-  const next = reportDomains[domainIndex + 1];
+  const domainIndex = sectionList.findIndex((domain) => domain.key === activeDomain);
+  const current = sectionList[domainIndex];
+  const previous = sectionList[domainIndex - 1];
+  const next = sectionList[domainIndex + 1];
 
   // Moves the report editor and the coach to another AABCS section.
   const selectDomain = (domain: ReportDomain) => {
@@ -246,16 +248,16 @@ function CoachEditor({ caseData, user, initial }: CoachWorkspaceProps & { initia
             <section className="wkc-card wkc-pad" aria-label="Structured report">
               <div className="wkc-head">
                 <div className="wkc-ttl"><span className="wkc-tile"><Pencil size={17} /></span><div><h2>Write Your Report</h2><p>Report systematically using AABCS, then finish with your clinical impression.</p></div></div>
-                <span className="wkc-step-of">Section {domainIndex + 1} of {reportDomains.length}</span>
+                <span className="wkc-step-of">Section {domainIndex + 1} of {sectionList.length}</span>
               </div>
 
               <ol className="wkc-stepper" aria-label="Report sections">
-                {reportDomains.map((domain, index) => {
+                {sectionList.map((domain, index) => {
                   const done = !!sections[domain.key]?.trim() && domain.key !== activeDomain;
                   const on = domain.key === activeDomain;
                   const written = !!sections[domain.key]?.trim();
                   return (
-                    <li key={domain.key} className={index > 0 && !!sections[reportDomains[index - 1].key]?.trim() ? "linked" : ""}>
+                    <li key={domain.key} className={index > 0 && !!sections[sectionList[index - 1].key]?.trim() ? "linked" : ""}>
                       <button type="button" onClick={() => selectDomain(domain.key)} aria-current={on ? "step" : undefined} className={`wkc-step ${on ? "on" : ""} ${done ? "done" : ""}`}>
                         <span className={`wkc-letter ${on ? "on" : done ? "done" : ""} ${domain.key === "impression" ? "ci" : ""}`}>{done ? <Check size={14} /> : domain.letter}</span>
                         <b>{domain.title}</b>
@@ -285,7 +287,7 @@ function CoachEditor({ caseData, user, initial }: CoachWorkspaceProps & { initia
 
               <div className="wkc-autosave">
                 <span aria-live="polite"><CloudCheck size={15} /> {saveState === "pending" ? "Saving draft…" : saveState === "saved" ? "Draft saved" : saveState === "error" ? "Draft not saved" : "Drafts save automatically as you type"}</span>
-                <span>{completed} of {reportDomains.length} sections complete · {words} words</span>
+                <span>{completed} of {sectionList.length} sections complete · {words} words</span>
               </div>
             </section>
 
@@ -308,8 +310,9 @@ function CoachEditor({ caseData, user, initial }: CoachWorkspaceProps & { initia
 
       <ConfirmDialog open={confirmSubmit} tone="coach" busy={submitting} title="Submit report for feedback?" confirmLabel="Submit report" onCancel={() => setConfirmSubmit(false)} onConfirm={submit}
         description="Submitted reports are final and read-only. To improve on it, start a new attempt from the case — it will be saved as a separate report.">
-        <p className="text-xs text-white/70">{completed} of {reportDomains.length} sections completed · {words} words.{completed < reportDomains.length && " Empty sections score zero."}</p>
+        <p className="text-xs text-white/70">{completed} of {sectionList.length} sections completed · {words} words.{completed < sectionList.length && " Empty sections score zero."}</p>
         <p className="mt-2 text-[11px] text-white/50">Your report is marked against this case&apos;s rubric as soon as you submit.</p>
+        {submitting && <p role="status" className="mt-3 text-xs font-semibold text-brand-300">Marking your report. This usually takes 10–20 seconds and can take over a minute. Please keep this page open.</p>}
       </ConfirmDialog>
       <ConfirmDialog open={confirmClear} tone="danger" title="Clear this report?" description="All sections will be emptied and the saved draft deleted. This can't be undone." confirmLabel="Clear report" onCancel={() => setConfirmClear(false)} onConfirm={clearReport} />
     </div>

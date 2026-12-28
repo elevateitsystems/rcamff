@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { use } from "react";
 import { ArrowLeft, Award, Lock } from "lucide-react";
-import { reportDomains } from "@/lib/feedback/engine";
+import type { ReportDomain } from "@/lib/feedback/engine";
+import { useSections } from "@/lib/store/regions";
 import { usePublishedCaseQuery } from "@/lib/store/content";
 import { useReportQuery } from "@/lib/store/reports";
 import { useSessionUser } from "@/app/components/SessionProvider";
@@ -18,6 +19,7 @@ export default function GoldStandardPage({ params, searchParams }: { params: Pro
   const reportQuery = useReportQuery(reportId ?? null);
   const caseData = caseQuery.data;
   const report = reportQuery.data;
+  const sectionList = useSections(caseData);
   const gold = report?.goldStandard;
 
   if (caseQuery.loading || reportQuery.loading) return <BrandLoader label="Loading the Gold Standard" />;
@@ -30,7 +32,7 @@ export default function GoldStandardPage({ params, searchParams }: { params: Pro
     );
   }
 
-  const domainText = (key: (typeof reportDomains)[number]["key"]) => {
+  const domainText = (key: ReportDomain) => {
     if (report.mode === "coach") return report.sections?.[key]?.trim() ?? "";
     return key === "impression" ? report.impression?.trim() ?? "" : "";
   };
@@ -52,7 +54,7 @@ export default function GoldStandardPage({ params, searchParams }: { params: Pro
       )}
 
       <div className="mt-5 space-y-3">
-        {reportDomains.map((domain) => {
+        {sectionList.map((domain) => {
           const mine = domainText(domain.key);
           const showMine = report.mode === "coach" || domain.key === "impression";
           return (

@@ -14,9 +14,9 @@ export const FEEDBACK_ENGINE = "demo-rules-v2";
 export const reportDomains: Array<{ key: ReportDomain; letter: string; title: string; prompt: string; placeholder: string; limit: number; tone: LetterTone }> = [
   { key: "adequacy", letter: "A", title: "Adequacy", prompt: "Projections, positioning, exposure and any limitations.", placeholder: "e.g. Projections provided, whether positioning and exposure are adequate, and any limitation…", limit: 600, tone: "yellow" },
   { key: "alignment", letter: "A", title: "Alignment", prompt: "Anatomical relationships, displacement and lines.", placeholder: "e.g. Joint and bone alignment, any displacement, angulation or subluxation…", limit: 600, tone: "teal" },
-  { key: "bones", letter: "B", title: "Bone", prompt: "Cortices, trabecular pattern, fractures and lesions.", placeholder: "e.g. Cortical outlines, bone density, any fracture or focal lesion…", limit: 700, tone: "blue" },
-  { key: "cartilage", letter: "C", title: "Cartilage / Joints", prompt: "Joint spaces, articular surfaces and congruity.", placeholder: "e.g. Joint space width, articular surfaces, congruity…", limit: 600, tone: "blue" },
-  { key: "softTissues", letter: "S", title: "Soft Tissue", prompt: "Swelling, fat planes, effusions and other soft tissues.", placeholder: "e.g. Soft-tissue swelling, fat pads or planes, effusion, calcification…", limit: 700, tone: "yellow" },
+  { key: "bones", letter: "B", title: "Bones", prompt: "Cortices, trabecular pattern, fractures and lesions.", placeholder: "e.g. Cortical outlines, bone density, any fracture or focal lesion…", limit: 700, tone: "blue" },
+  { key: "cartilage", letter: "C", title: "Cartilage / Joint Spaces", prompt: "Joint spaces, articular surfaces and congruity.", placeholder: "e.g. Joint space width, articular surfaces, congruity…", limit: 600, tone: "blue" },
+  { key: "softTissues", letter: "S", title: "Soft Tissues", prompt: "Swelling, fat planes, effusions and other soft tissues.", placeholder: "e.g. Soft-tissue swelling, fat pads or planes, effusion, calcification…", limit: 700, tone: "yellow" },
   { key: "impression", letter: "CI", title: "Clinical Impression", prompt: "Answer the clinical question — most important finding first.", placeholder: "e.g. A concise conclusion that answers the referral question, with any recommendation…", limit: 500, tone: "violet" },
 ];
 
@@ -51,6 +51,8 @@ export interface DomainResult {
   suggestion: string;
   nextStep: string;
   article: string;
+  /** Regional checklist for this section. Advice only, never scored. Missing on older reports. */
+  checklist?: string[];
 }
 
 export interface FeedbackResult {

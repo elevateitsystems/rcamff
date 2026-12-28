@@ -9,6 +9,7 @@ import { reportDomains, type DomainResult } from "@/lib/feedback/engine";
 import { chooseNextCase, formatDateTime } from "@/lib/progress";
 import { useProgress } from "@/lib/store/progress";
 import { useEntitlements } from "@/lib/store/account";
+import { useSections } from "@/lib/store/regions";
 import { usePublished, usePublishedCaseQuery } from "@/lib/store/content";
 import { useReportQuery, useReports, type ReportRecord } from "@/lib/store/reports";
 import { errorMessage, isApiError } from "@/lib/api/errors";
@@ -52,6 +53,13 @@ function CriterionCard({ domain, open, onToggle, articleTitle }: { domain: Domai
             <h4 className="flex items-center gap-1.5 font-bold text-amber-300"><Target className="h-4 w-4" /> Missing findings or weaknesses</h4>
             {domain.improve.length ? <ul className="mt-2 space-y-1.5 text-white/75">{domain.improve.map((item) => <li key={item} className="flex gap-2"><X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />{item}</li>)}</ul> : <p className="mt-2 text-white/50">No gaps identified in this section.</p>}
           </div>
+          {!!domain.checklist?.length && (
+            <details className="md:col-span-2 rounded-lg border border-border-subtle bg-background p-3">
+              <summary className="cursor-pointer font-bold text-white">Reporting checklist for this section</summary>
+              <p className="mt-1 text-white/55">A general guide. It is not part of your score.</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-white/75">{domain.checklist.map((item) => <li key={item}>{item}</li>)}</ul>
+            </details>
+          )}
           <div className="rounded-lg border border-border-subtle bg-background p-3"><h4 className="flex items-center gap-1.5 font-bold text-white"><Lightbulb className="h-4 w-4 text-amber-300" /> Suggestion</h4><p className="mt-1 text-white/70">{domain.suggestion}</p></div>
           <div className="rounded-lg border border-border-subtle bg-background p-3"><h4 className="flex items-center gap-1.5 font-bold text-white"><ArrowRight className="h-4 w-4 text-brand-400" /> Next step</h4><p className="mt-1 text-white/70">{domain.nextStep}</p>{articleTitle && <Link href={`/knowledge-base/${domain.article}`} className="mt-2 inline-flex items-center gap-1 font-semibold text-brand-400 hover:text-brand-300"><BookOpen className="h-3.5 w-3.5" /> Read: {articleTitle}</Link>}</div>
         </div>
@@ -66,7 +74,7 @@ function SubmittedReport({ report }: { report: ReportRecord }) {
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold">Your submitted report</h2><Chip><Lock className="h-3 w-3" /> Read-only</Chip></div>
       <p className="mt-1 text-xs text-white/55">Submitted {formatDateTime(report.submittedAt)}{report.timedOut ? " · submitted at the time limit" : ""}. Submitted reports can&apos;t be edited — start a new attempt to try again.</p>
       {report.mode === "coach" ? (
-        <dl className="mt-5 space-y-4 text-sm leading-6">{reportDomains.map((domain) => <div key={domain.key} className="rounded-lg border border-border-subtle bg-background p-4"><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 whitespace-pre-wrap text-white/85">{report.sections?.[domain.key]?.trim() || <span className="italic text-white/40">Not completed</span>}</dd></div>)}</dl>
+        <dl className="mt-5 space-y-4 text-sm leading-6">{report.feedback.domains.map((domain) => <div key={domain.key} className="rounded-lg border border-border-subtle bg-background p-4"><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 whitespace-pre-wrap text-white/85">{report.sections?.[domain.key]?.trim() || <span className="italic text-white/40">Not completed</span>}</dd></div>)}</dl>
       ) : (
         <div className="mt-5 space-y-4 text-sm leading-6">
           <div className="rounded-lg border border-border-subtle bg-background p-4"><p className="text-[11px] font-bold uppercase tracking-wider text-white/50">Report</p><p className="mt-1 whitespace-pre-wrap text-white/85">{report.text?.trim() || <span className="italic text-white/40">No report text submitted</span>}</p></div>
@@ -85,6 +93,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
   const reportQuery = useReportQuery(query.report ?? null);
   const caseData = caseQuery.data;
   const report = reportQuery.data;
+  const sectionList = useSections(caseData);
   const hydrated = !caseQuery.loading && !reportQuery.loading;
   const loadFailed = [caseQuery.error, reportQuery.error].some((error) => error && !isApiError(error, "NOT_FOUND"));
   const reports = useReports(user.id);
@@ -191,7 +200,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
             <Panel className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-bold"><Award className="h-5 w-5 text-brand-400" /> Model / Gold Standard report</h2><Chip>Educational reference</Chip></div>
               <p className="mt-1 text-xs text-white/55">An educational reference for comparison — sample content pending clinical review. Compare it with your own report and note what you would change.</p>
-              <dl className="mt-5 space-y-3 text-sm leading-6">{reportDomains.map((domain) => <div key={domain.key} className={`rounded-lg border p-4 ${domain.key === "impression" ? "border-brand-400/50 bg-brand-400/[0.06]" : "border-border-subtle bg-background"}`}><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 text-white/85">{gold?.[domain.key] || <span className="italic text-white/40">Not available</span>}</dd></div>)}</dl>
+              <dl className="mt-5 space-y-3 text-sm leading-6">{sectionList.map((domain) => <div key={domain.key} className={`rounded-lg border p-4 ${domain.key === "impression" ? "border-brand-400/50 bg-brand-400/[0.06]" : "border-border-subtle bg-background"}`}><dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{domain.title}</dt><dd className="mt-1 text-white/85">{gold?.[domain.key] || <span className="italic text-white/40">Not available</span>}</dd></div>)}</dl>
               <p className="mt-4 text-[11px] text-white/45">{report.goldStandard?.author}</p>
               <Link href={`/workspace/${caseData.id}/gold-standard?report=${report.id}`} className={`${buttonStyles.secondary} mt-4`}>Compare side by side <ArrowRight className="h-4 w-4" /></Link>
             </Panel>

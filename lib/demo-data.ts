@@ -3,13 +3,12 @@ import type { ReportDomain, ReportMode } from "@/lib/feedback/engine";
 // Case model shared by the student and admin screens. The cases themselves come from the backend
 // (GET /cases for students, GET /admin/cases for admins) — nothing is seeded locally.
 
-export type BodyRegion = "Elbow" | "Knee" | "Wrist" | "Chest" | "Ankle" | "Shoulder";
+export type BodyRegion = string;
 export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
 export type CaseType = "single" | "series";
 export type CaseAccess = "free" | "premium";
 export type Profession = "Radiography" | "Chiropractic" | "Podiatry" | "Medical";
 
-export const bodyRegions: BodyRegion[] = ["Elbow", "Knee", "Wrist", "Chest", "Ankle", "Shoulder"];
 export const difficulties: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export interface CaseView {

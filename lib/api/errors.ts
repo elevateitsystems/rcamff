@@ -4,7 +4,7 @@ export type ApiErrorCode =
   | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "PAYLOAD_TOO_LARGE" | "INTERNAL_ERROR" | "EMAIL_TAKEN" | "INVALID_CREDENTIALS"
   | "INVALID_TOKEN" | "CASE_LOCKED" | "COACH_LIMIT_REACHED" | "NO_EXAMINER_ATTEMPTS" | "EXAM_NOT_AVAILABLE" | "COACH_NOT_AVAILABLE"
   | "ATTEMPT_EXPIRED" | "ATTEMPT_NOT_ACTIVE" | "ALREADY_SUBMITTED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PLAN_ACTIVE"
-  | "NOT_REFUNDABLE" | "STORAGE_UNAVAILABLE" | "DUPLICATE_INVITE"
+  | "NOT_REFUNDABLE" | "STORAGE_UNAVAILABLE" | "DUPLICATE_INVITE" | "MARKING_UNAVAILABLE"
   | "NETWORK_ERROR" | "UNKNOWN";
 
 export class ApiError extends Error {
@@ -27,6 +27,7 @@ const fallbackMessages: Partial<Record<ApiErrorCode, string>> = {
   INTERNAL_ERROR: "Something went wrong on our side. Please try again.",
   UNAUTHENTICATED: "Please log in to continue.",
   PAYMENTS_UNAVAILABLE: "Payments are temporarily unavailable. Please try again later.",
+  MARKING_UNAVAILABLE: "We couldn't mark your report just now. Your work is saved. Please try again in a minute.",
   STORAGE_UNAVAILABLE: "File uploads are temporarily unavailable. Please try again later.",
 };
 

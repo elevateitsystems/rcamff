@@ -6,8 +6,9 @@ import { ArrowRight, BookOpen, BookOpenCheck, Check, CircleHelp, ClipboardCheck,
 import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { errorMessage } from "@/lib/api/errors";
 import { coachEngine, coachStageIntros, coachStages, coachSuggestedQuestions, studentMessage, type CoachMessage } from "@/lib/coach";
-import { reportDomains, type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
+import { type ReportDomain, type ReportSections } from "@/lib/feedback/engine";
 import { searchGlossary } from "@/lib/content/glossary";
+import { useSections } from "@/lib/store/regions";
 import { usePublished } from "@/lib/store/content";
 
 type Threads = Partial<Record<ReportDomain, CoachMessage[]>>;
@@ -76,7 +77,7 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
   const tab = tabs[activeDomain] ?? 0;
   const thread = threads[activeDomain] ?? [];
   const revealed = results[activeDomain] ?? {};
-  const meta = reportDomains.find((domain) => domain.key === activeDomain)!;
+  const meta = useSections(caseData).find((domain) => domain.key === activeDomain)!;
   const busy = replying === activeDomain;
 
   useEffect(() => {
@@ -126,7 +127,7 @@ function CoachPanel({ caseData, activeDomain, sections, enabled }: CoachPanelPro
     const value = text.trim();
     if (!value || busy) return;
     setQuestion("");
-    void converse(coachEngine.reply(caseData.id, activeDomain, value), value);
+    void converse(coachEngine.reply(caseData.id, activeDomain, value, sections[activeDomain]), value);
   };
 
   const onTabKey = (event: React.KeyboardEvent) => {

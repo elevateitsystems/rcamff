@@ -8,6 +8,7 @@ import { caseLocked, coachBlocker, examBlocker } from "@/lib/entitlements";
 import { formatDate, formatDateTime } from "@/lib/progress";
 import { activeAttemptFor, attemptSecondsLeft, useEntitlements } from "@/lib/store/account";
 import { usePublishedCaseQuery } from "@/lib/store/content";
+import { mergeSections } from "@/lib/store/regions";
 import { latestDraftFor, useDrafts, useDraftsQuery, useReports, useReportsQuery } from "@/lib/store/reports";
 import { errorMessage, isApiError } from "@/lib/api/errors";
 import { useSessionUser } from "@/app/components/SessionProvider";
@@ -124,7 +125,7 @@ export default function CaseOverviewPage({ params }: { params: Promise<{ id: str
             <Chip tone="coach">{entitlements.fullLibrary ? "Unlimited" : "Free case"}</Chip>
           </div>
           <ul className="mt-4 space-y-1.5 text-xs text-white/75">
-            <li>• Six structured sections: Adequacy, Alignment, Bone, Cartilage / Joints, Soft Tissue, Clinical Impression</li>
+            <li>• Six structured sections: {mergeSections(caseData.reportSections).map((section) => section.title).join(", ")}</li>
             <li>• Contextual coach: guiding questions, hints, terminology and Knowledge Base links</li>
             <li>• Quick Glossary · no timer · save drafts and come back later</li>
           </ul>

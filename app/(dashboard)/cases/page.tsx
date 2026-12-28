@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, RotateCcw, Search, SearchX } from "lucide-react";
-import { bodyRegions, difficulties, type BodyRegion, type CaseType, type Difficulty } from "@/lib/demo-data";
+import { useRegions } from "@/lib/store/regions";
+import { difficulties, type BodyRegion, type CaseType, type Difficulty } from "@/lib/demo-data";
 import { caseLocked } from "@/lib/entitlements";
 import { bestScoreFor } from "@/lib/progress";
 import { useEntitlements } from "@/lib/store/account";
@@ -33,7 +34,11 @@ function CaseLibrary() {
   const reports = useReports(user.id);
   const drafts = useDrafts(user.id);
   const entitlements = useEntitlements(user);
-  const [region, setRegion] = useState<Filter<BodyRegion>>(() => (bodyRegions.find((item) => item.toLowerCase() === searchParams.get("region")?.toLowerCase()) ?? "All"));
+  const [region, setRegion] = useState<Filter<BodyRegion>>(() => searchParams.get("region") ?? "All");
+  // Links may be lower case (older bookmarks): "knee" finds "Knee".
+  const sameRegion = (name: string) => name.toLowerCase() === region.toLowerCase();
+  // Only regions that have a case, in the order of GET /regions.
+  const regionOptions = useRegions().map((item) => item.region).filter((name) => cases.some((item) => item.region === name));
   const [difficulty, setDifficulty] = useState<Filter<Difficulty>>("All");
   const [caseType, setCaseType] = useState<Filter<CaseType>>("All");
   const [availability, setAvailability] = useState<Availability>(searchParams.get("access") === "free" ? "free" : "All");
@@ -47,7 +52,7 @@ function CaseLibrary() {
       const locked = caseLocked(entitlements, item);
       const completed = bestScoreFor(reports, item.id) >= 0;
       const hasDraft = drafts.some((draft) => draft.caseId === item.id);
-      if (region !== "All" && item.region !== region) return false;
+      if (region !== "All" && item.region.toLowerCase() !== region.toLowerCase()) return false;
       if (difficulty !== "All" && item.difficulty !== difficulty) return false;
       if (caseType !== "All" && item.caseType !== caseType) return false;
       if (availability === "available" && locked) return false;
@@ -102,7 +107,7 @@ function CaseLibrary() {
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by case ID, region, examination or clinical history…" aria-label="Search cases" className="h-10 w-full rounded-lg border border-border-subtle bg-background pl-10 pr-4 text-xs text-white placeholder-white/35 outline-none transition focus:border-brand-400" />
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          <label><span className={labelClass}>Body region</span><select value={region} onChange={(event) => setRegion(event.target.value as Filter<BodyRegion>)} className={selectClass}><option value="All">All regions</option>{bodyRegions.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label><span className={labelClass}>Body region</span><select value={regionOptions.find(sameRegion) ?? "All"} onChange={(event) => setRegion(event.target.value as Filter<BodyRegion>)} className={selectClass}><option value="All">All regions</option>{regionOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label><span className={labelClass}>Difficulty</span><select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Filter<Difficulty>)} className={selectClass}><option value="All">All levels</option>{difficulties.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label><span className={labelClass}>Case type</span><select value={caseType} onChange={(event) => setCaseType(event.target.value as Filter<CaseType>)} className={selectClass}><option value="All">Single view & series</option><option value="single">Single view</option><option value="series">Image series</option></select></label>
           <label><span className={labelClass}>Access</span><select value={availability} onChange={(event) => setAvailability(event.target.value as Availability)} className={selectClass}><option value="All">All cases</option><option value="available">Available to me</option><option value="free">Free cases</option><option value="locked">Needs a pass</option></select></label>
