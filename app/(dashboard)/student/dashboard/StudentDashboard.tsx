@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity, ArrowRight, BarChart3, BookOpen, BookmarkCheck, Coins, Compass, FileText, GraduationCap, LibraryBig, PartyPopper, PencilLine, ShieldCheck, Sparkles, Target, Timer, Wallet } from "lucide-react";
-import { bodyRegions, caseThumbnail } from "@/lib/demo-data";
+import { caseThumbnail } from "@/lib/demo-data";
+import { useRegions } from "@/lib/store/regions";
 import type { StudentCase as CaseItem } from "@/lib/api/types";
 import { caseLocked } from "@/lib/entitlements";
 import { domainArticles, reportDomains } from "@/lib/feedback/engine";
 import { chooseNextCase, formatDate, scoreTone } from "@/lib/progress";
 import { useProgress } from "@/lib/store/progress";
-import { useEntitlements } from "@/lib/store/account";
+import { attemptSecondsLeft, useEntitlements } from "@/lib/store/account";
 import { usePublished } from "@/lib/store/content";
 import { useLearning } from "@/lib/store/learning";
 import { useDrafts, useReports, useReportsQuery } from "@/lib/store/reports";
@@ -63,6 +64,7 @@ export function StudentDashboard() {
   const drafts = useDrafts(user.id);
   const learning = useLearning(user.id);
   const cases = usePublished("cases");
+  const regions = useRegions();
   const articles = usePublished("articles");
   const entitlements = useEntitlements(user);
   // Data-driven panels wait for the first responses instead of flashing empty states.
@@ -74,7 +76,10 @@ export function StudentDashboard() {
   const nextCase = useMemo(() => chooseNextCase(cases, reports, recommendedCaseId, { canOpen: (item) => !caseLocked(entitlements, item) }), [cases, reports, recommendedCaseId, entitlements]);
   const latestDraft = useMemo(() => [...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0], [drafts]);
   const draftCase = latestDraft ? cases.find((item) => item.id === latestDraft.caseId) : undefined;
-  const activeAttempt = entitlements.account.attempts.find((attempt) => attempt.status === "active");
+  // An expired attempt stays "active" until the backend has marked it, so a running one is shown first.
+  const activeAttempts = entitlements.account.attempts.filter((attempt) => attempt.status === "active");
+  const runningAttempt = activeAttempts.find((attempt) => attemptSecondsLeft(attempt) > 0);
+  const activeAttempt = runningAttempt ?? activeAttempts[0];
   const firstName = user.name.replace(/^Dr\.?\s+/i, "").split(" ")[0];
   const hasReports = progress.totalReports > 0;
 
@@ -126,8 +131,8 @@ export function StudentDashboard() {
 
         {hydrated && activeAttempt && (
           <Link href={`/workspace/${activeAttempt.caseId}?mode=exam&attempt=${activeAttempt.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-[#b57bff]/55 bg-[#b57bff]/10 p-4 text-sm transition hover:border-[#b57bff]">
-            <span className="flex items-center gap-2"><Timer className="h-4 w-4 text-[#cfa6ff]" /> You have an Examiner attempt in progress — the timer is still running.</span>
-            <span className="font-bold text-[#dcc2ff]">Resume →</span>
+            <span className="flex items-center gap-2"><Timer className="h-4 w-4 text-[#cfa6ff]" /> {runningAttempt ? "You have an Examiner attempt in progress — the timer is still running." : "Time is up on your Examiner attempt. It will be marked automatically, or you can submit it now."}</span>
+            <span className="shrink-0 font-bold text-[#dcc2ff]">{runningAttempt ? "Resume" : "Open"} →</span>
           </Link>
         )}
 
@@ -172,11 +177,11 @@ export function StudentDashboard() {
         <Panel className="p-5">
           <PanelHeader icon={Compass} title="Quick Start by body region" subtitle="Jump into the Case Library filtered to a region." action={<TextLink href="/cases">Case Library</TextLink>} />
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {bodyRegions.map((region) => {
+            {regions.filter(({ region }) => cases.some((item) => item.region === region)).slice(0, 6).map(({ region }) => {
               const regionCases = cases.filter((item) => item.region === region);
               const available = regionCases.filter(canOpen).length;
               return (
-                <Link key={region} href={`/cases?region=${region.toLowerCase()}`} className="group rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400">
+                <Link key={region} href={`/cases?region=${encodeURIComponent(region)}`} className="group rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400">
                   <p className="text-sm font-bold group-hover:text-brand-300">{region}</p>
                   <p className="mt-1 text-[11px] text-white/50">{regionCases.length} case{regionCases.length === 1 ? "" : "s"}{!entitlements.fullLibrary && ` · ${available} free`}</p>
                 </Link>

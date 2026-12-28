@@ -53,7 +53,7 @@ export const coachEngine = {
   stage: (caseId: string, domain: ReportDomain, stage: number): Promise<CoachMessage> => practiceApi.coach({ caseId, domain, kind: "stage", stage }),
   terminology: (caseId: string, domain: ReportDomain): Promise<CoachMessage> => practiceApi.coach({ caseId, domain, kind: "terminology" }),
   check: (caseId: string, domain: ReportDomain, text: string): Promise<CoachMessage> => practiceApi.coach({ caseId, domain, kind: "check", sectionText: text.slice(0, 700) }),
-  reply: (caseId: string, domain: ReportDomain, question: string): Promise<CoachMessage> => practiceApi.coach({ caseId, domain, kind: "reply", question: question.slice(0, 240) }),
+  reply: (caseId: string, domain: ReportDomain, question: string, text?: string): Promise<CoachMessage> => practiceApi.coach({ caseId, domain, kind: "reply", question: question.slice(0, 240), sectionText: text?.trim() ? text.slice(0, 700) : undefined }),
 };
 
 export function studentMessage(domain: ReportDomain, text: string): CoachMessage {

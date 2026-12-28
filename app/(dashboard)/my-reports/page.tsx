@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Award, Eye, FilePlus2, FileText, PencilLine, Plus, RotateCcw, Timer, Trash2 } from "lucide-react";
-import { bodyRegions, type BodyRegion } from "@/lib/demo-data";
+import { type BodyRegion } from "@/lib/demo-data";
 import { reportDomains, type ReportMode } from "@/lib/feedback/engine";
 import { formatDate, formatDateTime, scoreTone } from "@/lib/progress";
 import { attemptSecondsLeft, useEntitlements } from "@/lib/store/account";
@@ -62,12 +62,12 @@ export default function MyReportsPage() {
     const draftRows: Row[] = drafts.map((draft) => {
       const item = caseFor(draft.caseId);
       const done = reportDomains.filter((domain) => draft.sections[domain.key]?.trim()).length;
-      return { key: draft.id, status: "draft", caseId: draft.caseId, caseCode: item?.code ?? draft.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "coach", date: draft.updatedAt, score: null, detail: `${done}/${reportDomains.length} sections written`, draftId: draft.id };
+      return { key: draft.id, status: "draft", caseId: draft.caseId, caseCode: item?.code ?? draft.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "—", mode: "coach", date: draft.updatedAt, score: null, detail: `${done}/${reportDomains.length} sections written`, draftId: draft.id };
     });
     const attemptRows: Row[] = account.attempts.filter((attempt) => attempt.status === "active").map((attempt) => {
       const item = caseFor(attempt.caseId);
       const left = attemptSecondsLeft(attempt);
-      return { key: attempt.id, status: "in-progress", caseId: attempt.caseId, caseCode: item?.code ?? attempt.caseCode ?? attempt.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "Elbow", mode: "exam", date: attempt.startedAt, score: null, detail: left > 0 ? `${Math.ceil(left / 60)} min remaining` : "Time expired — submit for marking", attemptId: attempt.id, expired: left === 0 };
+      return { key: attempt.id, status: "in-progress", caseId: attempt.caseId, caseCode: item?.code ?? attempt.caseCode ?? attempt.caseId, caseTitle: item?.title ?? "Case unavailable", region: item?.region ?? "—", mode: "exam", date: attempt.startedAt, score: null, detail: left > 0 ? `${Math.ceil(left / 60)} min remaining` : "Time expired — submit for marking", attemptId: attempt.id, expired: left === 0 };
     });
     const reportRows: Row[] = reports.map((report) => ({ key: report.id, status: "submitted", caseId: report.caseId, caseCode: report.caseCode, caseTitle: report.caseTitle, region: report.region, mode: report.mode, date: report.submittedAt, score: report.feedback.score, detail: `${report.feedback.gradeLabel}${report.timedOut ? " · submitted at time limit" : ""}`, reportId: report.id }));
     return [...attemptRows, ...draftRows, ...reportRows].sort((a, b) => (a.status === "submitted" ? 1 : 0) - (b.status === "submitted" ? 1 : 0) || b.date.localeCompare(a.date));
@@ -108,7 +108,7 @@ export default function MyReportsPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <label><span className={labelClass}>Status</span><select value={status} onChange={(event) => setStatus(event.target.value as Status | "all")} className={selectClass}><option value="all">All statuses</option><option value="draft">Drafts</option><option value="in-progress">Exams in progress</option><option value="submitted">Submitted</option></select></label>
           <label><span className={labelClass}>Mode</span><select value={mode} onChange={(event) => setMode(event.target.value as ReportMode | "all")} className={selectClass}><option value="all">Coach & Examiner</option><option value="coach">Coach Mode</option><option value="exam">Examiner Mode</option></select></label>
-          <label><span className={labelClass}>Body region</span><select value={region} onChange={(event) => setRegion(event.target.value as BodyRegion | "all")} className={selectClass}><option value="all">All regions</option>{bodyRegions.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label><span className={labelClass}>Body region</span><select value={region} onChange={(event) => setRegion(event.target.value as BodyRegion | "all")} className={selectClass}><option value="all">All regions</option>{[...new Set(rows.map((row) => row.region))].sort().map((item) => <option key={item}>{item}</option>)}</select></label>
           <label><span className={labelClass}>Date</span><select value={range} onChange={(event) => setRange(event.target.value as DateRange)} className={selectClass}><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
           <label><span className={labelClass}>Score</span><select value={band} onChange={(event) => setBand(event.target.value as ScoreBand)} className={selectClass}><option value="all">Any score</option><option value="85">85–100% (HD)</option><option value="65">65–84%</option><option value="50">50–64%</option><option value="0">Below 50%</option></select></label>
         </div>

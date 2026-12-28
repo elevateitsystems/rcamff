@@ -130,6 +130,7 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
   // The backend auto-submits an attempt after its deadline (+10 s grace): open the marked report.
   const openSubmittedReport = async () => {
     submitted.current = true;
+    setSubmitting(true);
     refreshEntitlements();
     try {
       const { report } = await submitAttempt(attempt.id, { text, impression, timedOut: true });
@@ -282,11 +283,15 @@ function ExamAttemptView({ caseData, user, attempt }: { caseData: CaseItem; user
       <ConfirmDialog open={confirmSubmit && !expired} tone="exam" busy={submitting} title="Submit for marking?" confirmLabel="Submit for marking" onCancel={() => setConfirmSubmit(false)} onConfirm={() => submit(false)}
         description="Once submitted, your report is final and read-only. Marking, feedback and the Gold Standard appear after submission.">
         <p className="text-xs text-white/70">{clock(left)} remaining · {words} words.</p>
+        {submitting && <p role="status" className="mt-3 text-xs font-semibold text-brand-300">Marking your report. This usually takes 10–20 seconds and can take over a minute. Please keep this page open.</p>}
       </ConfirmDialog>
-      <Dialog open={expired && !submitting} onClose={() => undefined} dismissible={false} tone="exam" title="Time is up"
+      {/* Stays open while marking, including when the time runs out during a submit, so the wait is always explained. */}
+      <Dialog open={expired} onClose={() => undefined} dismissible={false} tone="exam" title="Time is up"
         description="The timer for this attempt has ended. Your report is locked as written and will be marked as submitted at the time limit."
-        footer={<button type="button" data-autofocus onClick={() => submit(true)} className="h-10 rounded-xl bg-[#b57bff] px-5 text-xs font-bold text-[#170633]">Submit for marking</button>}>
+        footer={<button type="button" data-autofocus onClick={() => submit(true)} disabled={submitting} className="h-10 rounded-xl bg-[#b57bff] px-5 text-xs font-bold text-[#170633] disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Working…" : "Submit for marking"}</button>}>
         <p className="text-xs text-white/70">{words} words written. Empty sections receive no marks.</p>
+        {error && !submitting && <p role="alert" className="mt-3 text-xs font-semibold text-red-300">{error}</p>}
+        {submitting && <p role="status" className="mt-3 text-xs font-semibold text-brand-300">Marking your report. This usually takes 10–20 seconds and can take over a minute. Please keep this page open.</p>}
       </Dialog>
       <ConfirmDialog open={confirmLeave} tone="exam" title="Leave the exam?" confirmLabel="Leave exam" cancelLabel="Keep working" onCancel={() => setConfirmLeave(false)}
         onConfirm={leave}

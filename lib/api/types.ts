@@ -88,7 +88,11 @@ export interface CheckoutResponse { checkoutUrl?: string; paymentId?: string; us
 
 // ---- Cases ----
 export interface Attribution { id: string; name: string; credentials: string; designation: Designation | null; founding: boolean }
+export interface ReportSectionInfo { key: ReportDomain; letter: string; title: string; prompt: string; placeholder: string; limit: number }
+export interface RegionInfo { region: string; category: string; toolkitId: string; sections: ReportSectionInfo[] }
 export interface StudentCase {
+  /** The six sections with this region's headings, in order. */
+  reportSections?: ReportSectionInfo[];
   id: string;
   code: string;
   title: string;

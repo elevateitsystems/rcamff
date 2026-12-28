@@ -47,6 +47,7 @@ const rules: Rule[] = [
   { method: "PUT", path: /^\/admin\/pricing$/, success: { title: "Pricing saved", message: "Learners will see the new prices." } },
   { method: "POST", path: /^\/admin\/pricing\/restore-defaults$/, success: { title: "Defaults restored", message: "Pricing has been reset.", tone: "info" } },
   { method: "POST", path: /^\/admin\/members$/, success: { title: "Admin added", message: "The new admin account has been created." } },
+  { method: "POST", path: /^\/admin\/members\/[^/]+\/setup-link$/, success: { title: "Link sent", message: "A new setup link (valid 72 hours) is on its way." } },
   { method: "PATCH", path: /^\/admin\/members\//, success: { title: "Member updated", message: "The account status has been changed." } },
   { method: "POST", path: /^\/admin\/members\/[^/]+\/tokens$/, success: { title: "Attempts updated", message: "The Examiner attempt balance has been adjusted." } },
   { method: "POST", path: /^\/admin\/payments\/[^/]+\/refund$/, success: { title: "Payment refunded", message: "The purchase has been reversed and the member notified." } },

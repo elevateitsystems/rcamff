@@ -10,7 +10,7 @@ import type {
   AdminDashboardResponse, AttemptListItem, AttemptResponse, AuthTokensResponse, BillingResponse, CheckoutResponse, CoachMessageView, CoachRequest,
   AdminPaymentView, CreditedCase, DraftView, EntitlementsResponse, FacultyView, GlossaryTerm, GoldStandard, ImportPreview, ImportResult, KnowledgeArticle, LastImport,
   GrantTokensResponse, LearningStateResponse, MemberView, OkResponse, PricingConfig, PricingResponse, PublishStatus, ReferralView, ReferralsResponse, RegisterRequest,
-  ProgressResponse, ReportView, StartAttemptResponse, StudentCase, SubmitAttemptResponse, Testimonial, ToolkitResource, UpdateProfileRequest, UploadPurpose, UploadResponse, UserResponse,
+  ProgressResponse, ReportView, StartAttemptResponse, StudentCase, RegionInfo, SubmitAttemptResponse, Testimonial, ToolkitResource, UpdateProfileRequest, UploadPurpose, UploadResponse, UserResponse,
 } from "./types";
 
 const enc = encodeURIComponent;
@@ -50,6 +50,7 @@ export const billingApi = {
 export const contentApi = {
   cases: () => api.get<{ cases: StudentCase[] }>("/cases").then((data) => data.cases),
   case: (id: string) => api.get<StudentCase>(`/cases/${enc(id)}`),
+  regions: () => api.get<{ regions: RegionInfo[] }>("/regions", { auth: false }).then((data) => data.regions),
   goldStandard: (caseId: string) => api.get<GoldStandard>(`/cases/${enc(caseId)}/gold-standard`),
   articles: () => api.get<{ articles: KnowledgeArticle[] }>("/knowledge-base", { auth: false }).then((data) => data.articles),
   article: (slug: string) => api.get<KnowledgeArticle>(`/knowledge-base/${enc(slug)}`, { auth: false }),
@@ -113,6 +114,7 @@ export const adminApi = {
   restorePricing: () => api.post<PricingConfig>("/admin/pricing/restore-defaults"),
   members: () => api.get<{ members: MemberView[] }>("/admin/members").then((data) => data.members),
   createAdmin: (name: string, email: string) => api.post<MemberView>("/admin/members", { name, email }),
+  resendSetupLink: (id: string) => api.post<OkResponse>(`/admin/members/${enc(id)}/setup-link`),
   setMemberStatus: (id: string, status: "active" | "suspended") => api.patch<MemberView>(`/admin/members/${enc(id)}/status`, { status }),
   faculty: (query?: { status?: "active" | "inactive"; designation?: Designation }) => api.get<{ faculty: FacultyView[] }>("/admin/faculty", { query }).then((data) => data.faculty),
   createFaculty: (body: { name: string; email?: string | null; credentials?: string; designation?: Designation | null; founding?: boolean }) => api.post<FacultyView>("/admin/faculty", body),

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Check, Compass, Flag, Save, Target } from "lucide-react";
 import { useSessionUser } from "@/app/components/SessionProvider";
-import { bodyRegions, type BodyRegion } from "@/lib/demo-data";
+import { type BodyRegion } from "@/lib/demo-data";
+import { useRegions } from "@/lib/store/regions";
 import { saveSettings, useSettings, useSettingsQuery, type UserSettings } from "@/lib/store/settings";
 import { Card, CardHead } from "./ProfileCard";
 
@@ -11,6 +12,7 @@ const goals = ["Build reporting confidence", "Prepare for placement", "Prepare f
 const objectives = ["Report systematically using AABCS", "Use precise radiographic terminology", "Write concise clinical impressions", "Recognise subtle soft-tissue signs", "Improve accuracy under time pressure", "Assess technical adequacy"];
 
 export function PreferencesTab() {
+  const regions = useRegions();
   const user = useSessionUser();
   const settingsQuery = useSettingsQuery();
   const stored = useSettings(user.id);
@@ -57,7 +59,7 @@ export function PreferencesTab() {
           <Card>
             <CardHead icon={Compass} title="Preferred practice areas" hint="Body regions you want to practise most." />
             <div className="pf-chips" style={{ marginTop: 16 }}>
-              {bodyRegions.map((region) => { const on = settings.focusRegions.includes(region); return <button key={region} type="button" aria-pressed={on} onClick={() => update({ focusRegions: toggle<BodyRegion>(settings.focusRegions, region) })} className={`pf-chip ${on ? "selected" : ""}`}>{on && <Check size={14} />}{region}</button>; })}
+              {regions.map(({ region }) => { const on = settings.focusRegions.includes(region); return <button key={region} type="button" aria-pressed={on} onClick={() => update({ focusRegions: toggle<BodyRegion>(settings.focusRegions, region) })} className={`pf-chip ${on ? "selected" : ""}`}>{on && <Check size={14} />}{region}</button>; })}
             </div>
             <div className="pf-setting"><span>Daily practice goal</span><div className="pf-chips">{[1, 2, 3].map((count) => <button key={count} type="button" aria-pressed={settings.dailyGoal === count} onClick={() => update({ dailyGoal: count })} className={`pf-chip ${settings.dailyGoal === count ? "selected" : ""}`}>{count} report{count > 1 ? "s" : ""}</button>)}</div></div>
           </Card>

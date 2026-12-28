@@ -105,7 +105,7 @@
 .wkc-stepper li + li::before { content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: var(--wkc-line); }
 .wkc-stepper li.linked::before { background: var(--wkc-teal); }
 .wkc-step { position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; gap: 6px; padding: 0 2px; border-radius: 8px; color: inherit; background: none; border: 0; text-align: center; cursor: pointer; }
-.wkc-step b { color: #c7d7dc; font-size: 11.5px; font-weight: 600; line-height: 1.25; }
+.wkc-step b { color: #c7d7dc; font-size: 11.5px; font-weight: 600; line-height: 1.25; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .wkc-step small { color: var(--wkc-dim); font-size: 10.5px; }
 .wkc-step.on b { color: #fff; }
 .wkc-step.on .wkc-letter { box-shadow: 0 0 0 5px var(--wkc-acc-tint); }
@@ -251,6 +251,11 @@
 /* Unavailable / not-found states reuse the card */
 .wkc-center { display: grid; min-height: 60vh; place-items: center; }
 
+/* Two-column laptop layout: six columns are too narrow for the headings ("Impression" would break). */
+@media (min-width: 1100px) and (max-width: 1365px) {
+  .wkc-stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
+  .wkc-stepper li:nth-child(4)::before { display: none; }
+}
 @media (max-width: 760px) {
   .wkc { padding: 20px 14px 32px; }
   .wkc-pad { padding: 16px; }

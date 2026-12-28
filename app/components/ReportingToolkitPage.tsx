@@ -21,7 +21,7 @@ function ResourceCard({ resource, onDownload }: { resource: ToolkitResource; onD
     <article className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-background transition-colors hover:border-brand-400">
       <div className="relative flex h-28 items-center justify-center overflow-hidden bg-surface">
         {resource.thumbnail ? (
-          <Image src={resource.thumbnail} alt={`${resource.title} preview`} fill sizes="(max-width: 640px) 100vw, 320px" unoptimized={/^https?:/.test(resource.thumbnail)} className="object-cover" />
+          <Image src={resource.thumbnail} alt={`${resource.title} preview`} fill sizes="(max-width: 640px) 100vw, 320px" unoptimized={/^https?:/.test(resource.thumbnail)} className="object-cover object-left" />
         ) : (
           <div className="flex flex-col items-center gap-1.5 text-brand-400" aria-hidden="true"><FileText className="h-9 w-9" strokeWidth={1.5} /><span className="text-[10px] font-bold tracking-[0.2em]">PDF</span></div>
         )}
