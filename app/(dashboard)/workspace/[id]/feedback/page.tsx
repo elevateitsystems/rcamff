@@ -220,7 +220,7 @@ export default function FeedbackPage({ params, searchParams }: { params: Promise
             <h2 className="text-xs font-bold">What next?</h2>
             <div className="mt-3 grid gap-2">
               {nextCase && <Link href={`/cases/${nextCase.id}`} className="rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400"><p className="flex items-center gap-2 text-xs font-semibold"><ClipboardList className="h-4 w-4 text-brand-400" /> Suggested next case</p><p className="mt-1 text-[11px] text-white/55">{nextCase.code} · {nextCase.title}</p></Link>}
-              <Link href={`/cases/${caseData.id}`} className="rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400"><p className="flex items-center gap-2 text-xs font-semibold"><FilePlus2 className="h-4 w-4 text-brand-400" /> Try this case again</p><p className="mt-1 text-[11px] text-white/55">A new attempt is saved as a separate report.</p></Link>
+              <Link href={`/cases/${caseData.id}`} className="rounded-lg border border-border-subtle bg-background p-3 transition hover:border-brand-400"><p className="flex items-center gap-2 text-xs font-semibold"><FilePlus2 className="h-4 w-4 text-brand-400" /> Open this case</p><p className="mt-1 text-[11px] text-white/55">See your options for practising it again.</p></Link>
               <Link href="/my-reports" className={`${buttonStyles.secondary} w-full`}>Back to My Reports</Link>
               <button type="button" onClick={() => window.print()} className={`${buttonStyles.ghost} w-full`}><Printer className="h-4 w-4" /> Print feedback</button>
             </div>

@@ -66,7 +66,7 @@ export default function GoldStandardPage({ params, searchParams }: { params: Pro
         })}
       </div>
       {gold?.author && <p className="mt-4 text-[11px] text-white/45">{gold.author}</p>}
-      <div className="mt-5 flex flex-wrap gap-2"><Link href={`/cases/${caseData.id}`} className={buttonStyles.primary}>Try this case again</Link><Link href="/my-reports" className={buttonStyles.secondary}>My Reports</Link></div>
+      <div className="mt-5 flex flex-wrap gap-2"><Link href={`/cases/${caseData.id}`} className={buttonStyles.primary}>Open this case</Link><Link href="/my-reports" className={buttonStyles.secondary}>My Reports</Link></div>
     </main>
   );
 }

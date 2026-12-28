@@ -67,11 +67,11 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-sm pb-6 pr-6 lg:max-w-none">
+      <div className="relative mx-auto w-full max-w-sm pb-6 pr-6 max-sm:mt-16 lg:max-w-none">
         <div className="relative aspect-[4/3.4] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-surface via-[#172738] to-background shadow-2xl">
           <Image
             src="/assets/chest_xray1.png"
-            alt="Diagnostic Chest X-ray Report Workspace"
+            alt="Elbow X-ray in the report workspace"
             fill
             className="object-cover opacity-90 hover:opacity-100 transition-opacity"
             priority
@@ -82,7 +82,7 @@ export function Hero() {
             Sample feedback preview
           </div>
         </div>
-        <AiFeedbackCard className="absolute -bottom-2 -right-20 max-w-xs shadow-2xl border border-teal-500/30" />
+        <AiFeedbackCard className="absolute -bottom-2 right-2 xl:-right-20 max-w-xs shadow-2xl border border-teal-500/30" />
       </div>
     </section>
   );
